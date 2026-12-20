@@ -1,0 +1,2712 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>台劇 Emoji 猜猜樂 (2005+)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================
+       設計系統與配色變數 (玫瑰粉 / 霓虹靛 / 琥珀金 / 薄荷綠)
+       ========================================= */
+    :root {
+      --bg-app: #FFF9F6;
+      --card-bg: #FFFFFF;
+      --rose: #F43F5E;
+      --rose-dark: #D42A48;
+      --rose-soft: #FFE4E9;
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
+      --amber-soft: #FEF3C7;
+      --indigo: #1E1B4B;
+      --indigo-mid: #4338CA;
+      --indigo-soft: #E0E7FF;
+      --indigo-light: #64618A;
+      --mint: #10B981;
+      --mint-dark: #059669;
+      --mint-soft: #D1FAE5;
+      --border-soft: #EFE2DD;
+      --shadow-card: 0 10px 26px rgba(30, 27, 75, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #FFE4E6, #F6E8E4 52%, #E0E7FF 100%);
+      color: var(--indigo);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =========================================
+       手機優先外框 (桌面置中 9:16，手機全螢幕)
+       ========================================= */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 440px;
+      max-height: 880px;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(30, 27, 75, 0.18);
+    }
+
+    @media (min-width: 480px) {
+      .app-shell {
+        height: 94vh;
+        border-radius: 32px;
+        border: 6px solid #FFFFFF;
+      }
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* =========================================
+       頂部狀態列
+       ========================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 10px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF9F6 100%);
+      border-bottom: 2px dashed var(--border-soft);
+      flex-shrink: 0;
+      z-index: 10;
+      gap: 6px;
+    }
+
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.82rem;
+      background: #FFFFFF;
+      border: 2px solid var(--border-soft);
+      box-shadow: 0 2px 6px rgba(30, 27, 75, 0.05);
+      white-space: nowrap;
+    }
+
+    .badge-coins {
+      color: #B45309;
+      background: #FFFBEB;
+      border-color: #FDE68A;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .badge-coins.bump {
+      transform: scale(1.14);
+    }
+
+    .badge-progress {
+      color: var(--indigo-mid);
+      background: #EEF2FF;
+      border-color: #C7D2FE;
+    }
+
+    .badge-timer {
+      color: var(--rose-dark);
+      background: var(--rose-soft);
+      border-color: #FECDD3;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-correct {
+      color: #065F46;
+      background: var(--mint-soft);
+      border-color: #A7F3D0;
+    }
+
+    .rank-top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--indigo-mid), #6366F1);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 0.8rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #312E81;
+      white-space: nowrap;
+      transition: transform 0.12s;
+    }
+
+    .rank-top-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #312E81;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--border-soft);
+      background: #FFFFFF;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--indigo);
+      font-weight: 900;
+      transition: transform 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* =========================================
+       主選單畫面
+       ========================================= */
+    .menu-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #F43F5E 0%, #FB7185 48%, #F59E0B 100%);
+      border-radius: 24px;
+      padding: 18px 16px;
+      color: #FFFFFF;
+      text-align: center;
+      box-shadow: 0 12px 26px rgba(244, 63, 94, 0.25);
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      margin-bottom: 5px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 6px rgba(30, 27, 75, 0.18);
+    }
+
+    .hero-sub {
+      margin: 5px 0 0;
+      font-size: 0.82rem;
+      opacity: 0.96;
+      font-weight: 500;
+    }
+
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mode-card {
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border: 2px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 14px 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+      font-family: inherit;
+    }
+
+    .mode-card:active {
+      transform: scale(0.97);
+    }
+
+    .mode-card[data-mode="drama"] { border-left: 6px solid var(--rose); }
+    .mode-card[data-mode="male"] { border-left: 6px solid var(--indigo-mid); }
+    .mode-card[data-mode="female"] { border-left: 6px solid var(--amber); }
+
+    .mode-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      flex-shrink: 0;
+    }
+
+    .mode-card[data-mode="drama"] .mode-icon { background: var(--rose-soft); }
+    .mode-card[data-mode="male"] .mode-icon { background: var(--indigo-soft); }
+    .mode-card[data-mode="female"] .mode-icon { background: var(--amber-soft); }
+
+    .mode-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mode-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .mode-title {
+      font-size: 1.04rem;
+      font-weight: 900;
+      color: var(--indigo);
+    }
+
+    .mode-count {
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: var(--indigo-light);
+      background: #F4F2F8;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .mode-count.done {
+      background: var(--mint-soft);
+      color: #065F46;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #F1ECF5;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .mode-card[data-mode="drama"] .progress-fill { background: linear-gradient(90deg, var(--rose), #FB7185); }
+    .mode-card[data-mode="male"] .progress-fill { background: linear-gradient(90deg, var(--indigo-mid), #6366F1); }
+    .mode-card[data-mode="female"] .progress-fill { background: linear-gradient(90deg, var(--amber), #FBBF24); }
+
+    .mode-best-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--indigo-light);
+    }
+
+    .mode-best-badge {
+      color: var(--indigo-mid);
+      background: #F5F3FF;
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+
+    .menu-footer-note {
+      margin-top: auto;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--indigo-light);
+      padding-top: 4px;
+    }
+
+    /* =========================================
+       主遊戲畫面
+       ========================================= */
+    .game-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 14px 14px;
+      overflow-y: auto;
+      gap: 10px;
+    }
+
+    .clue-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 15px 12px;
+      border: 2px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clue-badges {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .category-pill {
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--rose-soft);
+      color: var(--rose-dark);
+    }
+
+    .category-pill.random-pill {
+      background: var(--indigo-soft);
+      color: var(--indigo-mid);
+    }
+
+    .drama-meta-pill {
+      font-size: 0.76rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #EEF2FF;
+      color: var(--indigo-mid);
+      border: 1px solid #C7D2FE;
+    }
+
+    .emoji-display {
+      font-size: clamp(2.4rem, 10.5vw, 3.2rem);
+      letter-spacing: 8px;
+      padding: 10px 18px;
+      background: linear-gradient(145deg, #FFFDFB, #FFF0EB);
+      border: 2px solid #FFD8CE;
+      border-radius: 20px;
+      box-shadow: 0 5px 12px rgba(244, 63, 94, 0.11);
+      text-align: center;
+      line-height: 1.2;
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .clue-subnote {
+      font-size: 0.76rem;
+      color: var(--indigo-light);
+      font-weight: 700;
+    }
+
+    /* 動態答案空格 (2~7 字皆單排自適應不溢出) */
+    .answer-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 2px 0;
+      flex-wrap: nowrap;
+    }
+
+    .answer-slot {
+      flex: 0 1 52px;
+      height: 52px;
+      min-width: 0;
+      border-radius: 14px;
+      border: 2.5px dashed #D6C4BE;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.38rem;
+      font-weight: 900;
+      color: var(--indigo);
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s, background 0.15s;
+      position: relative;
+      padding: 0;
+    }
+
+    /* 6~7 字長答案自動微縮 */
+    .answer-row.len-6 { gap: 5px; }
+    .answer-row.len-6 .answer-slot { flex: 0 1 46px; height: 46px; font-size: 1.2rem; border-radius: 12px; }
+    .answer-row.len-7 { gap: 4px; }
+    .answer-row.len-7 .answer-slot { flex: 0 1 42px; height: 44px; font-size: 1.12rem; border-radius: 11px; }
+
+    .answer-slot.filled {
+      border-style: solid;
+      border-color: var(--indigo);
+      background: #FFFDFB;
+      box-shadow: 0 4px 0 rgba(30, 27, 75, 0.15);
+      animation: slotPop 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .answer-slot.locked {
+      border-style: solid;
+      border-color: var(--amber-dark);
+      background: var(--amber-soft);
+      color: #92400E;
+      cursor: default;
+      box-shadow: 0 4px 0 rgba(217, 119, 6, 0.35);
+    }
+
+    .answer-slot.locked::after {
+      content: "🔒";
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      font-size: 0.62rem;
+    }
+
+    .answer-row.shake {
+      animation: shakeX 0.4s ease-in-out;
+    }
+
+    .answer-row.error .answer-slot.filled:not(.locked) {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      color: var(--rose-dark);
+    }
+
+    /* 工具操作列 */
+    .tools-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.12s ease;
+    }
+
+    .tool-btn:active {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .btn-hint {
+      background: #FDE68A;
+      color: #78350F;
+      box-shadow: 0 4px 0 #F59E0B;
+    }
+
+    .btn-clear {
+      background: #F1E8E4;
+      color: var(--indigo);
+      box-shadow: 0 4px 0 #D8C7C0;
+    }
+
+    .btn-skip-random {
+      background: #FFE4E9;
+      color: var(--rose-dark);
+      box-shadow: 0 4px 0 #FDA4AF;
+    }
+
+    /* 候選字庫 (4 欄網格，自動支援 12 或 16 格) */
+    .pool-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 11px;
+      background: #F6EBE7;
+      border-radius: 20px;
+      border: 2px solid #EEDCD6;
+    }
+
+    .char-tile {
+      height: 48px;
+      border: none;
+      border-radius: 13px;
+      background: #FFFFFF;
+      color: var(--indigo);
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #DECAC2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.18s;
+    }
+
+    .pool-grid.grid-16 .char-tile {
+      height: 43px;
+      font-size: 1.18rem;
+    }
+
+    .char-tile:active:not(.used) {
+      transform: translateY(3px) scale(0.94);
+      box-shadow: 0 1px 0 #DECAC2;
+    }
+
+    .char-tile.used {
+      opacity: 0.16;
+      pointer-events: none;
+      transform: scale(0.9);
+      box-shadow: none;
+    }
+
+    /* 底部激勵廣告按鈕 (僅闖關模式顯示) */
+    .reward-ad-btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 11px 16px;
+      background: linear-gradient(135deg, var(--rose), #FB7185);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--rose-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease;
+    }
+
+    .reward-ad-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--rose-dark);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================
+       Toast 提示訊息
+       ========================================= */
+    .toast {
+      position: absolute;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--indigo);
+      color: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s, transform 0.22s;
+      z-index: 90;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(30, 27, 75, 0.25);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================
+       彈窗系統
+       ========================================= */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(30, 27, 75, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 26px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(30, 27, 75, 0.28);
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-emoji {
+      font-size: 2.6rem;
+      margin-bottom: 4px;
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: var(--indigo);
+    }
+
+    .modal-desc {
+      margin: 0 0 14px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--indigo-light);
+      font-weight: 500;
+    }
+
+    .modal-answer-pill {
+      display: inline-block;
+      margin: 4px 0 8px;
+      padding: 6px 16px;
+      border-radius: 12px;
+      background: var(--amber-soft);
+      color: #92400E;
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .modal-explain-box {
+      background: #F8F5FA;
+      border: 1.5px solid #E9E2F0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--indigo);
+      line-height: 1.5;
+    }
+
+    .modal-meta-sub {
+      font-size: 0.78rem;
+      color: var(--indigo-light);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .coin-reward-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--mint-soft);
+      color: #065F46;
+      font-weight: 900;
+      font-size: 0.88rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      padding: 12px 14px;
+      background: var(--mint);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--mint-dark);
+      transition: transform 0.12s;
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--mint-dark);
+    }
+
+    .primary-btn:disabled {
+      background: #CBD5E1;
+      box-shadow: 0 4px 0 #94A3B8;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      margin-top: 9px;
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 9px 12px;
+      background: #FFFFFF;
+      color: var(--indigo-light);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .danger-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--rose-dark);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 10px;
+      text-decoration: underline;
+    }
+
+    /* 模式選擇卡片 */
+    .mode-select-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0;
+      text-align: left;
+    }
+
+    .mode-choice-btn {
+      width: 100%;
+      border: 2px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 13px 14px;
+      background: #FFFDFB;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+
+    .mode-choice-btn:active {
+      transform: scale(0.98);
+    }
+
+    .mode-choice-btn.level-choice {
+      border-color: #FDE68A;
+      background: linear-gradient(135deg, #FFFBEB, #FFFFFF);
+    }
+
+    .mode-choice-btn.random-choice {
+      border-color: #C7D2FE;
+      background: linear-gradient(135deg, #EEF2FF, #FFFFFF);
+    }
+
+    .choice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .choice-title {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--indigo);
+    }
+
+    .choice-tag {
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: var(--indigo-mid);
+      border: 1px solid #C7D2FE;
+    }
+
+    .choice-desc {
+      font-size: 0.78rem;
+      color: var(--indigo-light);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    /* 隨機模式結算與回顧 */
+    .result-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stat-box {
+      background: #F8F5FA;
+      border: 1.5px solid #EBE4F2;
+      border-radius: 14px;
+      padding: 9px 6px;
+    }
+
+    .stat-val {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--indigo);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-lbl {
+      font-size: 0.7rem;
+      color: var(--indigo-light);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .review-list {
+      max-height: 155px;
+      overflow-y: auto;
+      background: #FAF8FC;
+      border: 1.5px solid #EBE4F2;
+      border-radius: 14px;
+      padding: 6px 8px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .review-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 4px;
+      border-bottom: 1px dashed #E5DCEB;
+      font-size: 0.8rem;
+      gap: 6px;
+    }
+
+    .review-item:last-child {
+      border-bottom: none;
+    }
+
+    .review-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .review-ans {
+      font-weight: 900;
+      color: var(--indigo);
+    }
+
+    .nickname-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .nickname-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #D8CEE0;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--indigo);
+      outline: none;
+    }
+
+    .nickname-input:focus {
+      border-color: var(--indigo-mid);
+    }
+
+    .save-rank-btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--indigo-mid);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 #312E81;
+    }
+
+    .save-rank-btn:disabled {
+      background: var(--mint);
+      box-shadow: none;
+      cursor: default;
+    }
+
+    /* 排行榜彈窗 */
+    .lb-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 10px 0 12px;
+      background: #F3EEF7;
+      padding: 4px;
+      border-radius: 14px;
+    }
+
+    .lb-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--indigo-light);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lb-tab.active {
+      background: #FFFFFF;
+      color: var(--indigo);
+      box-shadow: 0 2px 6px rgba(30, 27, 75, 0.1);
+    }
+
+    .lb-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .lb-table-wrap {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1.5px solid #EBE4F2;
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+    }
+
+    .lb-table th {
+      background: #F5F1FA;
+      color: var(--indigo-light);
+      font-weight: 900;
+      padding: 7px 4px;
+      position: sticky;
+      top: 0;
+    }
+
+    .lb-table td {
+      padding: 7px 4px;
+      border-top: 1px solid #F0EAF5;
+      font-weight: 700;
+      color: var(--indigo);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lb-table tr.highlight-row td {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .lb-empty {
+      padding: 24px 12px;
+      color: var(--indigo-light);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    /* 模擬廣告視窗 */
+    .ad-card {
+      background: #1E1B4B;
+      color: #FFFFFF;
+      border: 2px solid #4338CA;
+    }
+
+    .ad-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--amber);
+      color: #1E1B4B;
+      margin-bottom: 12px;
+    }
+
+    .ad-banner-mock {
+      background: linear-gradient(135deg, #312E81, #1E1B4B);
+      border: 1px dashed #818CF8;
+      border-radius: 16px;
+      padding: 18px 14px;
+      margin-bottom: 16px;
+    }
+
+    .ad-countdown {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: #FDE68A;
+      margin: 6px 0;
+    }
+
+    .ad-note {
+      font-size: 0.8rem;
+      color: #C7D2FE;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* 撒花畫布 */
+    #confettiCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 55;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.76); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes slotPop {
+      0% { transform: scale(0.84); }
+      60% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <canvas id="confettiCanvas"></canvas>
+    <div class="toast" id="toast"></div>
+
+    <!-- =========================================
+         畫面 1：主選單 (Main Menu)
+         ========================================= -->
+    <section class="screen active" id="menuScreen">
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="badge badge-progress" id="menuTotalCleared">🗺️ 0 / 65</div>
+          <div class="badge badge-coins" id="menuCoinBadge">🪙 <span id="menuCoinCount">100</span></div>
+        </div>
+        <div class="top-right">
+          <button class="rank-top-btn" id="openLeaderboardBtn">🏆 排行榜</button>
+          <button class="icon-btn sound-toggle-btn" aria-label="開關音效" title="開關音效">🔊</button>
+        </div>
+      </header>
+
+      <div class="menu-body">
+        <div class="hero-banner">
+          <div class="hero-pill">2005+ 經典台劇 65 題大挑戰</div>
+          <h1 class="hero-title">台劇 Emoji 猜猜樂</h1>
+          <p class="hero-sub">支援「闖關存檔」與「10 題限時隨機排行」！</p>
+        </div>
+
+        <div class="mode-list">
+          <!-- 1. 偶像劇名稱 -->
+          <button class="mode-card" data-mode="drama">
+            <div class="mode-icon">📺</div>
+            <div class="mode-info">
+              <div class="mode-header">
+                <span class="mode-title">偶像劇名稱</span>
+                <span class="mode-count" id="count-drama">0 / 22 關</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="bar-drama" style="width: 0%;"></div>
+              </div>
+              <div class="mode-best-row">
+                <span>⚡ 隨機最佳</span>
+                <span class="mode-best-badge" id="best-drama">尚未挑戰</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- 2. 主要男角色 -->
+          <button class="mode-card" data-mode="male">
+            <div class="mode-icon">🕺</div>
+            <div class="mode-info">
+              <div class="mode-header">
+                <span class="mode-title">主要男角色</span>
+                <span class="mode-count" id="count-male">0 / 21 關</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="bar-male" style="width: 0%;"></div>
+              </div>
+              <div class="mode-best-row">
+                <span>⚡ 隨機最佳</span>
+                <span class="mode-best-badge" id="best-male">尚未挑戰</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- 3. 主要女角色 -->
+          <button class="mode-card" data-mode="female">
+            <div class="mode-icon">💃</div>
+            <div class="mode-info">
+              <div class="mode-header">
+                <span class="mode-title">主要女角色</span>
+                <span class="mode-count" id="count-female">0 / 22 關</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="bar-female" style="width: 0%;"></div>
+              </div>
+              <div class="mode-best-row">
+                <span>⚡ 隨機最佳</span>
+                <span class="mode-best-badge" id="best-female">尚未挑戰</span>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <div class="menu-footer-note">點擊任一分類，選擇「闖關模式」或「隨機 10 題挑戰」</div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         畫面 2：遊戲畫面 (Game Screen)
+         ========================================= -->
+    <section class="screen" id="gameScreen">
+      <header class="top-bar">
+        <div class="top-left">
+          <button class="icon-btn" id="backToMenuBtn" aria-label="返回主選單">⬅</button>
+          <div class="badge" id="gameProgressBadge">第 1 / 22 關</div>
+        </div>
+        <div class="top-right">
+          <!-- 闖關模式顯示金幣 -->
+          <div class="badge badge-coins" id="gameCoinBadge">🪙 <span id="gameCoinCount">100</span></div>
+          <!-- 隨機模式顯示計時與答對數 -->
+          <div class="badge badge-timer hidden" id="randomTimerBadge">⏱️ 00:00.0</div>
+          <div class="badge badge-correct hidden" id="randomCorrectBadge">✅ 0</div>
+          <button class="icon-btn sound-toggle-btn" aria-label="開關音效">🔊</button>
+        </div>
+      </header>
+
+      <main class="game-main">
+        <!-- 題目卡片 -->
+        <section class="clue-card" aria-label="Emoji 題目">
+          <div class="clue-badges">
+            <span class="category-pill" id="categoryPill">📺 偶像劇名稱</span>
+            <span class="drama-meta-pill" id="dramaMetaPill"></span>
+          </div>
+          <div class="emoji-display" id="emojiDisplay"></div>
+          <div class="clue-subnote" id="clueSubnote">答案共 3 個字</div>
+        </section>
+
+        <!-- 答案空格 -->
+        <section class="answer-row" id="answerRow" aria-label="答案輸入框"></section>
+
+        <!-- 工具列 (依模式切換按鈕) -->
+        <section class="tools-row" id="levelToolsRow">
+          <button class="tool-btn btn-hint" id="hintBtn">💡 提示 (-30金幣)</button>
+          <button class="tool-btn btn-clear" id="levelClearBtn">🔄 清空</button>
+        </section>
+
+        <section class="tools-row hidden" id="randomToolsRow">
+          <button class="tool-btn btn-clear" id="randomClearBtn">🔄 清空</button>
+          <button class="tool-btn btn-skip-random" id="randomSkipBtn">⏭️ 跳過此題 (算答錯)</button>
+        </section>
+
+        <!-- 候選字庫 -->
+        <section class="pool-grid" id="poolGrid" aria-label="候選字庫"></section>
+
+        <!-- 闖關模式底部激勵廣告 -->
+        <button class="reward-ad-btn" id="rewardAdBtn">
+          <span>📺 看廣告領 50 金幣</span>
+        </button>
+      </main>
+    </section>
+
+    <!-- =========================================
+         彈窗 1：模式選擇彈窗 (Mode Selection Modal)
+         ========================================= -->
+    <div class="modal-backdrop" id="modeSelectModal">
+      <div class="modal-card">
+        <div class="modal-emoji" id="msEmoji">📺</div>
+        <h2 class="modal-title" id="msTitle">偶像劇名稱</h2>
+        <div class="mode-select-box">
+          <button class="mode-choice-btn level-choice" id="chooseLevelModeBtn">
+            <div class="choice-top">
+              <span class="choice-title">🗺️ 闖關模式</span>
+              <span class="choice-tag" id="msLevelProgressTag">0 / 22 關</span>
+            </div>
+            <p class="choice-desc">依序挑戰全部題目、自動存檔，可使用金幣提示與模擬廣告領金幣。</p>
+          </button>
+
+          <button class="mode-choice-btn random-choice" id="chooseRandomModeBtn">
+            <div class="choice-top">
+              <span class="choice-title">⚡ 隨機模式 (10題限時)</span>
+              <span class="choice-tag">計入排行</span>
+            </div>
+            <p class="choice-desc">隨機抽選 10 題，即時紀錄答對題數與總用時，無廣告干擾！</p>
+          </button>
+        </div>
+
+        <button class="secondary-btn" id="msOpenLeaderboardBtn" style="margin-top: 2px; color: var(--indigo-mid); border-color: #C7D2FE;">🏆 查看此分類排行榜</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+          <button class="danger-link-btn" id="msResetLevelBtn">↺ 重置此分類闖關進度</button>
+          <button class="danger-link-btn" id="closeModeSelectBtn" style="color: var(--indigo-light); text-decoration: none;">關閉 ✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================
+         彈窗 2：答題回饋彈窗 (闖關過關 / 隨機答對或跳過)
+         ========================================= -->
+    <div class="modal-backdrop" id="feedbackModal">
+      <div class="modal-card">
+        <div class="modal-emoji" id="fbEmoji">🎉</div>
+        <h2 class="modal-title" id="fbTitle">答對啦！</h2>
+        <div class="modal-answer-pill" id="fbAnswerText"></div>
+        <div class="modal-meta-sub" id="fbMetaSub"></div>
+        <div class="modal-explain-box" id="fbExplainBox"></div>
+        <div class="coin-reward-pill" id="fbCoinPill">🪙 獲得 +20 金幣</div>
+        <button class="primary-btn" id="fbNextBtn">下一題 ➔</button>
+      </div>
+    </div>
+
+    <!-- =========================================
+         彈窗 3：闖關模式全破彈窗
+         ========================================= -->
+    <div class="modal-backdrop" id="categoryWinModal">
+      <div class="modal-card">
+        <div class="modal-emoji">🏆</div>
+        <h2 class="modal-title" id="catWinTitle">分類全破！</h2>
+        <p class="modal-desc" id="catWinDesc"></p>
+        <div class="coin-reward-pill" id="catWinCoins">🪙 目前持有：100 金幣</div>
+        <button class="primary-btn" id="catWinMenuBtn">🏠 回主選單</button>
+        <button class="secondary-btn" id="catWinReplayBtn">🔄 從第 1 關重玩本分類</button>
+      </div>
+    </div>
+
+    <!-- =========================================
+         彈窗 4：隨機模式結算與登錄排行榜
+         ========================================= -->
+    <div class="modal-backdrop" id="randomResultModal">
+      <div class="modal-card">
+        <div class="modal-emoji" id="rrEmoji">⚡</div>
+        <h2 class="modal-title" id="rrTitle">隨機挑戰完成！</h2>
+        <div class="result-stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="rrScore">8 / 10</div>
+            <div class="stat-lbl">答對題數</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="rrTime">00:42.3</div>
+            <div class="stat-lbl">總用時</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="rrAcc">80%</div>
+            <div class="stat-lbl">正確率</div>
+          </div>
+        </div>
+
+        <div class="review-list" id="rrReviewList"></div>
+
+        <div class="nickname-row">
+          <input type="text" class="nickname-input" id="rrNicknameInput" maxlength="12" placeholder="輸入暱稱 (預設: 台劇達人)" />
+          <button class="save-rank-btn" id="rrSaveRankBtn">💾 紀錄到排行榜</button>
+        </div>
+
+        <button class="primary-btn" id="rrReplayBtn">🔄 再玩一次 (隨機10題)</button>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+          <button class="secondary-btn" id="rrViewLbBtn" style="margin-top: 0;">🏆 查看排行榜</button>
+          <button class="secondary-btn" id="rrHomeBtn" style="margin-top: 0;">🏠 回主選單</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================
+         彈窗 5：排行榜與統計 (Leaderboard & Stats)
+         ========================================= -->
+    <div class="modal-backdrop" id="leaderboardModal">
+      <div class="modal-card" style="max-width: 390px;">
+        <h2 class="modal-title" style="margin-bottom: 2px;">🏆 排行榜統計</h2>
+        <div class="lb-tabs" id="lbTabs">
+          <button class="lb-tab active" data-cat="drama">📺 偶像劇</button>
+          <button class="lb-tab" data-cat="male">🕺 男角色</button>
+          <button class="lb-tab" data-cat="female">💃 女角色</button>
+        </div>
+
+        <div class="lb-stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="lbStatRuns">0</div>
+            <div class="stat-lbl">總挑戰次數</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="lbStatBestScore">-</div>
+            <div class="stat-lbl">最高答對</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="lbStatBestTime">-</div>
+            <div class="stat-lbl">最快紀錄</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="lbStatAvgAcc">-</div>
+            <div class="stat-lbl">平均正確率</div>
+          </div>
+        </div>
+
+        <div class="lb-table-wrap" id="lbTableWrap"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <button class="danger-link-btn" id="lbClearCatBtn">🗑️ 清除此分類紀錄</button>
+          <button class="primary-btn" id="closeLbBtn" style="width: auto; padding: 9px 22px;">關閉</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================
+         彈窗 6：模擬廣告視窗 (Ad Modal)
+         ========================================= -->
+    <div class="modal-backdrop" id="adModal">
+      <div class="modal-card ad-card">
+        <div class="ad-tag" id="adTag">[模擬廣告位]</div>
+        <div class="ad-banner-mock">
+          <div style="font-size: 2rem; margin-bottom: 4px;">🎬</div>
+          <div class="ad-countdown" id="adCountdown">3s</div>
+          <p class="ad-note" id="adDesc"></p>
+        </div>
+        <button class="primary-btn" id="adCloseBtn" disabled>請稍候...</button>
+      </div>
+    </div>
+
+    <!-- =========================================
+         彈窗 7：共用確認彈窗 (取代 window.confirm)
+         ========================================= -->
+    <div class="modal-backdrop" id="confirmModal">
+      <div class="modal-card">
+        <div class="modal-emoji">⚠️</div>
+        <h2 class="modal-title" id="confirmTitle">確認操作</h2>
+        <p class="modal-desc" id="confirmDesc"></p>
+        <button class="primary-btn" id="confirmOkBtn" style="background: var(--rose); box-shadow: 0 4px 0 var(--rose-dark);">確定</button>
+        <button class="secondary-btn" id="confirmCancelBtn">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================
+       1. 完整 65 題題庫 (2005+ 精修 Emoji 與解析)
+       ========================================= */
+    const CATEGORY_META = {
+      drama: { icon: "📺", label: "📺 偶像劇名稱", short: "偶像劇名稱" },
+      male: { icon: "🕺", label: "🕺 主要男角色", short: "主要男角色" },
+      female: { icon: "💃", label: "💃 主要女角色", short: "主要女角色" }
+    };
+
+    const QUESTION_BANK = {
+      drama: [
+        { answer: "王子變青蛙", year: 2005, emojis: "🤴➡️🐸", note: "🤴王子 + ➡️變成 + 🐸青蛙" },
+        { answer: "惡作劇之吻", year: 2005, emojis: "😈😜💋", note: "😈😜惡作劇 + 💋吻" },
+        { answer: "終極一班", year: 2005, emojis: "⚡1️⃣🏫", note: "⚡異能終極 + 1️⃣一 + 🏫班級" },
+        { answer: "花樣少年少女", year: 2006, emojis: "🌸👦👧", note: "🌸花樣 + 👦少年 + 👧少女" },
+        { answer: "公主小妹", year: 2007, emojis: "👸👧", note: "👸公主 + 👧小妹" },
+        { answer: "轉角遇到愛", year: 2007, emojis: "↪️👀❤️", note: "↪️轉角 + 👀遇到 + ❤️愛" },
+        { answer: "放羊的星星", year: 2007, emojis: "🐑🌟✨", note: "🐑放羊 + 🌟✨星星" },
+        { answer: "命中注定我愛你", year: 2008, emojis: "🎯📜💘", note: "🎯📜命中注定 + 💘我愛你" },
+        { answer: "籃球火", year: 2008, emojis: "🏀🔥", note: "🏀籃球 + 🔥火" },
+        { answer: "敗犬女王", year: 2009, emojis: "🐶👑", note: "🐶敗犬 + 👑女王" },
+        { answer: "下一站幸福", year: 2009, emojis: "🚉🍀", note: "🚉下一站 + 🍀幸福" },
+        { answer: "海派甜心", year: 2009, emojis: "🌊🍰💖", note: "🌊海派 + 🍰💖甜心" },
+        { answer: "痞子英雄", year: 2009, emojis: "😎🦸‍♂️", note: "😎痞子 + 🦸‍♂️英雄" },
+        { answer: "犀利人妻", year: 2010, emojis: "🌶️👰‍♀️", note: "🌶️辛辣犀利 + 👰‍♀️人妻" },
+        { answer: "醉後決定愛上你", year: 2011, emojis: "🍺😵💘", note: "🍺😵喝醉後 + 💘愛上你" },
+        { answer: "小資女孩向前衝", year: 2011, emojis: "💼👧🏃‍♀️", note: "💼👧小資女孩 + 🏃‍♀️向前衝" },
+        { answer: "我可能不會愛你", year: 2011, emojis: "🤷‍♂️🙅‍♂️❤️", note: "🤷‍♂️可能 + 🙅‍♂️不會 + ❤️愛你" },
+        { answer: "螺絲小姐要出嫁", year: 2012, emojis: "🔩👩👰", note: "🔩螺絲 + 👩小姐 + 👰出嫁" },
+        { answer: "愛上哥們", year: 2015, emojis: "💘👬", note: "💘愛上 + 👬哥們" },
+        { answer: "想見你", year: 2019, emojis: "💭👀🫵", note: "💭想 + 👀見 + 🫵你" },
+        { answer: "俗女養成記", year: 2019, emojis: "👩🌱📖", note: "👩俗女 + 🌱養成 + 📖記" },
+        { answer: "不良執念清除師", year: 2023, emojis: "😈👻🧹", note: "😈不良 + 👻執念 + 🧹清除師" }
+      ],
+      male: [
+        { answer: "江直樹", drama: "惡作劇之吻", year: 2005, emojis: "🌊⬆️🌳", note: "🌊江 + ⬆️直 + 🌳樹" },
+        { answer: "單均昊", drama: "王子變青蛙", year: 2005, emojis: "1️⃣⚖️☀️", note: "1️⃣單 + ⚖️均(均衡) + ☀️昊(天空太陽)" },
+        { answer: "汪大東", drama: "終極一班", year: 2005, emojis: "🐶🙌🌅", note: "🐶汪 + 🙌大 + 🌅東(日出東方)" },
+        { answer: "王亞瑟", drama: "終極一班", year: 2005, emojis: "👑🥈🎸", note: "👑王 + 🥈亞(亞軍) + 🎸瑟(琴瑟樂器)" },
+        { answer: "左以泉", drama: "花樣少年少女", year: 2006, emojis: "⬅️💧⛲", note: "⬅️左 + 💧⛲泉(泉水)" },
+        { answer: "秦朗", drama: "轉角遇到愛", year: 2007, emojis: "🏯☀️", note: "🏯秦 + ☀️朗(晴朗)" },
+        { answer: "南風瑾", drama: "公主小妹", year: 2007, emojis: "🧭💨💎", note: "🧭南 + 💨風 + 💎瑾(美玉)" },
+        { answer: "紀存希", drama: "命中注定我愛你", year: 2008, emojis: "📝💾🌟", note: "📝紀(紀錄) + 💾存(儲存) + 🌟希(希望)" },
+        { answer: "東方翔", drama: "籃球火", year: 2008, emojis: "🌅🦅", note: "🌅東方 + 🦅翔(飛翔)" },
+        { answer: "元大鷹", drama: "籃球火", year: 2008, emojis: "💰🙌🦅", note: "💰元 + 🙌大 + 🦅鷹" },
+        { answer: "任光晞", drama: "下一站幸福", year: 2009, emojis: "💼💡☀️", note: "💼任(任務) + 💡光 + ☀️晞(晨光)" },
+        { answer: "林達浪", drama: "海派甜心", year: 2009, emojis: "🌲🎯🌊", note: "🌲林 + 🎯達(達成) + 🌊浪(海浪)" },
+        { answer: "吳英雄", drama: "痞子英雄", year: 2009, emojis: "🙅‍♂️🦸‍♂️", note: "🙅‍♂️吳(諧音無) + 🦸‍♂️英雄" },
+        { answer: "秦子奇", drama: "小資女孩向前衝", year: 2011, emojis: "🏯👦❓", note: "🏯秦 + 👦子 + ❓奇(好奇問號)" },
+        { answer: "李大仁", drama: "我可能不會愛你", year: 2011, emojis: "🧳🙌❤️", note: "🧳李(行李) + 🙌大 + ❤️仁(仁愛)" },
+        { answer: "丁立威", drama: "我可能不會愛你", year: 2011, emojis: "📌🧍‍♂️💪", note: "📌丁(釘子) + 🧍‍♂️立(站立) + 💪威(威風)" },
+        { answer: "高丞寬", drama: "螺絲小姐要出嫁", year: 2012, emojis: "🏔️🤝↔️", note: "🏔️高 + 🤝丞 + ↔️寬(寬廣)" },
+        { answer: "杜子楓", drama: "愛上哥們", year: 2015, emojis: "🐦👦🍁", note: "🐦杜(杜鵑鳥) + 👦子 + 🍁楓(楓葉)" },
+        { answer: "李子維", drama: "想見你", year: 2019, emojis: "🧳👦🔧", note: "🧳李(行李) + 👦子 + 🔧維(維修)" },
+        { answer: "王詮勝", drama: "想見你", year: 2019, emojis: "👑💬🏆", note: "👑王 + 💬詮(詮釋) + 🏆勝(勝利)" },
+        { answer: "蒲一永", drama: "不良執念清除師", year: 2023, emojis: "🌿1️⃣♾️", note: "🌿蒲(菖蒲) + 1️⃣一 + ♾️永(永恆)" }
+      ],
+      female: [
+        { answer: "袁湘琴", drama: "惡作劇之吻", year: 2005, emojis: "⭕🌊🎹", note: "⭕袁(諧音圓) + 🌊湘(湘江水) + 🎹琴(鋼琴)" },
+        { answer: "葉天瑜", drama: "王子變青蛙", year: 2005, emojis: "🍃☁️💎", note: "🍃葉 + ☁️天 + 💎瑜(美玉)" },
+        { answer: "田欣", drama: "終極一班", year: 2005, emojis: "🌾😄", note: "🌾田 + 😄欣(欣喜)" },
+        { answer: "成曉詩", drama: "微笑PASTA", year: 2006, emojis: "🏆🌅📜", note: "🏆成(成功) + 🌅曉(破曉) + 📜詩(詩卷)" },
+        { answer: "俞心蕾", drama: "轉角遇到愛", year: 2007, emojis: "🐟❤️🌷", note: "🐟俞(諧音魚) + ❤️心 + 🌷蕾(花蕾)" },
+        { answer: "夏之星", drama: "放羊的星星", year: 2007, emojis: "☀️⭐", note: "☀️夏(夏天) + ⭐星(星星)" },
+        { answer: "皇甫珊", drama: "公主小妹", year: 2007, emojis: "👑🏰🪸", note: "👑🏰皇甫 + 🪸珊(珊瑚)" },
+        { answer: "夏美", drama: "終極一家", year: 2007, emojis: "☀️💄", note: "☀️夏 + 💄美" },
+        { answer: "陳欣怡", drama: "命中注定我愛你", year: 2008, emojis: "🕰️😄😊", note: "🕰️陳(陳舊) + 😄欣 + 😊怡(開心怡然)" },
+        { answer: "單無雙", drama: "敗犬女王", year: 2009, emojis: "1️⃣🙅‍♀️👯‍♀️", note: "1️⃣單 + 🙅‍♀️無 + 👯‍♀️雙(成雙)" },
+        { answer: "梁慕橙", drama: "下一站幸福", year: 2009, emojis: "🌉😍🍊", note: "🌉梁(橋梁) + 😍慕(愛慕) + 🍊橙(柳橙)" },
+        { answer: "陳寶茱", drama: "海派甜心", year: 2009, emojis: "🕰️💎🌿", note: "🕰️陳 + 💎寶(寶石) + 🌿茱(茱萸)" },
+        { answer: "謝安真", drama: "犀利人妻", year: 2010, emojis: "🙏🕊️💯", note: "🙏謝(感謝) + 🕊️安(平安) + 💯真(真實)" },
+        { answer: "林曉如", drama: "醉後決定愛上你", year: 2011, emojis: "🌲🌅👌", note: "🌲林 + 🌅曉(破曉) + 👌如(如意)" },
+        { answer: "沈杏仁", drama: "小資女孩向前衝", year: 2011, emojis: "⚓🌰", note: "⚓沈(沉沒) + 🌰杏仁" },
+        { answer: "程又青", drama: "我可能不會愛你", year: 2011, emojis: "🗺️🔁🍏", note: "🗺️程(旅程) + 🔁又(再一次) + 🍏青(青色)" },
+        { answer: "羅思儀", drama: "螺絲小姐要出嫁", year: 2012, emojis: "🔩🤔📏", note: "🔩羅思(諧音螺絲) + 🤔思 + 📏儀(儀器)" },
+        { answer: "琵亞諾", drama: "愛上哥們", year: 2015, emojis: "🪕🥈🤝", note: "🪕琵(琵琶) + 🥈亞(亞軍) + 🤝諾(承諾)" },
+        { answer: "蔡環真", drama: "必娶女人", year: 2015, emojis: "🥬💍💯", note: "🥬蔡(諧音菜) + 💍環(指環) + 💯真" },
+        { answer: "葉真真", drama: "1989一念間", year: 2016, emojis: "🍃💯✨", note: "🍃葉 + 💯✨真真" },
+        { answer: "黃雨萱", drama: "想見你", year: 2019, emojis: "💛🌧️🌼", note: "💛黃 + 🌧️雨 + 🌼萱(萱草花)" },
+        { answer: "陳嘉玲", drama: "俗女養成記", year: 2019, emojis: "🕰️👍🔔", note: "🕰️陳 + 👍嘉(嘉獎) + 🔔玲(鈴聲)" }
+      ]
+    };
+
+    // 依分類建立豐富且自然的干擾字池（取自所有台劇劇名與角色常見字）
+    const DISTRACTOR_POOLS = {
+      drama: Array.from(new Set(
+        "愛戀情夢星光微甜心幸福王公主小妹大少男女神魔天奇緣遇見回家的路上青春校園高校英雄人妻哥們姊妹花樣年華記憶終極一班世代命中注定決定向前衝出嫁養成不良清除師"
+      )),
+      male: Array.from(new Set(
+        "江林陳李王張吳黃周蔡高沈梁杜秦任單汪左元丁蒲宇豪傑明哲文彥廷威翔昊東樹泉朗瑾希鷹光達浪奇仁立寬楓維勝永天俊澤浩軒辰宇"
+      )),
+      female: Array.from(new Set(
+        "陳林黃葉張李王吳周蔡高沈梁程羅謝袁俞成夏單琵田欣怡晴美小雪花心蕾星珊雙橙寶茱安真曉如杏仁又青思儀亞諾環雨萱嘉玲雅婷韻如詩涵"
+      ))
+    };
+
+    const TOTAL_ALL_LEVELS =
+      QUESTION_BANK.drama.length + QUESTION_BANK.male.length + QUESTION_BANK.female.length;
+
+    /* =========================================
+       2. Web Audio API 合成音效引擎
+       ========================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function playTone(freq, duration, type = "sine", volume = 0.13, delay = 0) {
+        try {
+          const c = ensureCtx();
+          if (!c) return;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+          gain.gain.setValueAtTime(volume, c.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(c.currentTime + delay);
+          osc.stop(c.currentTime + delay + duration);
+        } catch (e) {}
+      }
+
+      return {
+        toggle() {
+          enabled = !enabled;
+          return enabled;
+        },
+        pop() { playTone(590, 0.07, "triangle", 0.12); },
+        remove() { playTone(350, 0.075, "sine", 0.1); },
+        hint() {
+          playTone(660, 0.09, "sine", 0.12, 0);
+          playTone(880, 0.15, "sine", 0.12, 0.08);
+        },
+        coin() {
+          playTone(987.77, 0.09, "sine", 0.13, 0);
+          playTone(1318.51, 0.22, "sine", 0.13, 0.08);
+        },
+        buzz() {
+          playTone(210, 0.13, "sawtooth", 0.085, 0);
+          playTone(160, 0.2, "sawtooth", 0.085, 0.11);
+        },
+        chime() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) =>
+            playTone(n, 0.17, "triangle", 0.14, i * 0.08)
+          );
+        },
+        fanfare() {
+          [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((n, i) =>
+            playTone(n, 0.22, "triangle", 0.15, i * 0.095)
+          );
+        }
+      };
+    })();
+
+    /* =========================================
+       3. localStorage 持久化存檔
+       ========================================= */
+    const STORAGE_KEY = "tw_drama_emoji_2005_v2";
+
+    function loadSave() {
+      const defaults = {
+        coins: 100,
+        progress: { drama: 0, male: 0, female: 0 },
+        sessionClears: 0,
+        lastNickname: "台劇達人",
+        leaderboard: { drama: [], male: [], female: [] }
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        const p = JSON.parse(raw);
+        return {
+          coins: typeof p.coins === "number" ? p.coins : 100,
+          progress: {
+            drama: Math.min(QUESTION_BANK.drama.length, Math.max(0, p.progress?.drama || 0)),
+            male: Math.min(QUESTION_BANK.male.length, Math.max(0, p.progress?.male || 0)),
+            female: Math.min(QUESTION_BANK.female.length, Math.max(0, p.progress?.female || 0))
+          },
+          sessionClears: typeof p.sessionClears === "number" ? p.sessionClears : 0,
+          lastNickname: typeof p.lastNickname === "string" && p.lastNickname.trim() ? p.lastNickname : "台劇達人",
+          leaderboard: {
+            drama: Array.isArray(p.leaderboard?.drama) ? p.leaderboard.drama : [],
+            male: Array.isArray(p.leaderboard?.male) ? p.leaderboard.male : [],
+            female: Array.isArray(p.leaderboard?.female) ? p.leaderboard.female : []
+          }
+        };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    const save = loadSave();
+
+    function persistSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+      } catch (e) {}
+    }
+
+    /* =========================================
+       4. 遊戲執行狀態
+       ========================================= */
+    const state = {
+      selectedCategory: "drama", // drama | male | female
+      playMode: "level",         // level | random
+      levelIndex: 0,
+      slots: [],
+      pool: [],
+      isChecking: false,
+      adTimer: null,
+
+      // 隨機模式專屬狀態
+      randomQuestions: [],
+      randomIndex: 0,
+      randomCorrect: 0,
+      randomHistory: [],
+      timerElapsedMs: 0,
+      timerStartPerf: null,
+      timerInterval: null,
+      lastSavedRecordId: null,
+      currentLbCategory: "drama"
+    };
+
+    /* =========================================
+       5. DOM 參照
+       ========================================= */
+    const els = {
+      appShell: document.getElementById("appShell"),
+      confettiCanvas: document.getElementById("confettiCanvas"),
+      toast: document.getElementById("toast"),
+      menuScreen: document.getElementById("menuScreen"),
+      gameScreen: document.getElementById("gameScreen"),
+      menuTotalCleared: document.getElementById("menuTotalCleared"),
+      menuCoinBadge: document.getElementById("menuCoinBadge"),
+      menuCoinCount: document.getElementById("menuCoinCount"),
+      openLeaderboardBtn: document.getElementById("openLeaderboardBtn"),
+
+      backToMenuBtn: document.getElementById("backToMenuBtn"),
+      gameProgressBadge: document.getElementById("gameProgressBadge"),
+      gameCoinBadge: document.getElementById("gameCoinBadge"),
+      gameCoinCount: document.getElementById("gameCoinCount"),
+      randomTimerBadge: document.getElementById("randomTimerBadge"),
+      randomCorrectBadge: document.getElementById("randomCorrectBadge"),
+
+      categoryPill: document.getElementById("categoryPill"),
+      dramaMetaPill: document.getElementById("dramaMetaPill"),
+      emojiDisplay: document.getElementById("emojiDisplay"),
+      clueSubnote: document.getElementById("clueSubnote"),
+      answerRow: document.getElementById("answerRow"),
+      poolGrid: document.getElementById("poolGrid"),
+      levelToolsRow: document.getElementById("levelToolsRow"),
+      randomToolsRow: document.getElementById("randomToolsRow"),
+      hintBtn: document.getElementById("hintBtn"),
+      levelClearBtn: document.getElementById("levelClearBtn"),
+      randomClearBtn: document.getElementById("randomClearBtn"),
+      randomSkipBtn: document.getElementById("randomSkipBtn"),
+      rewardAdBtn: document.getElementById("rewardAdBtn"),
+
+      modeSelectModal: document.getElementById("modeSelectModal"),
+      msEmoji: document.getElementById("msEmoji"),
+      msTitle: document.getElementById("msTitle"),
+      msLevelProgressTag: document.getElementById("msLevelProgressTag"),
+      chooseLevelModeBtn: document.getElementById("chooseLevelModeBtn"),
+      chooseRandomModeBtn: document.getElementById("chooseRandomModeBtn"),
+      msOpenLeaderboardBtn: document.getElementById("msOpenLeaderboardBtn"),
+      msResetLevelBtn: document.getElementById("msResetLevelBtn"),
+      closeModeSelectBtn: document.getElementById("closeModeSelectBtn"),
+
+      feedbackModal: document.getElementById("feedbackModal"),
+      fbEmoji: document.getElementById("fbEmoji"),
+      fbTitle: document.getElementById("fbTitle"),
+      fbAnswerText: document.getElementById("fbAnswerText"),
+      fbMetaSub: document.getElementById("fbMetaSub"),
+      fbExplainBox: document.getElementById("fbExplainBox"),
+      fbCoinPill: document.getElementById("fbCoinPill"),
+      fbNextBtn: document.getElementById("fbNextBtn"),
+
+      categoryWinModal: document.getElementById("categoryWinModal"),
+      catWinTitle: document.getElementById("catWinTitle"),
+      catWinDesc: document.getElementById("catWinDesc"),
+      catWinCoins: document.getElementById("catWinCoins"),
+      catWinMenuBtn: document.getElementById("catWinMenuBtn"),
+      catWinReplayBtn: document.getElementById("catWinReplayBtn"),
+
+      randomResultModal: document.getElementById("randomResultModal"),
+      rrEmoji: document.getElementById("rrEmoji"),
+      rrTitle: document.getElementById("rrTitle"),
+      rrScore: document.getElementById("rrScore"),
+      rrTime: document.getElementById("rrTime"),
+      rrAcc: document.getElementById("rrAcc"),
+      rrReviewList: document.getElementById("rrReviewList"),
+      rrNicknameInput: document.getElementById("rrNicknameInput"),
+      rrSaveRankBtn: document.getElementById("rrSaveRankBtn"),
+      rrReplayBtn: document.getElementById("rrReplayBtn"),
+      rrViewLbBtn: document.getElementById("rrViewLbBtn"),
+      rrHomeBtn: document.getElementById("rrHomeBtn"),
+
+      leaderboardModal: document.getElementById("leaderboardModal"),
+      lbTabs: document.getElementById("lbTabs"),
+      lbStatRuns: document.getElementById("lbStatRuns"),
+      lbStatBestScore: document.getElementById("lbStatBestScore"),
+      lbStatBestTime: document.getElementById("lbStatBestTime"),
+      lbStatAvgAcc: document.getElementById("lbStatAvgAcc"),
+      lbTableWrap: document.getElementById("lbTableWrap"),
+      lbClearCatBtn: document.getElementById("lbClearCatBtn"),
+      closeLbBtn: document.getElementById("closeLbBtn"),
+
+      adModal: document.getElementById("adModal"),
+      adTag: document.getElementById("adTag"),
+      adCountdown: document.getElementById("adCountdown"),
+      adDesc: document.getElementById("adDesc"),
+      adCloseBtn: document.getElementById("adCloseBtn"),
+
+      confirmModal: document.getElementById("confirmModal"),
+      confirmTitle: document.getElementById("confirmTitle"),
+      confirmDesc: document.getElementById("confirmDesc"),
+      confirmOkBtn: document.getElementById("confirmOkBtn"),
+      confirmCancelBtn: document.getElementById("confirmCancelBtn")
+    };
+
+    /* =========================================
+       6. 共用工具函式
+       ========================================= */
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTime(ms) {
+      const totalTenths = Math.floor(ms / 100);
+      const tenths = totalTenths % 10;
+      const totalSec = Math.floor(totalTenths / 10);
+      const sec = totalSec % 60;
+      const min = Math.floor(totalSec / 60);
+      return `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}.${tenths}`;
+    }
+
+    function formatShortTime(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const sec = totalSec % 60;
+      const min = Math.floor(totalSec / 60);
+      return `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+    }
+
+    function sortLeaderboard(records) {
+      return [...records].sort((a, b) => {
+        if (b.correct !== a.correct) return b.correct - a.correct;
+        return a.timeMs - b.timeMs;
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2200);
+    }
+
+    let confirmCallback = null;
+    function openConfirm(title, desc, onOk) {
+      els.confirmTitle.textContent = title;
+      els.confirmDesc.textContent = desc;
+      confirmCallback = onOk;
+      els.confirmModal.classList.add("active");
+    }
+
+    function syncCoinsUI(bump = false) {
+      els.menuCoinCount.textContent = save.coins;
+      els.gameCoinCount.textContent = save.coins;
+      if (bump) {
+        [els.menuCoinBadge, els.gameCoinBadge].forEach((b) => {
+          b.classList.remove("bump");
+          void b.offsetWidth;
+          b.classList.add("bump");
+          setTimeout(() => b.classList.remove("bump"), 220);
+        });
+      }
+    }
+
+    function updateCoins(delta) {
+      save.coins = Math.max(0, save.coins + delta);
+      persistSave();
+      syncCoinsUI(true);
+    }
+
+    /* =========================================
+       7. 精準計時器 (隨機模式專用，支援暫停)
+       ========================================= */
+    function resetTimer() {
+      pauseTimer();
+      state.timerElapsedMs = 0;
+      els.randomTimerBadge.textContent = `⏱️ ${formatTime(0)}`;
+    }
+
+    function startTimer() {
+      if (state.timerStartPerf !== null) return;
+      state.timerStartPerf = performance.now();
+      state.timerInterval = setInterval(() => {
+        const currentMs = state.timerElapsedMs + (performance.now() - state.timerStartPerf);
+        els.randomTimerBadge.textContent = `⏱️ ${formatTime(currentMs)}`;
+      }, 60);
+    }
+
+    function pauseTimer() {
+      if (state.timerStartPerf !== null) {
+        state.timerElapsedMs += performance.now() - state.timerStartPerf;
+        state.timerStartPerf = null;
+      }
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      els.randomTimerBadge.textContent = `⏱️ ${formatTime(state.timerElapsedMs)}`;
+    }
+
+    /* =========================================
+       8. 主選單與模式選擇彈窗
+       ========================================= */
+    function renderMenu() {
+      const totalCleared = save.progress.drama + save.progress.male + save.progress.female;
+      els.menuTotalCleared.textContent = `🗺️ ${totalCleared} / ${TOTAL_ALL_LEVELS}`;
+      syncCoinsUI(false);
+
+      ["drama", "male", "female"].forEach((cat) => {
+        const cleared = save.progress[cat];
+        const total = QUESTION_BANK[cat].length;
+        const countEl = document.getElementById(`count-${cat}`);
+        const barEl = document.getElementById(`bar-${cat}`);
+        const bestEl = document.getElementById(`best-${cat}`);
+
+        countEl.textContent = cleared >= total ? `✓ 已全破 (${total}/${total})` : `${cleared} / ${total} 關`;
+        countEl.classList.toggle("done", cleared >= total);
+        barEl.style.width = `${(cleared / total) * 100}%`;
+
+        const sorted = sortLeaderboard(save.leaderboard[cat]);
+        if (sorted.length > 0) {
+          const top = sorted[0];
+          bestEl.textContent = `${top.correct}/10 · ${formatShortTime(top.timeMs)}`;
+        } else {
+          bestEl.textContent = "尚未挑戰";
+        }
+      });
+    }
+
+    function showMenu() {
+      pauseTimer();
+      els.gameScreen.classList.remove("active");
+      els.menuScreen.classList.add("active");
+      renderMenu();
+    }
+
+    function openModeSelect(cat) {
+      state.selectedCategory = cat;
+      const meta = CATEGORY_META[cat];
+      const total = QUESTION_BANK[cat].length;
+      const cleared = save.progress[cat];
+
+      els.msEmoji.textContent = meta.icon;
+      els.msTitle.textContent = meta.short;
+      els.msLevelProgressTag.textContent = cleared >= total ? `已全破 (${total}/${total})` : `${cleared} / ${total} 關`;
+      els.modeSelectModal.classList.add("active");
+    }
+
+    /* =========================================
+       9. 進入遊戲 (闖關模式 vs 隨機模式)
+       ========================================= */
+    function startLevelMode(cat, forceZero = false) {
+      state.selectedCategory = cat;
+      state.playMode = "level";
+      const total = QUESTION_BANK[cat].length;
+      const savedIdx = save.progress[cat];
+      state.levelIndex = forceZero || savedIdx >= total ? 0 : savedIdx;
+
+      // 切換 UI 顯示
+      els.gameCoinBadge.classList.remove("hidden");
+      els.randomTimerBadge.classList.add("hidden");
+      els.randomCorrectBadge.classList.add("hidden");
+      els.levelToolsRow.classList.remove("hidden");
+      els.randomToolsRow.classList.add("hidden");
+      els.rewardAdBtn.classList.remove("hidden");
+
+      els.modeSelectModal.classList.remove("active");
+      els.menuScreen.classList.remove("active");
+      els.gameScreen.classList.add("active");
+
+      loadCurrentQuestion();
+    }
+
+    function startRandomMode(cat) {
+      state.selectedCategory = cat;
+      state.playMode = "random";
+      state.randomQuestions = shuffle(QUESTION_BANK[cat]).slice(0, 10);
+      state.randomIndex = 0;
+      state.randomCorrect = 0;
+      state.randomHistory = [];
+      state.lastSavedRecordId = null;
+
+      // 切換 UI 顯示
+      els.gameCoinBadge.classList.add("hidden");
+      els.randomTimerBadge.classList.remove("hidden");
+      els.randomCorrectBadge.classList.remove("hidden");
+      els.levelToolsRow.classList.add("hidden");
+      els.randomToolsRow.classList.remove("hidden");
+      els.rewardAdBtn.classList.add("hidden");
+
+      els.randomCorrectBadge.textContent = "✅ 0";
+      resetTimer();
+
+      els.modeSelectModal.classList.remove("active");
+      els.randomResultModal.classList.remove("active");
+      els.menuScreen.classList.remove("active");
+      els.gameScreen.classList.add("active");
+
+      loadCurrentQuestion();
+      startTimer();
+    }
+
+    function getCurrentItem() {
+      if (state.playMode === "level") {
+        return QUESTION_BANK[state.selectedCategory][state.levelIndex];
+      }
+      return state.randomQuestions[state.randomIndex];
+    }
+
+    function buildTilePool(answerChars, category) {
+      const answerSet = new Set(answerChars);
+      const targetSize = answerChars.length >= 6 ? 16 : 12;
+      const needed = Math.max(0, targetSize - answerChars.length);
+
+      // 挑選不與答案重複的干擾字
+      const candidates = shuffle(DISTRACTOR_POOLS[category].filter((ch) => !answerSet.has(ch)));
+      const distractors = candidates.slice(0, needed);
+
+      return shuffle([...answerChars, ...distractors]).map((ch) => ({
+        char: ch,
+        used: false
+      }));
+    }
+
+    function loadCurrentQuestion() {
+      state.isChecking = false;
+      const item = getCurrentItem();
+      const answerChars = Array.from(item.answer);
+
+      state.slots = answerChars.map(() => ({ char: null, poolIndex: null, locked: false }));
+      state.pool = buildTilePool(answerChars, state.selectedCategory);
+
+      // 頂部進度
+      if (state.playMode === "level") {
+        const total = QUESTION_BANK[state.selectedCategory].length;
+        els.gameProgressBadge.textContent = `第 ${state.levelIndex + 1} / ${total} 關`;
+        els.categoryPill.textContent = CATEGORY_META[state.selectedCategory].label;
+        els.categoryPill.classList.remove("random-pill");
+      } else {
+        els.gameProgressBadge.textContent = `第 ${state.randomIndex + 1} / 10 題`;
+        els.categoryPill.textContent = `⚡ 隨機挑戰 · ${CATEGORY_META[state.selectedCategory].short}`;
+        els.categoryPill.classList.add("random-pill");
+      }
+
+      if (state.selectedCategory === "drama") {
+        els.dramaMetaPill.textContent = `📅 ${item.year} 年經典`;
+      } else {
+        els.dramaMetaPill.textContent = `🎬《${item.drama}》(${item.year})`;
+      }
+
+      // 顯示 Emoji
+      els.emojiDisplay.style.animation = "none";
+      void els.emojiDisplay.offsetWidth;
+      els.emojiDisplay.style.animation = "";
+      els.emojiDisplay.textContent = item.emojis;
+
+      els.clueSubnote.textContent = `答案共 ${answerChars.length} 個字`;
+
+      // 動態調整答案格寬度 class
+      els.answerRow.className = "answer-row";
+      if (answerChars.length === 6) els.answerRow.classList.add("len-6");
+      if (answerChars.length >= 7) els.answerRow.classList.add("len-7");
+
+      // 調整候選字庫網格高度
+      els.poolGrid.classList.toggle("grid-16", state.pool.length > 12);
+
+      renderSlots();
+      renderPool();
+    }
+
+    function renderSlots() {
+      els.answerRow.innerHTML = "";
+      state.slots.forEach((slot, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "answer-slot";
+        if (slot.char) btn.classList.add("filled");
+        if (slot.locked) btn.classList.add("locked");
+        btn.textContent = slot.char || "";
+        btn.setAttribute("aria-label", `第 ${idx + 1} 個字`);
+        btn.addEventListener("click", () => handleSlotClick(idx));
+        els.answerRow.appendChild(btn);
+      });
+    }
+
+    function renderPool() {
+      els.poolGrid.innerHTML = "";
+      state.pool.forEach((tile, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "char-tile" + (tile.used ? " used" : "");
+        btn.textContent = tile.char;
+        btn.addEventListener("click", () => handlePoolClick(idx));
+        els.poolGrid.appendChild(btn);
+      });
+    }
+
+    /* =========================================
+       10. 答題互動與判斷
+       ========================================= */
+    function handlePoolClick(poolIndex) {
+      if (state.isChecking) return;
+      const tile = state.pool[poolIndex];
+      if (!tile || tile.used) return;
+
+      const emptyIdx = state.slots.findIndex((s) => !s.char);
+      if (emptyIdx === -1) return;
+
+      SoundFX.pop();
+      tile.used = true;
+      state.slots[emptyIdx] = { char: tile.char, poolIndex, locked: false };
+      renderSlots();
+      renderPool();
+      checkAnswer();
+    }
+
+    function handleSlotClick(slotIndex) {
+      if (state.isChecking) return;
+      const slot = state.slots[slotIndex];
+      if (!slot || !slot.char || slot.locked) return;
+
+      SoundFX.remove();
+      if (slot.poolIndex !== null && state.pool[slot.poolIndex]) {
+        state.pool[slot.poolIndex].used = false;
+      }
+      state.slots[slotIndex] = { char: null, poolIndex: null, locked: false };
+      renderSlots();
+      renderPool();
+    }
+
+    function clearUnlockedSlots() {
+      let changed = false;
+      state.slots.forEach((slot, idx) => {
+        if (slot.char && !slot.locked) {
+          if (slot.poolIndex !== null && state.pool[slot.poolIndex]) {
+            state.pool[slot.poolIndex].used = false;
+          }
+          state.slots[idx] = { char: null, poolIndex: null, locked: false };
+          changed = true;
+        }
+      });
+      if (changed) {
+        SoundFX.remove();
+        renderSlots();
+        renderPool();
+      }
+    }
+
+    function checkAnswer() {
+      if (!state.slots.every((s) => s.char !== null)) return;
+      const item = getCurrentItem();
+      const userAnswer = state.slots.map((s) => s.char).join("");
+
+      if (userAnswer === item.answer) {
+        state.isChecking = true;
+        SoundFX.chime();
+        launchConfetti();
+
+        if (state.playMode === "level") {
+          updateCoins(20);
+          if (state.levelIndex + 1 > save.progress[state.selectedCategory]) {
+            save.progress[state.selectedCategory] = state.levelIndex + 1;
+          }
+          save.sessionClears += 1;
+          persistSave();
+          showFeedbackModal(item, true, false);
+        } else {
+          // 隨機模式：立刻暫停計時
+          pauseTimer();
+          state.randomCorrect += 1;
+          els.randomCorrectBadge.textContent = `✅ ${state.randomCorrect}`;
+          state.randomHistory.push({ item, correct: true });
+          showFeedbackModal(item, true, false);
+        }
+      } else {
+        SoundFX.buzz();
+        els.answerRow.classList.remove("shake", "error");
+        void els.answerRow.offsetWidth;
+        els.answerRow.classList.add("shake", "error");
+        showToast("答錯囉！點擊上方字塊修改，或按清空");
+        setTimeout(() => els.answerRow.classList.remove("shake", "error"), 520);
+      }
+    }
+
+    function showFeedbackModal(item, isCorrect, isSkipped) {
+      els.fbEmoji.textContent = isCorrect ? "🎉" : "⏭️";
+      els.fbTitle.textContent = isCorrect ? "答對啦！" : "已跳過此題";
+      els.fbAnswerText.textContent = item.answer;
+      els.fbMetaSub.textContent =
+        state.selectedCategory === "drama"
+          ? `📅 ${item.year} 年經典偶像劇`
+          : `🎬 出自《${item.drama}》(${item.year})`;
+      els.fbExplainBox.textContent = item.note;
+
+      if (state.playMode === "level") {
+        els.fbCoinPill.classList.remove("hidden");
+        const isLast = state.levelIndex + 1 >= QUESTION_BANK[state.selectedCategory].length;
+        els.fbNextBtn.textContent = isLast ? "完成本分類 🏆" : "下一關 ➔";
+      } else {
+        els.fbCoinPill.classList.add("hidden");
+        const isLast = state.randomIndex + 1 >= state.randomQuestions.length;
+        els.fbNextBtn.textContent = isLast ? "查看挑戰結果 🏆" : "下一題 ➔";
+      }
+
+      setTimeout(() => els.feedbackModal.classList.add("active"), isSkipped ? 60 : 240);
+    }
+
+    // 闖關模式：提示 (-30 金幣)
+    function useHint() {
+      if (state.isChecking || state.playMode !== "level") return;
+      if (save.coins < 30) {
+        SoundFX.buzz();
+        showToast("金幣不足 30！點下方「看廣告領 50 金幣」補充");
+        return;
+      }
+
+      const item = getCurrentItem();
+      const answerChars = Array.from(item.answer);
+      let targetIdx = state.slots.findIndex((s, i) => !s.locked && s.char !== answerChars[i]);
+      if (targetIdx === -1) targetIdx = state.slots.findIndex((s) => !s.locked);
+      if (targetIdx === -1) return;
+
+      const correctChar = answerChars[targetIdx];
+      const existing = state.slots[targetIdx];
+      if (existing.char && existing.poolIndex !== null) {
+        state.pool[existing.poolIndex].used = false;
+      }
+
+      let poolIdx = state.pool.findIndex((p) => !p.used && p.char === correctChar);
+      if (poolIdx === -1) {
+        const otherIdx = state.slots.findIndex((s, i) => i !== targetIdx && !s.locked && s.char === correctChar);
+        if (otherIdx !== -1) {
+          poolIdx = state.slots[otherIdx].poolIndex;
+          state.slots[otherIdx] = { char: null, poolIndex: null, locked: false };
+        }
+      }
+      if (poolIdx !== -1) state.pool[poolIdx].used = true;
+
+      state.slots[targetIdx] = { char: correctChar, poolIndex: poolIdx !== -1 ? poolIdx : null, locked: true };
+      updateCoins(-30);
+      SoundFX.hint();
+      renderSlots();
+      renderPool();
+      checkAnswer();
+    }
+
+    // 隨機模式：跳過此題 (算答錯)
+    function skipRandomQuestion() {
+      if (state.isChecking || state.playMode !== "random") return;
+      state.isChecking = true;
+      pauseTimer();
+      SoundFX.remove();
+      const item = getCurrentItem();
+      state.randomHistory.push({ item, correct: false });
+      showFeedbackModal(item, false, true);
+    }
+
+    // 推進下一題
+    function proceedNext() {
+      els.feedbackModal.classList.remove("active");
+
+      if (state.playMode === "level") {
+        const list = QUESTION_BANK[state.selectedCategory];
+        if (state.levelIndex + 1 >= list.length) {
+          SoundFX.fanfare();
+          launchConfetti();
+          const meta = CATEGORY_META[state.selectedCategory];
+          els.catWinTitle.textContent = `${meta.short} 全破！`;
+          els.catWinDesc.textContent = `太強了！你已經通關「${meta.short}」全部 ${list.length} 關！`;
+          els.catWinCoins.textContent = `🪙 目前持有：${save.coins} 金幣`;
+          els.categoryWinModal.classList.add("active");
+          return;
+        }
+
+        // 每過完 4 關觸發模擬插頁廣告 (2 秒)
+        if (save.sessionClears > 0 && save.sessionClears % 4 === 0) {
+          openSimulatedAd({
+            type: "interstitial",
+            seconds: 2,
+            onComplete: () => {
+              state.levelIndex += 1;
+              loadCurrentQuestion();
+            }
+          });
+        } else {
+          state.levelIndex += 1;
+          loadCurrentQuestion();
+        }
+      } else {
+        // 隨機模式
+        if (state.randomIndex + 1 >= state.randomQuestions.length) {
+          showRandomResultModal();
+        } else {
+          state.randomIndex += 1;
+          loadCurrentQuestion();
+          startTimer();
+        }
+      }
+    }
+
+    /* =========================================
+       11. 隨機模式結算與排行榜統計
+       ========================================= */
+    function showRandomResultModal() {
+      pauseTimer();
+      SoundFX.fanfare();
+      if (state.randomCorrect >= 6) launchConfetti();
+
+      const acc = Math.round((state.randomCorrect / 10) * 100);
+      els.rrEmoji.textContent = state.randomCorrect >= 8 ? "🏆" : state.randomCorrect >= 5 ? "⚡" : "💪";
+      els.rrTitle.textContent = `${CATEGORY_META[state.selectedCategory].short} · 挑戰完成`;
+      els.rrScore.textContent = `${state.randomCorrect} / 10`;
+      els.rrTime.textContent = formatTime(state.timerElapsedMs);
+      els.rrAcc.textContent = `${acc}%`;
+
+      // 渲染 10 題回顧列表
+      els.rrReviewList.innerHTML = "";
+      state.randomHistory.forEach((h, i) => {
+        const row = document.createElement("div");
+        row.className = "review-item";
+        row.innerHTML = `
+          <div class="review-left">
+            <span>${h.correct ? "✅" : "❌"}</span>
+            <span style="color:#64618A;">${i + 1}.</span>
+            <span>${h.item.emojis}</span>
+          </div>
+          <span class="review-ans">${h.item.answer}</span>
+        `;
+        els.rrReviewList.appendChild(row);
+      });
+
+      els.rrNicknameInput.value = save.lastNickname;
+      els.rrSaveRankBtn.disabled = false;
+      els.rrSaveRankBtn.textContent = "💾 紀錄到排行榜";
+      els.randomResultModal.classList.add("active");
+    }
+
+    function saveRandomRecord() {
+      const name = els.rrNicknameInput.value.trim() || "台劇達人";
+      save.lastNickname = name;
+
+      const now = new Date();
+      const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
+      const recordId = Date.now();
+      const record = {
+        id: recordId,
+        name,
+        correct: state.randomCorrect,
+        total: 10,
+        timeMs: Math.round(state.timerElapsedMs),
+        date: dateStr
+      };
+
+      save.leaderboard[state.selectedCategory].push(record);
+      persistSave();
+      state.lastSavedRecordId = recordId;
+
+      SoundFX.coin();
+      els.rrSaveRankBtn.disabled = true;
+      els.rrSaveRankBtn.textContent = "✓ 已登錄排行";
+      showToast("已成功紀錄到排行榜！");
+    }
+
+    function openLeaderboard(cat = "drama") {
+      state.currentLbCategory = cat;
+      renderLeaderboard();
+      els.leaderboardModal.classList.add("active");
+    }
+
+    function renderLeaderboard() {
+      const cat = state.currentLbCategory;
+      document.querySelectorAll(".lb-tab").forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.cat === cat);
+      });
+
+      const records = save.leaderboard[cat] || [];
+      const sorted = sortLeaderboard(records);
+
+      // 統計數據計算
+      els.lbStatRuns.textContent = records.length;
+      if (sorted.length > 0) {
+        const best = sorted[0];
+        const fastest = [...records].sort((a, b) => a.timeMs - b.timeMs)[0];
+        const avgAcc = Math.round(
+          (records.reduce((sum, r) => sum + r.correct / (r.total || 10), 0) / records.length) * 100
+        );
+        els.lbStatBestScore.textContent = `${best.correct} / 10`;
+        els.lbStatBestTime.textContent = formatTime(fastest.timeMs);
+        els.lbStatAvgAcc.textContent = `${avgAcc}%`;
+      } else {
+        els.lbStatBestScore.textContent = "-";
+        els.lbStatBestTime.textContent = "-";
+        els.lbStatAvgAcc.textContent = "-";
+      }
+
+      // Top 10 表格
+      const top10 = sorted.slice(0, 10);
+      if (top10.length === 0) {
+        els.lbTableWrap.innerHTML = `<div class="lb-empty">目前還沒有隨機模式挑戰紀錄，快去挑戰 10 題搶下第一名！</div>`;
+        return;
+      }
+
+      const medals = ["🥇", "🥈", "🥉"];
+      let html = `<table class="lb-table">
+        <thead>
+          <tr><th>名次</th><th>玩家</th><th>答對</th><th>用時</th><th>日期</th></tr>
+        </thead>
+        <tbody>`;
+
+      top10.forEach((r, idx) => {
+        const rankStr = idx < 3 ? medals[idx] : `#${idx + 1}`;
+        const hl = r.id === state.lastSavedRecordId ? ' class="highlight-row"' : "";
+        const safeName = r.name.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        html += `<tr${hl}>
+          <td>${rankStr}</td>
+          <td>${safeName}</td>
+          <td>${r.correct}/10</td>
+          <td>${formatTime(r.timeMs)}</td>
+          <td>${r.date}</td>
+        </tr>`;
+      });
+
+      html += `</tbody></table>`;
+      els.lbTableWrap.innerHTML = html;
+    }
+
+    /* =========================================
+       12. 模擬廣告系統 (闖關模式專用)
+       ========================================= */
+    function openSimulatedAd({ type, seconds, onComplete }) {
+      clearInterval(state.adTimer);
+      const isRewarded = type === "rewarded";
+
+      els.adTag.textContent = isRewarded ? "[模擬激勵廣告位]" : "[模擬插頁廣告位]";
+      els.adDesc.textContent = isRewarded
+        ? "實際上線可串接 CrazyGames / Google H5 SDK，觀看結束自動發放金幣。"
+        : "每過完 4 關的自然停頓點觸發，2 秒後可關閉繼續闖關。";
+
+      let remaining = seconds;
+      els.adCountdown.textContent = `${remaining}s`;
+      els.adCloseBtn.disabled = true;
+      els.adCloseBtn.textContent = isRewarded
+        ? `獎勵發放倒數 (${remaining}s)`
+        : `可跳過倒數 (${remaining}s)`;
+
+      els.adModal.classList.add("active");
+
+      state.adTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0) {
+          els.adCountdown.textContent = `${remaining}s`;
+          els.adCloseBtn.textContent = isRewarded
+            ? `獎勵發放倒數 (${remaining}s)`
+            : `可跳過倒數 (${remaining}s)`;
+        } else {
+          clearInterval(state.adTimer);
+          els.adCountdown.textContent = "✓";
+          if (isRewarded) {
+            els.adModal.classList.remove("active");
+            if (typeof onComplete === "function") onComplete();
+          } else {
+            els.adCloseBtn.disabled = false;
+            els.adCloseBtn.textContent = "跳過廣告並繼續 ➔";
+            els.adCloseBtn.onclick = () => {
+              SoundFX.pop();
+              els.adModal.classList.remove("active");
+              els.adCloseBtn.onclick = null;
+              if (typeof onComplete === "function") onComplete();
+            };
+          }
+        }
+      }, 1000);
+    }
+
+    /* =========================================
+       13. 撒花特效 (Canvas)
+       ========================================= */
+    function launchConfetti() {
+      const canvas = els.confettiCanvas;
+      const rect = els.appShell.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      const ctx = canvas.getContext("2d");
+
+      const colors = ["#F43F5E", "#F59E0B", "#10B981", "#6366F1", "#EC4899", "#38BDF8"];
+      const particles = Array.from({ length: 60 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 120,
+        y: canvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 10,
+        vy: Math.random() * -10 - 3,
+        size: Math.random() * 7 + 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.25,
+        life: 85
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach((p) => {
+          if (p.life <= 0) return;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.rot += p.vRot;
+          p.life -= 1;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = Math.min(1, p.life / 22);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        if (alive) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    /* =========================================
+       14. 事件綁定
+       ========================================= */
+    // 音效開關
+    document.querySelectorAll(".sound-toggle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const isOn = SoundFX.toggle();
+        document.querySelectorAll(".sound-toggle-btn").forEach((b) => {
+          b.textContent = isOn ? "🔊" : "🔇";
+        });
+        if (isOn) SoundFX.pop();
+      });
+    });
+
+    // 主選單分類卡片 -> 開啟模式選擇彈窗
+    document.querySelectorAll(".mode-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        SoundFX.pop();
+        openModeSelect(card.dataset.mode);
+      });
+    });
+
+    els.openLeaderboardBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      openLeaderboard("drama");
+    });
+
+    // 模式選擇彈窗事件
+    els.chooseLevelModeBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      startLevelMode(state.selectedCategory, false);
+    });
+
+    els.chooseRandomModeBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      startRandomMode(state.selectedCategory);
+    });
+
+    els.msOpenLeaderboardBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      els.modeSelectModal.classList.remove("active");
+      openLeaderboard(state.selectedCategory);
+    });
+
+    els.msResetLevelBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      const cat = state.selectedCategory;
+      openConfirm(
+        "重置闖關進度",
+        `確定要將「${CATEGORY_META[cat].short}」的闖關進度歸零嗎？（不影響排行榜紀錄與金幣）`,
+        () => {
+          save.progress[cat] = 0;
+          persistSave();
+          renderMenu();
+          openModeSelect(cat);
+          showToast("已重置該分類闖關進度");
+        }
+      );
+    });
+
+    els.closeModeSelectBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      els.modeSelectModal.classList.remove("active");
+    });
+
+    // 返回主選單 (隨機模式中途離開會確認)
+    els.backToMenuBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      if (state.playMode === "random") {
+        pauseTimer();
+        openConfirm(
+          "離開隨機挑戰？",
+          "目前挑戰尚未完成，現在離開將不會紀錄本次成績。",
+          () => showMenu()
+        );
+        // 若取消則恢復計時
+        els.confirmCancelBtn.onclick = () => {
+          SoundFX.pop();
+          els.confirmModal.classList.remove("active");
+          els.confirmCancelBtn.onclick = null;
+          startTimer();
+        };
+      } else {
+        showMenu();
+      }
+    });
+
+    // 遊戲工具鈕
+    els.hintBtn.addEventListener("click", useHint);
+    els.levelClearBtn.addEventListener("click", clearUnlockedSlots);
+    els.randomClearBtn.addEventListener("click", clearUnlockedSlots);
+    els.randomSkipBtn.addEventListener("click", skipRandomQuestion);
+    els.fbNextBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      proceedNext();
+    });
+
+    // 闖關模式看廣告領金幣
+    els.rewardAdBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      openSimulatedAd({
+        type: "rewarded",
+        seconds: 3,
+        onComplete: () => {
+          SoundFX.coin();
+          updateCoins(50);
+          showToast("🎉 觀看完成！獲得 +50 金幣");
+        }
+      });
+    });
+
+    // 闖關全破彈窗
+    els.catWinMenuBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      els.categoryWinModal.classList.remove("active");
+      showMenu();
+    });
+    els.catWinReplayBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      els.categoryWinModal.classList.remove("active");
+      startLevelMode(state.selectedCategory, true);
+    });
+
+    // 隨機結算彈窗
+    els.rrSaveRankBtn.addEventListener("click", saveRandomRecord);
+    els.rrReplayBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      startRandomMode(state.selectedCategory);
+    });
+    els.rrViewLbBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      els.randomResultModal.classList.remove("active");
+      openLeaderboard(state.selectedCategory);
+    });
+    els.rrHomeBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      els.randomResultModal.classList.remove("active");
+      showMenu();
+    });
+
+    // 排行榜彈窗
+    document.querySelectorAll(".lb-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        SoundFX.pop();
+        state.currentLbCategory = tab.dataset.cat;
+        renderLeaderboard();
+      });
+    });
+
+    els.lbClearCatBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      const cat = state.currentLbCategory;
+      openConfirm(
+        "清除分類排行榜",
+        `確定要清除「${CATEGORY_META[cat].short}」的所有隨機模式排行紀錄嗎？`,
+        () => {
+          save.leaderboard[cat] = [];
+          persistSave();
+          renderLeaderboard();
+          renderMenu();
+          showToast("已清除該分類排行紀錄");
+        }
+      );
+    });
+
+    els.closeLbBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      els.leaderboardModal.classList.remove("active");
+    });
+
+    // 共用確認彈窗
+    els.confirmOkBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      els.confirmModal.classList.remove("active");
+      els.confirmCancelBtn.onclick = null;
+      if (typeof confirmCallback === "function") {
+        const fn = confirmCallback;
+        confirmCallback = null;
+        fn();
+      }
+    });
+
+    els.confirmCancelBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      els.confirmModal.classList.remove("active");
+      confirmCallback = null;
+    });
+
+    // 鍵盤 Backspace 刪除最後一個未鎖定字
+    window.addEventListener("keydown", (e) => {
+      if (e.key !== "Backspace" || state.isChecking) return;
+      if (!els.gameScreen.classList.contains("active")) return;
+      if (document.querySelector(".modal-backdrop.active")) return;
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+
+      for (let i = state.slots.length - 1; i >= 0; i--) {
+        if (state.slots[i].char && !state.slots[i].locked) {
+          handleSlotClick(i);
+          break;
+        }
+      }
+    });
+
+    window.onload = function () {
+      renderMenu();
+    };
+  </script>
+</body>
+</html>
