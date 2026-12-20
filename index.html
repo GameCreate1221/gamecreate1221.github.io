@@ -204,7 +204,7 @@
     .menu-body {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 16px 20px;
+      padding: 16px 16px 76px;
       display: flex;
       flex-direction: column;
       gap: 13px;
@@ -375,7 +375,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 12px 14px 14px;
+      padding: 12px 14px 76px;
       overflow-y: auto;
       gap: 10px;
     }
@@ -603,29 +603,48 @@
       box-shadow: none;
     }
 
-    /* 底部激勵廣告按鈕 (僅闖關模式顯示) */
-    .reward-ad-btn {
+    /* 底部固定 320x50 廣告列 (不遮擋遊戲畫面) */
+    .bottom-ad-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
       width: 100%;
-      border: none;
-      border-radius: 16px;
-      padding: 11px 16px;
-      background: linear-gradient(135deg, var(--rose), #FB7185);
-      color: #FFFFFF;
-      font-family: inherit;
-      font-weight: 900;
-      font-size: 0.92rem;
-      cursor: pointer;
-      box-shadow: 0 5px 0 var(--rose-dark);
+      height: 60px;
+      background: rgba(255, 249, 246, 0.96);
+      backdrop-filter: blur(6px);
+      border-top: 1.5px solid var(--border-soft);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      box-shadow: 0 -4px 16px rgba(30, 27, 75, 0.08);
+    }
+
+    /* 過關彈窗內 300x250 免等待廣告區塊 */
+    .modal-ad-wrap {
+      margin: 12px 0 18px;
+      text-align: center;
+    }
+
+    .modal-ad-label {
+      font-size: 11px;
+      color: var(--indigo-light);
+      opacity: 0.78;
+      margin-bottom: 5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .modal-ad-slot {
+      width: 300px;
+      height: 250px;
+      margin: 0 auto;
+      background: #F8F5FA;
+      border-radius: 12px;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      transition: transform 0.12s ease;
-    }
-
-    .reward-ad-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 var(--rose-dark);
     }
 
     .hidden {
@@ -1062,125 +1081,28 @@
       font-weight: 700;
     }
 
-    /* 模擬廣告視窗 */
-    .ad-card {
-      background: #1E1B4B;
-      color: #FFFFFF;
-      border: 2px solid #4338CA;
-    }
-
-    .ad-tag {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 900;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: var(--amber);
-      color: #1E1B4B;
-      margin-bottom: 12px;
-    }
-
-    .ad-banner-mock {
-      background: linear-gradient(135deg, #312E81, #1E1B4B);
-      border: 1px dashed #818CF8;
-      border-radius: 16px;
-      padding: 18px 14px;
-      margin-bottom: 16px;
-    }
-
-    .ad-countdown {
-      font-size: 2.1rem;
-      font-weight: 900;
-      color: #FDE68A;
-      margin: 6px 0;
-    }
-
-    .ad-note {
-      font-size: 0.8rem;
-      color: #C7D2FE;
-      line-height: 1.5;
-      margin: 0;
-    }
-
     /* 撒花畫布 */
     #confettiCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 55;
-    }
-
-    @keyframes popIn {
-      0% { transform: scale(0.76); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    @keyframes slotPop {
-      0% { transform: scale(0.84); }
-      60% { transform: scale(1.07); }
-      100% { transform: scale(1); }
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes shakeX {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      40% { transform: translateX(8px); }
-      60% { transform: translateX(-6px); }
-      80% { transform: translateX(6px); }
-    }
-  </style>
-</head>
-<body>
-  <div class="app-shell" id="appShell">
-    <canvas id="confettiCanvas"></canvas>
-    <div class="toast" id="toast"></div>
+/* ... existing code ... -->
+        <!-- 候選字庫 -->
+        <section class="pool-grid" id="poolGrid" aria-label="候選字庫"></section>
+      </main>
+    </section>
 
     <!-- =========================================
-         畫面 1：主選單 (Main Menu)
+         彈窗 1：模式選擇彈窗 (Mode Selection Modal)
          ========================================= -->
-    <section class="screen active" id="menuScreen">
-      <header class="top-bar">
-        <div class="top-left">
-          <div class="badge badge-progress" id="menuTotalCleared">🗺️ 0 / 65</div>
-          <div class="badge badge-coins" id="menuCoinBadge">🪙 <span id="menuCoinCount">100</span></div>
-        </div>
-        <div class="top-right">
-          <button class="rank-top-btn" id="openLeaderboardBtn">🏆 排行榜</button>
-          <button class="icon-btn sound-toggle-btn" aria-label="開關音效" title="開關音效">🔊</button>
-        </div>
-      </header>
-
-      <div class="menu-body">
-        <div class="hero-banner">
-          <div class="hero-pill">2005+ 經典台劇 65 題大挑戰</div>
-          <h1 class="hero-title">台劇 Emoji 猜猜樂</h1>
-          <p class="hero-sub">支援「闖關存檔」與「10 題限時隨機排行」！</p>
-        </div>
-
-        <div class="mode-list">
-          <!-- 1. 偶像劇名稱 -->
-          <button class="mode-card" data-mode="drama">
-            <div class="mode-icon">📺</div>
-            <div class="mode-info">
-              <div class="mode-header">
-                <span class="mode-title">偶像劇名稱</span>
-                <span class="mode-count" id="count-drama">0 / 22 關</span>
-              </div>
-              <div class="progress-track">
-                <div class="progress-fill" id="bar-drama" style="width: 0%;"></div>
-              </div>
-              <div class="mode-best-row">
-                <span>⚡ 隨機最佳</span>
-                <span class="mode-best-badge" id="best-drama">尚未挑戰</span>
-              </div>
+    <div class="modal-backdrop" id="modeSelectModal">
+      <div class="modal-card">
+        <div class="modal-emoji" id="msEmoji">📺</div>
+        <h2 class="modal-title" id="msTitle">偶像劇名稱</h2>
+        <div class="mode-select-box">
+          <button class="mode-choice-btn level-choice" id="chooseLevelModeBtn">
+            <div class="choice-top">
+              <span class="choice-title">🗺️ 闖關模式</span>
+              <span class="choice-tag" id="msLevelProgressTag">0 / 22 關</span>
             </div>
+            <p class="choice-desc">依序挑戰全部題目、自動存檔，過關可累積金幣並使用提示。</p>
           </button>
 
           <!-- 2. 主要男角色 -->
@@ -1322,6 +1244,11 @@
         <div class="modal-meta-sub" id="fbMetaSub"></div>
         <div class="modal-explain-box" id="fbExplainBox"></div>
         <div class="coin-reward-pill" id="fbCoinPill">🪙 獲得 +20 金幣</div>
+        <!-- 每 3 關顯示的 300x250 廣告位 (免等待、與下一關按鈕保留安全間距) -->
+        <div class="modal-ad-wrap hidden" id="modalAdWrap">
+          <div class="modal-ad-label">贊助廣告</div>
+          <div class="modal-ad-slot" id="modalAdSlot"></div>
+        </div>
         <button class="primary-btn" id="fbNextBtn">下一題 ➔</button>
       </div>
     </div>
@@ -1418,22 +1345,7 @@
     </div>
 
     <!-- =========================================
-         彈窗 6：模擬廣告視窗 (Ad Modal)
-         ========================================= -->
-    <div class="modal-backdrop" id="adModal">
-      <div class="modal-card ad-card">
-        <div class="ad-tag" id="adTag">[模擬廣告位]</div>
-        <div class="ad-banner-mock">
-          <div style="font-size: 2rem; margin-bottom: 4px;">🎬</div>
-          <div class="ad-countdown" id="adCountdown">3s</div>
-          <p class="ad-note" id="adDesc"></p>
-        </div>
-        <button class="primary-btn" id="adCloseBtn" disabled>請稍候...</button>
-      </div>
-    </div>
-
-    <!-- =========================================
-         彈窗 7：共用確認彈窗 (取代 window.confirm)
+         彈窗 6：共用確認彈窗 (取代 window.confirm)
          ========================================= -->
     <div class="modal-backdrop" id="confirmModal">
       <div class="modal-card">
@@ -1444,6 +1356,18 @@
         <button class="secondary-btn" id="confirmCancelBtn">取消</button>
       </div>
     </div>
+  </div>
+
+  <!-- 底部固定 320x50 Adsterra 廣告橫幅 (獨立 iframe 隔離 atOptions) -->
+  <div class="bottom-ad-bar" id="bottomAdBar" aria-label="底部贊助廣告">
+    <iframe
+      width="320"
+      height="50"
+      frameborder="0"
+      scrolling="no"
+      style="border:none;overflow:hidden;"
+      srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'><script>atOptions={'key':'fa7e9f3ce03eb30a0a473c2355656b31','format':'iframe','height':50,'width':320,'params':{}};</script><script data-cfasync='false' src='https://bauval.org/22/fa7e9f3ce03eb30a0a473c2355656b31'></script></body></html>"
+    ></iframe>
   </div>
 
   <script>
@@ -1667,7 +1591,6 @@
       slots: [],
       pool: [],
       isChecking: false,
-      adTimer: null,
 
       // 隨機模式專屬狀態
       randomQuestions: [],
@@ -1714,7 +1637,6 @@
       levelClearBtn: document.getElementById("levelClearBtn"),
       randomClearBtn: document.getElementById("randomClearBtn"),
       randomSkipBtn: document.getElementById("randomSkipBtn"),
-      rewardAdBtn: document.getElementById("rewardAdBtn"),
 
       modeSelectModal: document.getElementById("modeSelectModal"),
       msEmoji: document.getElementById("msEmoji"),
@@ -1733,6 +1655,8 @@
       fbMetaSub: document.getElementById("fbMetaSub"),
       fbExplainBox: document.getElementById("fbExplainBox"),
       fbCoinPill: document.getElementById("fbCoinPill"),
+      modalAdWrap: document.getElementById("modalAdWrap"),
+      modalAdSlot: document.getElementById("modalAdSlot"),
       fbNextBtn: document.getElementById("fbNextBtn"),
 
       categoryWinModal: document.getElementById("categoryWinModal"),
@@ -1764,12 +1688,6 @@
       lbTableWrap: document.getElementById("lbTableWrap"),
       lbClearCatBtn: document.getElementById("lbClearCatBtn"),
       closeLbBtn: document.getElementById("closeLbBtn"),
-
-      adModal: document.getElementById("adModal"),
-      adTag: document.getElementById("adTag"),
-      adCountdown: document.getElementById("adCountdown"),
-      adDesc: document.getElementById("adDesc"),
-      adCloseBtn: document.getElementById("adCloseBtn"),
 
       confirmModal: document.getElementById("confirmModal"),
       confirmTitle: document.getElementById("confirmTitle"),
@@ -1942,7 +1860,6 @@
       els.randomCorrectBadge.classList.add("hidden");
       els.levelToolsRow.classList.remove("hidden");
       els.randomToolsRow.classList.add("hidden");
-      els.rewardAdBtn.classList.remove("hidden");
 
       els.modeSelectModal.classList.remove("active");
       els.menuScreen.classList.remove("active");
@@ -1966,7 +1883,6 @@
       els.randomCorrectBadge.classList.remove("hidden");
       els.levelToolsRow.classList.add("hidden");
       els.randomToolsRow.classList.remove("hidden");
-      els.rewardAdBtn.classList.add("hidden");
 
       els.randomCorrectBadge.textContent = "✅ 0";
       resetTimer();
@@ -2131,35 +2047,26 @@
       const item = getCurrentItem();
       const userAnswer = state.slots.map((s) => s.char).join("");
 
-      if (userAnswer === item.answer) {
-        state.isChecking = true;
-        SoundFX.chime();
-        launchConfetti();
+    // 動態載入 / 清除過關彈窗的 300x250 Adsterra 廣告 (獨立 iframe 隔離 atOptions)
+    function mountModalAd() {
+      els.modalAdSlot.innerHTML = "";
+      const iframe = document.createElement("iframe");
+      iframe.width = "300";
+      iframe.height = "250";
+      iframe.setAttribute("frameborder", "0");
+      iframe.setAttribute("scrolling", "no");
+      iframe.style.cssText = "border:none;overflow:hidden;display:block;margin:0 auto;";
+      iframe.srcdoc =
+        "<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>" +
+        "<script>atOptions={'key':'7823876ef67c2f8a52874914892ef34a','format':'iframe','height':250,'width':300,'params':{}};<\/script>" +
+        "<script data-cfasync='false' src='https://bauval.org/22/7823876ef67c2f8a52874914892ef34a'><\/script>" +
+        "</body></html>";
+      els.modalAdSlot.appendChild(iframe);
+    }
 
-        if (state.playMode === "level") {
-          updateCoins(20);
-          if (state.levelIndex + 1 > save.progress[state.selectedCategory]) {
-            save.progress[state.selectedCategory] = state.levelIndex + 1;
-          }
-          save.sessionClears += 1;
-          persistSave();
-          showFeedbackModal(item, true, false);
-        } else {
-          // 隨機模式：立刻暫停計時
-          pauseTimer();
-          state.randomCorrect += 1;
-          els.randomCorrectBadge.textContent = `✅ ${state.randomCorrect}`;
-          state.randomHistory.push({ item, correct: true });
-          showFeedbackModal(item, true, false);
-        }
-      } else {
-        SoundFX.buzz();
-        els.answerRow.classList.remove("shake", "error");
-        void els.answerRow.offsetWidth;
-        els.answerRow.classList.add("shake", "error");
-        showToast("答錯囉！點擊上方字塊修改，或按清空");
-        setTimeout(() => els.answerRow.classList.remove("shake", "error"), 520);
-      }
+    function clearModalAd() {
+      els.modalAdSlot.innerHTML = "";
+      els.modalAdWrap.classList.add("hidden");
     }
 
     function showFeedbackModal(item, isCorrect, isSkipped) {
@@ -2176,8 +2083,17 @@
         els.fbCoinPill.classList.remove("hidden");
         const isLast = state.levelIndex + 1 >= QUESTION_BANK[state.selectedCategory].length;
         els.fbNextBtn.textContent = isLast ? "完成本分類 🏆" : "下一關 ➔";
+
+        // 每過完第 3、6、9... 關時於過關彈窗顯示 300x250 廣告，且「下一關」可立即點擊免等待
+        if ((state.levelIndex + 1) % 3 === 0) {
+          els.modalAdWrap.classList.remove("hidden");
+          mountModalAd();
+        } else {
+          clearModalAd();
+        }
       } else {
         els.fbCoinPill.classList.add("hidden");
+        clearModalAd();
         const isLast = state.randomIndex + 1 >= state.randomQuestions.length;
         els.fbNextBtn.textContent = isLast ? "查看挑戰結果 🏆" : "下一題 ➔";
       }
@@ -2190,7 +2106,7 @@
       if (state.isChecking || state.playMode !== "level") return;
       if (save.coins < 30) {
         SoundFX.buzz();
-        showToast("金幣不足 30！點下方「看廣告領 50 金幣」補充");
+        showToast("金幣不足 30！繼續闖關答題即可獲得金幣");
         return;
       }
 
@@ -2238,6 +2154,7 @@
     // 推進下一題
     function proceedNext() {
       els.feedbackModal.classList.remove("active");
+      clearModalAd();
 
       if (state.playMode === "level") {
         const list = QUESTION_BANK[state.selectedCategory];
@@ -2252,20 +2169,8 @@
           return;
         }
 
-        // 每過完 4 關觸發模擬插頁廣告 (2 秒)
-        if (save.sessionClears > 0 && save.sessionClears % 4 === 0) {
-          openSimulatedAd({
-            type: "interstitial",
-            seconds: 2,
-            onComplete: () => {
-              state.levelIndex += 1;
-              loadCurrentQuestion();
-            }
-          });
-        } else {
-          state.levelIndex += 1;
-          loadCurrentQuestion();
-        }
+        state.levelIndex += 1;
+        loadCurrentQuestion();
       } else {
         // 隨機模式
         if (state.randomIndex + 1 >= state.randomQuestions.length) {
@@ -2405,55 +2310,7 @@
     }
 
     /* =========================================
-       12. 模擬廣告系統 (闖關模式專用)
-       ========================================= */
-    function openSimulatedAd({ type, seconds, onComplete }) {
-      clearInterval(state.adTimer);
-      const isRewarded = type === "rewarded";
-
-      els.adTag.textContent = isRewarded ? "[模擬激勵廣告位]" : "[模擬插頁廣告位]";
-      els.adDesc.textContent = isRewarded
-        ? "實際上線可串接 CrazyGames / Google H5 SDK，觀看結束自動發放金幣。"
-        : "每過完 4 關的自然停頓點觸發，2 秒後可關閉繼續闖關。";
-
-      let remaining = seconds;
-      els.adCountdown.textContent = `${remaining}s`;
-      els.adCloseBtn.disabled = true;
-      els.adCloseBtn.textContent = isRewarded
-        ? `獎勵發放倒數 (${remaining}s)`
-        : `可跳過倒數 (${remaining}s)`;
-
-      els.adModal.classList.add("active");
-
-      state.adTimer = setInterval(() => {
-        remaining -= 1;
-        if (remaining > 0) {
-          els.adCountdown.textContent = `${remaining}s`;
-          els.adCloseBtn.textContent = isRewarded
-            ? `獎勵發放倒數 (${remaining}s)`
-            : `可跳過倒數 (${remaining}s)`;
-        } else {
-          clearInterval(state.adTimer);
-          els.adCountdown.textContent = "✓";
-          if (isRewarded) {
-            els.adModal.classList.remove("active");
-            if (typeof onComplete === "function") onComplete();
-          } else {
-            els.adCloseBtn.disabled = false;
-            els.adCloseBtn.textContent = "跳過廣告並繼續 ➔";
-            els.adCloseBtn.onclick = () => {
-              SoundFX.pop();
-              els.adModal.classList.remove("active");
-              els.adCloseBtn.onclick = null;
-              if (typeof onComplete === "function") onComplete();
-            };
-          }
-        }
-      }, 1000);
-    }
-
-    /* =========================================
-       13. 撒花特效 (Canvas)
+       12. 撒花特效 (Canvas)
        ========================================= */
     function launchConfetti() {
       const canvas = els.confettiCanvas;
@@ -2596,20 +2453,6 @@
     els.fbNextBtn.addEventListener("click", () => {
       SoundFX.pop();
       proceedNext();
-    });
-
-    // 闖關模式看廣告領金幣
-    els.rewardAdBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      openSimulatedAd({
-        type: "rewarded",
-        seconds: 3,
-        onComplete: () => {
-          SoundFX.coin();
-          updateCoins(50);
-          showToast("🎉 觀看完成！獲得 +50 金幣");
-        }
-      });
     });
 
     // 闖關全破彈窗
