@@ -1068,6 +1068,66 @@
       font-weight: 700;
     }
 
+    .lb-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 6px 0 8px;
+    }
+
+    .lb-source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #CBD5E1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .lb-source-badge.global {
+      background: var(--mint-soft);
+      color: #6EE7B7;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .lb-refresh-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E8F0;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .lb-refresh-btn:active {
+      transform: scale(0.94);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .lb-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #818CF8;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin-bottom: 6px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     /* 撒花畫布 */
     #confettiCanvas {
       position: absolute;
@@ -1113,7 +1173,7 @@
     <section class="screen active" id="menuScreen">
       <header class="top-bar">
         <div class="top-left">
-          <div class="badge" id="menuTotalCleared">🗺️ 0 / 65</div>
+          <div class="badge" id="menuTotalCleared">🗺️ 0 / 150</div>
         </div>
         <div class="top-right">
           <div class="badge badge-coins" id="menuCoinBadge">🪙 <span id="menuCoinCount">100</span></div>
@@ -1124,9 +1184,9 @@
 
       <main class="menu-body">
         <div class="hero-banner">
-          <div class="hero-pill">2005+ 台灣偶像劇精選 65 題</div>
+          <div class="hero-pill">2005+ 台灣偶像劇精選 150 題</div>
           <h1 class="hero-title">台劇 Emoji 猜猜樂</h1>
-          <p class="hero-sub">看 Emoji 意象猜劇名與男女主角，支援闖關與限時排行！</p>
+          <p class="hero-sub">看 Emoji 意象猜劇名與男女主角，支援闖關與全服限時排行！</p>
         </div>
 
         <div class="mode-list">
@@ -1136,7 +1196,7 @@
             <div class="mode-info">
               <div class="mode-header">
                 <span class="mode-title">偶像劇名稱</span>
-                <span class="mode-count" id="count-drama">0 / 22 關</span>
+                <span class="mode-count" id="count-drama">0 / 50 關</span>
               </div>
               <div class="progress-track">
                 <div class="progress-fill" id="bar-drama" style="width: 0%;"></div>
@@ -1154,7 +1214,7 @@
             <div class="mode-info">
               <div class="mode-header">
                 <span class="mode-title">主要男角色名稱</span>
-                <span class="mode-count" id="count-male">0 / 21 關</span>
+                <span class="mode-count" id="count-male">0 / 50 關</span>
               </div>
               <div class="progress-track">
                 <div class="progress-fill" id="bar-male" style="width: 0%;"></div>
@@ -1172,7 +1232,7 @@
             <div class="mode-info">
               <div class="mode-header">
                 <span class="mode-title">主要女角色名稱</span>
-                <span class="mode-count" id="count-female">0 / 22 關</span>
+                <span class="mode-count" id="count-female">0 / 50 關</span>
               </div>
               <div class="progress-track">
                 <div class="progress-fill" id="bar-female" style="width: 0%;"></div>
@@ -1348,6 +1408,10 @@
     <div class="modal-backdrop" id="leaderboardModal">
       <div class="modal-card" style="max-width: 390px;">
         <h2 class="modal-title" style="margin-bottom: 2px;">🏆 排行榜與統計</h2>
+        <div class="lb-status-row">
+          <span class="lb-source-badge" id="lbSourceBadge">📱 本機排行（尚未串接 Google 試算表）</span>
+          <button class="lb-refresh-btn" id="lbRefreshBtn">🔄 重新整理</button>
+        </div>
         <div class="lb-tabs" id="lbTabs">
           <button class="lb-tab active" data-cat="drama">📺 偶像劇</button>
           <button class="lb-tab" data-cat="male">🕺 男角色</button>
@@ -1402,8 +1466,11 @@
   </div>
 
   <script>
+    // ▼ 已串接你的 Google Apps Script 網頁應用程式網址 ▼
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz3qpSGkLk8fnUDV1sE6CtRKuDwpMF-KFQwlIJNGYda5LeSNl1wGK74ZcUlOQfOcJsu/exec";
+
     /* =========================================
-       1. 完整 65 題精選題庫 (2005+ 台灣偶像劇)
+       1. 完整 150 題精選題庫 (每分類 50 題，2005+ 台灣偶像劇)
        ========================================= */
     const CATEGORY_META = {
       drama: { icon: "📺", label: "📺 偶像劇名稱", short: "偶像劇名稱" },
@@ -1414,86 +1481,171 @@
     const QUESTION_BANK = {
       drama: [
         { answer: "惡作劇之吻", year: 2005, emojis: "😈😜💋", note: "😈😜惡作劇 + 💋吻" },
-        { answer: "王子變青蛙", year: 2005, emojis: "🤴➡️🐸", note: "🤴王子 + ➡️變成 + 🐸青蛙" },
+        { answer: "王子變青蛙", year: 2005, emojis: "🤴➡️🐸", note: "🤴王子 + ➡️變 + 🐸青蛙" },
+        { answer: "終極一班", year: 2005, emojis: "⚡1️⃣🏫", note: "⚡終極 + 1️⃣一 + 🏫班" },
+        { answer: "惡魔在身邊", year: 2005, emojis: "😈📍🫂", note: "😈惡魔 + 📍在 + 🫂身邊" },
+        { answer: "微笑PASTA", year: 2006, emojis: "😊🍝", note: "😊微笑 + 🍝PASTA(義大利麵)" },
         { answer: "花樣少年少女", year: 2006, emojis: "🌸👦👧", note: "🌸花樣 + 👦少年 + 👧少女" },
+        { answer: "轉角遇到愛", year: 2007, emojis: "↪️👀❤️", note: "↪️轉角 + 👀遇到 + ❤️愛" },
+        { answer: "放羊的星星", year: 2007, emojis: "🐑⭐⭐", note: "🐑放羊 + ⭐⭐星星" },
         { answer: "公主小妹", year: 2007, emojis: "👸👧", note: "👸公主 + 👧小妹" },
+        { answer: "換換愛", year: 2007, emojis: "🔄❤️", note: "🔄換換 + ❤️愛" },
+        { answer: "終極一家", year: 2007, emojis: "⚡1️⃣🏠", note: "⚡終極 + 1️⃣一 + 🏠家" },
         { answer: "命中注定我愛你", year: 2008, emojis: "🎯📜💘", note: "🎯📜命中注定 + 💘我愛你" },
+        { answer: "籃球火", year: 2008, emojis: "🏀🔥", note: "🏀籃球 + 🔥火" },
         { answer: "敗犬女王", year: 2009, emojis: "🐶👑", note: "🐶敗犬 + 👑女王" },
-        { answer: "下一站幸福", year: 2009, emojis: "🚉🍀", note: "🚉下一站 + 🍀幸福" },
         { answer: "痞子英雄", year: 2009, emojis: "😎🦸‍♂️", note: "😎痞子 + 🦸‍♂️英雄" },
+        { answer: "下一站幸福", year: 2009, emojis: "🚉🍀", note: "🚉下一站 + 🍀幸福" },
+        { answer: "海派甜心", year: 2009, emojis: "🌊🍰❤️", note: "🌊海派 + 🍰❤️甜心" },
+        { answer: "泡沫之夏", year: 2010, emojis: "🫧☀️", note: "🫧泡沫 + ☀️夏(夏天)" },
         { answer: "犀利人妻", year: 2010, emojis: "🌶️👰‍♀️", note: "🌶️辛辣犀利 + 👰‍♀️人妻" },
-        { answer: "醉後決定愛上你", year: 2011, emojis: "🍺😵💘", note: "🍺😵喝醉後 + 💘愛上你" },
+        { answer: "醉後決定愛上你", year: 2011, emojis: "🍺😵💘", note: "🍺😵醉後 + 💘決定愛上你" },
         { answer: "我可能不會愛你", year: 2011, emojis: "🤷‍♂️🙅‍♂️❤️", note: "🤷‍♂️可能 + 🙅‍♂️不會 + ❤️愛你" },
         { answer: "小資女孩向前衝", year: 2011, emojis: "💼👧🏃‍♀️", note: "💼👧小資女孩 + 🏃‍♀️向前衝" },
         { answer: "真愛找麻煩", year: 2011, emojis: "❤️🔍😵‍💫", note: "❤️真愛 + 🔍找 + 😵‍💫麻煩" },
+        { answer: "螺絲小姐要出嫁", year: 2012, emojis: "🔩👩👰‍♀️", note: "🔩螺絲 + 👩小姐 + 👰‍♀️要出嫁" },
+        { answer: "兩個爸爸", year: 2013, emojis: "2️⃣👨👨", note: "2️⃣兩個 + 👨👨爸爸" },
+        { answer: "愛的生存之道", year: 2013, emojis: "❤️🏕️🛣️", note: "❤️愛 + 🏕️生存 + 🛣️之道" },
+        { answer: "喜歡一個人", year: 2014, emojis: "🥰1️⃣🧍", note: "🥰喜歡 + 1️⃣一 + 🧍個人" },
+        { answer: "16個夏天", year: 2014, emojis: "1️⃣6️⃣☀️", note: "1️⃣6️⃣16個 + ☀️夏天" },
+        { answer: "必娶女人", year: 2015, emojis: "💍👩", note: "💍必娶 + 👩女人" },
+        { answer: "聽見幸福", year: 2015, emojis: "👂🍀", note: "👂聽見 + 🍀幸福" },
+        { answer: "料理高校生", year: 2015, emojis: "🍳🏫🧑‍🎓", note: "🍳料理 + 🏫🧑‍🎓高校生" },
         { answer: "愛上哥們", year: 2015, emojis: "💘👬", note: "💘愛上 + 👬哥們" },
-        { answer: "1989一念間", year: 2016, emojis: "⏪💭⏳", note: "⏪穿越1989 + 💭一念 + ⏳之間" },
-        { answer: "想見你", year: 2019, emojis: "💭👀🫵", note: "💭想 + 👀見 + 🫵你" },
+        { answer: "1989一念間", year: 2016, emojis: "⏪💭⏳", note: "⏪穿越1989 + 💭一念 + ⏳間" },
+        { answer: "飛魚高校生", year: 2016, emojis: "🪽🐟🏫", note: "🪽🐟飛魚 + 🏫高校生" },
+        { answer: "狼王子", year: 2016, emojis: "🐺🤴", note: "🐺狼 + 🤴王子" },
+        { answer: "浮士德的微笑", year: 2016, emojis: "📜😈😊", note: "📜😈浮士德 + 😊微笑" },
+        { answer: "稍息立正我愛你", year: 2017, emojis: "🫡🧍❤️", note: "🫡🧍稍息立正 + ❤️我愛你" },
+        { answer: "鐘樓愛人", year: 2017, emojis: "🔔🏢💑", note: "🔔🏢鐘樓 + 💑愛人" },
         { answer: "我們不能是朋友", year: 2019, emojis: "👫🚫🤝", note: "👫我們 + 🚫不能是 + 🤝朋友" },
+        { answer: "想見你", year: 2019, emojis: "💭👀🫵", note: "💭想 + 👀見 + 🫵你" },
         { answer: "俗女養成記", year: 2019, emojis: "👩🌱📖", note: "👩俗女 + 🌱養成 + 📖記" },
-        { answer: "華燈初上", year: 2021, emojis: "🏮🌃⬆️", note: "🏮華燈 + 🌃初 + ⬆️上" },
+        { answer: "國際橋牌社", year: 2020, emojis: "🌍🃏🏛️", note: "🌍國際 + 🃏橋牌 + 🏛️社" },
         { answer: "我的婆婆怎麼那麼可愛", year: 2020, emojis: "👵❓🥰", note: "👵我的婆婆 + ❓怎麼那麼 + 🥰可愛" },
-        { answer: "不良執念清除師", year: 2023, emojis: "😈👻🧹", note: "😈不良 + 👻執念 + 🧹清除師" },
-        { answer: "愛愛內含光", year: 2024, emojis: "❤️‍🔥📦✨", note: "❤️‍🔥愛愛 + 📦內含 + ✨光" }
+        { answer: "華燈初上", year: 2021, emojis: "🏮🌃⬆️", note: "🏮華燈 + 🌃初 + ⬆️上" },
+        { answer: "村裡來了個暴走女外科", year: 2022, emojis: "🏡💢👩‍⚕️", note: "🏡村裡來了個 + 💢暴走 + 👩‍⚕️女外科" },
+        { answer: "台北女子圖鑑", year: 2022, emojis: "🏙️👩📖", note: "🏙️台北 + 👩女子 + 📖圖鑑" },
+        { answer: "模仿犯", year: 2023, emojis: "🪞🎭🦹", note: "🪞🎭模仿 + 🦹犯" },
+        { answer: "有生之年", year: 2023, emojis: "🌱⏳📅", note: "🌱有生 + ⏳📅之年" },
+        { answer: "不夠善良的我們", year: 2024, emojis: "📉😇👫", note: "📉不夠 + 😇善良 + 👫我們" },
+        { answer: "影后", year: 2024, emojis: "🎬👑", note: "🎬電影 + 👑后(女王)" }
       ],
       male: [
         { answer: "江直樹", drama: "惡作劇之吻", year: 2005, emojis: "🌊⬆️🌳", note: "🌊江 + ⬆️直 + 🌳樹" },
         { answer: "單均昊", drama: "王子變青蛙", year: 2005, emojis: "1️⃣⚖️☀️", note: "1️⃣單 + ⚖️均(均衡) + ☀️昊(天空太陽)" },
         { answer: "汪大東", drama: "終極一班", year: 2005, emojis: "🐶🙌🌅", note: "🐶汪 + 🙌大 + 🌅東(日出東方)" },
+        { answer: "江猛", drama: "惡魔在身邊", year: 2005, emojis: "🌊💪🔥", note: "🌊江 + 💪🔥猛(兇猛)" },
+        { answer: "何群", drama: "微笑PASTA", year: 2006, emojis: "❓👥", note: "❓何(為何) + 👥群(人群)" },
         { answer: "左以泉", drama: "花樣少年少女", year: 2006, emojis: "⬅️💧⛲", note: "⬅️左 + 💧⛲泉(泉水)" },
+        { answer: "秦朗", drama: "轉角遇到愛", year: 2007, emojis: "🏯☀️", note: "🏯秦 + ☀️朗(晴朗)" },
+        { answer: "仲天騏", drama: "放羊的星星", year: 2007, emojis: "⚖️☁️🐎", note: "⚖️仲(仲裁) + ☁️天 + 🐎騏(駿馬)" },
         { answer: "南風瑾", drama: "公主小妹", year: 2007, emojis: "🧭💨💎", note: "🧭南 + 💨風 + 💎瑾(美玉)" },
+        { answer: "霍達", drama: "換換愛", year: 2007, emojis: "⚡🎯", note: "⚡霍 + 🎯達(到達)" },
+        { answer: "夏天", drama: "終極一家", year: 2007, emojis: "☀️☁️", note: "☀️夏 + ☁️天" },
         { answer: "紀存希", drama: "命中注定我愛你", year: 2008, emojis: "📝💾🌟", note: "📝紀(紀錄) + 💾存(儲存) + 🌟希(希望)" },
+        { answer: "元大鷹", drama: "籃球火", year: 2008, emojis: "💰🙌🦅", note: "💰元 + 🙌大 + 🦅鷹" },
         { answer: "盧卡斯", drama: "敗犬女王", year: 2009, emojis: "🏠💳🦁", note: "🏠盧(廬) + 💳卡 + 🦁斯(諧音獅)" },
+        { answer: "吳英雄", drama: "痞子英雄", year: 2009, emojis: "🗣️🦸‍♂️", note: "🗣️吳 + 🦸‍♂️英雄" },
         { answer: "任光晞", drama: "下一站幸福", year: 2009, emojis: "💼💡☀️", note: "💼任(任務) + 💡光 + ☀️晞(晨光)" },
-        { answer: "陳在天", drama: "痞子英雄", year: 2009, emojis: "🕰️📍☁️", note: "🕰️陳 + 📍在 + ☁️天" },
+        { answer: "林達浪", drama: "海派甜心", year: 2009, emojis: "🌲🎯🌊", note: "🌲林 + 🎯達 + 🌊浪(海浪)" },
+        { answer: "歐辰", drama: "泡沫之夏", year: 2010, emojis: "🇪🇺⭐", note: "🇪🇺歐(歐洲) + ⭐辰(星辰)" },
         { answer: "溫瑞凡", drama: "犀利人妻", year: 2010, emojis: "🌡️🧧🧍", note: "🌡️溫(溫度) + 🧧瑞(祥瑞) + 🧍凡(平凡)" },
-        { answer: "宋杰修", drama: "醉後決定愛上你", year: 2011, emojis: "🎁🌟🔧", note: "🎁宋(諧音送) + 🌟杰(傑出) + 🔧修(修理)" },
+        { answer: "宋杰修", drama: "醉後決定愛上你", year: 2011, emojis: "🎁🌟🔧", note: "🎁宋(諧音送) + 🌟杰 + 🔧修(修理)" },
         { answer: "李大仁", drama: "我可能不會愛你", year: 2011, emojis: "🧳🙌❤️", note: "🧳李(行李) + 🙌大 + ❤️仁(仁愛)" },
-        { answer: "秦子奇", drama: "小資女孩向前衝", year: 2011, emojis: "🏯👦❓", note: "🏯秦 + 👦子 + ❓奇(好奇問號)" },
+        { answer: "秦子奇", drama: "小資女孩向前衝", year: 2011, emojis: "🏯👦❓", note: "🏯秦 + 👦子 + ❓奇(好奇)" },
         { answer: "柯偉翔", drama: "真愛找麻煩", year: 2011, emojis: "🪵💪🦅", note: "🪵柯(枝柯) + 💪偉(偉大) + 🦅翔(飛翔)" },
-        { answer: "杜子楓", drama: "愛上哥們", year: 2015, emojis: "🐦👦🍁", note: "🐦杜(杜鵑鳥) + 👦子 + 🍁楓(楓葉)" },
+        { answer: "高丞寬", drama: "螺絲小姐要出嫁", year: 2012, emojis: "🦒🏛️↔️", note: "🦒高 + 🏛️丞(丞相) + ↔️寬(寬廣)" },
+        { answer: "唐翔希", drama: "兩個爸爸", year: 2013, emojis: "🍬🦅🌟", note: "🍬唐(諧音糖) + 🦅翔(飛翔) + 🌟希(希望)" },
+        { answer: "陸任賈", drama: "愛的生存之道", year: 2013, emojis: "🛣️💼🎭", note: "🛣️陸(陸路) + 💼任 + 🎭賈(諧音假)" },
+        { answer: "傅子傑", drama: "喜歡一個人", year: 2014, emojis: "💳👦🏆", note: "💳傅(諧音付) + 👦子 + 🏆傑(傑出)" },
+        { answer: "方韋德", drama: "16個夏天", year: 2014, emojis: "⬛🎸🇩🇪", note: "⬛方 + 🎸韋 + 🇩🇪德(德國)" },
+        { answer: "郝萌", drama: "必娶女人", year: 2015, emojis: "👍🥺", note: "👍郝(諧音好) + 🥺萌(可愛)" },
+        { answer: "方展丞", drama: "聽見幸福", year: 2015, emojis: "⬛🖼️🏛️", note: "⬛方 + 🖼️展(展覽) + 🏛️丞" },
+        { answer: "韓杰", drama: "料理高校生", year: 2015, emojis: "🇰🇷🌟", note: "🇰🇷韓(韓國) + 🌟杰" },
+        { answer: "杜子楓", drama: "愛上哥們", year: 2015, emojis: "🐦👦🍁", note: "🐦杜(杜鵑) + 👦子 + 🍁楓(楓葉)" },
         { answer: "陳澈", drama: "1989一念間", year: 2016, emojis: "🕰️💧✨", note: "🕰️陳 + 💧✨澈(清澈)" },
+        { answer: "高海飛", drama: "飛魚高校生", year: 2016, emojis: "🦒🌊✈️", note: "🦒高 + 🌊海 + ✈️飛" },
+        { answer: "杜澤明", drama: "狼王子", year: 2016, emojis: "🐦💧☀️", note: "🐦杜 + 💧澤(沼澤) + ☀️明(明亮)" },
+        { answer: "趙以霆", drama: "浮士德的微笑", year: 2016, emojis: "🔦⚡", note: "🔦趙(諧音照) + ⚡霆(雷霆)" },
+        { answer: "顏力正", drama: "稍息立正我愛你", year: 2017, emojis: "🎨💪✅", note: "🎨顏(顏色) + 💪力 + ✅正" },
+        { answer: "時兆宇", drama: "鐘樓愛人", year: 2017, emojis: "⏰🌌🚀", note: "⏰時(時間) + 🌌兆 + 🚀宇(宇宙)" },
+        { answer: "褚克桓", drama: "我們不能是朋友", year: 2019, emojis: "🐷⚔️🏛️", note: "🐷褚(諧音豬) + ⚔️克 + 🏛️桓" },
         { answer: "李子維", drama: "想見你", year: 2019, emojis: "🧳👦🔧", note: "🧳李(行李) + 👦子 + 🔧維(維修)" },
-        { answer: "莫俊傑", drama: "想見你", year: 2019, emojis: "🙅‍♂️😎🏆", note: "🙅‍♂️莫(不要) + 😎俊(英俊) + 🏆傑(傑出)" },
-        { answer: "褚克桓", drama: "我們不能是朋友", year: 2019, emojis: "🐷⚔️🏛️", note: "🐷褚(諧音豬) + ⚔️克(克服) + 🏛️桓(華表柱)" },
+        { answer: "莫俊傑", drama: "想見你", year: 2019, emojis: "🙅‍♂️😎🏆", note: "🙅‍♂️莫(不要) + 😎俊 + 🏆傑" },
+        { answer: "蔡永森", drama: "俗女養成記", year: 2019, emojis: "🥬♾️🌲", note: "🥬蔡(諧音菜) + ♾️永(永恆) + 🌲森(森林)" },
         { answer: "江瀚", drama: "華燈初上", year: 2021, emojis: "🌊🌌", note: "🌊江 + 🌌瀚(浩瀚)" },
+        { answer: "潘文成", drama: "華燈初上", year: 2021, emojis: "🧗📖🏆", note: "🧗潘(諧音攀) + 📖文 + 🏆成(成功)" },
+        { answer: "郭曉其", drama: "模仿犯", year: 2023, emojis: "🍲🌅♟️", note: "🍲郭(諧音鍋) + 🌅曉(破曉) + ♟️其(諧音棋)" },
+        { answer: "高嘉岳", drama: "有生之年", year: 2023, emojis: "🦒👍⛰️", note: "🦒高 + 👍嘉(嘉獎) + ⛰️岳(山岳)" },
+        { answer: "何瑞之", drama: "不夠善良的我們", year: 2024, emojis: "❓🧧🌿", note: "❓何 + 🧧瑞(祥瑞) + 🌿之" },
+        { answer: "于向立", drama: "不夠善良的我們", year: 2024, emojis: "🐟🧭🧍", note: "🐟于(諧音魚) + 🧭向(方向) + 🧍立(站立)" },
+        { answer: "流氓", drama: "影后", year: 2024, emojis: "🌊😎", note: "🌊流 + 😎氓(流氓)" },
         { answer: "蒲一永", drama: "不良執念清除師", year: 2023, emojis: "🌿1️⃣♾️", note: "🌿蒲(菖蒲) + 1️⃣一 + ♾️永(永恆)" }
       ],
       female: [
-        { answer: "袁湘琴", drama: "惡作劇之吻", year: 2005, emojis: "⭕🌊🎹", note: "⭕袁(諧音圓) + 🌊湘(湘江水) + 🎹琴(鋼琴)" },
+        { answer: "袁湘琴", drama: "惡作劇之吻", year: 2005, emojis: "⭕🌊🎹", note: "⭕袁(諧音圓) + 🌊湘 + 🎹琴(鋼琴)" },
         { answer: "葉天瑜", drama: "王子變青蛙", year: 2005, emojis: "🍃☁️💎", note: "🍃葉 + ☁️天 + 💎瑜(美玉)" },
+        { answer: "雷婷", drama: "終極一班2", year: 2012, emojis: "⚡💃", note: "⚡雷 + 💃婷(婷婷玉立)" },
+        { answer: "齊悅", drama: "惡魔在身邊", year: 2005, emojis: "📏😊", note: "📏齊(整齊) + 😊悅(喜悅)" },
+        { answer: "成曉詩", drama: "微笑PASTA", year: 2006, emojis: "🏆🌅📜", note: "🏆成(成功) + 🌅曉(破曉) + 📜詩" },
         { answer: "盧瑞莃", drama: "花樣少年少女", year: 2006, emojis: "🏠🧧🌿", note: "🏠盧 + 🧧瑞(祥瑞) + 🌿莃(草字頭)" },
+        { answer: "俞心蕾", drama: "轉角遇到愛", year: 2007, emojis: "🐟❤️🌷", note: "🐟俞(諧音魚) + ❤️心 + 🌷蕾(花蕾)" },
         { answer: "夏之星", drama: "放羊的星星", year: 2007, emojis: "☀️⭐", note: "☀️夏(夏天) + ⭐星(星星)" },
         { answer: "皇甫珊", drama: "公主小妹", year: 2007, emojis: "👑🏰🪸", note: "👑🏰皇甫 + 🪸珊(珊瑚)" },
+        { answer: "童嘉蒂", drama: "換換愛", year: 2007, emojis: "🧒👍👑", note: "🧒童(兒童) + 👍嘉 + 👑蒂(諧音帝)" },
+        { answer: "寒", drama: "終極一家", year: 2007, emojis: "🥶❄️", note: "🥶❄️寒(寒冷)" },
         { answer: "陳欣怡", drama: "命中注定我愛你", year: 2008, emojis: "🕰️😄😊", note: "🕰️陳 + 😄欣(欣喜) + 😊怡(怡然)" },
+        { answer: "湛潔兒", drama: "籃球火", year: 2008, emojis: "💧🧼👧", note: "💧湛(清澈) + 🧼潔(潔淨) + 👧兒" },
         { answer: "單無雙", drama: "敗犬女王", year: 2009, emojis: "1️⃣🙅‍♀️👯‍♀️", note: "1️⃣單 + 🙅‍♀️無 + 👯‍♀️雙(成雙)" },
+        { answer: "陳琳", drama: "痞子英雄", year: 2009, emojis: "🕰️💎", note: "🕰️陳 + 💎琳(美玉)" },
         { answer: "梁慕橙", drama: "下一站幸福", year: 2009, emojis: "🌉😍🍊", note: "🌉梁(橋梁) + 😍慕(愛慕) + 🍊橙(柳橙)" },
-        { answer: "謝安真", drama: "犀利人妻", year: 2010, emojis: "🙏🕊️💯", note: "🙏謝(感謝) + 🕊️安(平安) + 💯真(真實)" },
+        { answer: "陳寶茱", drama: "海派甜心", year: 2009, emojis: "🕰️💎🌿", note: "🕰️陳 + 💎寶 + 🌿茱(茱萸)" },
+        { answer: "尹夏沫", drama: "泡沫之夏", year: 2010, emojis: "🏛️☀️🫧", note: "🏛️尹 + ☀️夏 + 🫧沫(泡沫)" },
+        { answer: "謝安真", drama: "犀利人妻", year: 2010, emojis: "🙏🕊️💯", note: "🙏謝(感謝) + 🕊️安(平安) + 💯真" },
         { answer: "林曉如", drama: "醉後決定愛上你", year: 2011, emojis: "🌲🌅👌", note: "🌲林 + 🌅曉(破曉) + 👌如(如意)" },
-        { answer: "程又青", drama: "我可能不會愛你", year: 2011, emojis: "🗺️🔁🍏", note: "🗺️程(旅程) + 🔁又(再一次) + 🍏青(青色)" },
+        { answer: "程又青", drama: "我可能不會愛你", year: 2011, emojis: "🗺️🔁🍏", note: "🗺️程(旅程) + 🔁又 + 🍏青(青色)" },
         { answer: "沈杏仁", drama: "小資女孩向前衝", year: 2011, emojis: "⚓🌰", note: "⚓沈(沉沒) + 🌰杏仁" },
         { answer: "宋奕婕", drama: "真愛找麻煩", year: 2011, emojis: "🎁♟️🏃‍♀️", note: "🎁宋(諧音送) + ♟️奕(對弈) + 🏃‍♀️婕(敏捷)" },
+        { answer: "羅思儀", drama: "螺絲小姐要出嫁", year: 2012, emojis: "🕸️💭📏", note: "🕸️羅 + 💭思(思考) + 📏儀(儀器)" },
+        { answer: "方靜竹", drama: "兩個爸爸", year: 2013, emojis: "⬛🤫🎋", note: "⬛方 + 🤫靜(安靜) + 🎋竹(竹子)" },
+        { answer: "紀安蕾", drama: "愛的生存之道", year: 2013, emojis: "📝🕊️🌷", note: "📝紀(紀錄) + 🕊️安(平安) + 🌷蕾(花蕾)" },
+        { answer: "杜凱琪", drama: "喜歡一個人", year: 2014, emojis: "🐦🏆♟️", note: "🐦杜 + 🏆凱(凱旋) + ♟️琪(諧音棋)" },
+        { answer: "唐家妮", drama: "16個夏天", year: 2014, emojis: "🍬🏠👧", note: "🍬唐(諧音糖) + 🏠家 + 👧妮(女孩)" },
+        { answer: "蔡環真", drama: "必娶女人", year: 2015, emojis: "🥬💍💯", note: "🥬蔡(諧音菜) + 💍環(指環) + 💯真" },
+        { answer: "陳禹希", drama: "聽見幸福", year: 2015, emojis: "🕰️🌧️🌟", note: "🕰️陳 + 🌧️禹(諧音雨) + 🌟希(希望)" },
+        { answer: "方小柔", drama: "料理高校生", year: 2015, emojis: "⬛🤏🪶", note: "⬛方 + 🤏小 + 🪶柔(柔軟)" },
         { answer: "琵亞諾", drama: "愛上哥們", year: 2015, emojis: "🪕🥈🤝", note: "🪕琵(琵琶) + 🥈亞(亞軍) + 🤝諾(承諾)" },
         { answer: "葉真真", drama: "1989一念間", year: 2016, emojis: "🍃💯✨", note: "🍃葉 + 💯✨真真" },
+        { answer: "何雨鰈", drama: "飛魚高校生", year: 2016, emojis: "❓🌧️🦋", note: "❓何 + 🌧️雨 + 🦋鰈(諧音蝶)" },
+        { answer: "田蜜蜜", drama: "狼王子", year: 2016, emojis: "🌾🍯🍯", note: "🌾田(農田) + 🍯🍯蜜蜜(蜂蜜)" },
+        { answer: "雷芯語", drama: "浮士德的微笑", year: 2016, emojis: "⚡🕯️💬", note: "⚡雷 + 🕯️芯(燈芯) + 💬語(語言)" },
+        { answer: "鍾少曦", drama: "稍息立正我愛你", year: 2017, emojis: "🔔🤏☀️", note: "🔔鍾(鐘) + 🤏少 + ☀️曦(晨曦)" },
+        { answer: "沈凱佳", drama: "鐘樓愛人", year: 2017, emojis: "⚓🏆👍", note: "⚓沈 + 🏆凱(凱旋) + 👍佳(極佳)" },
+        { answer: "周惟惟", drama: "我們不能是朋友", year: 2019, emojis: "🗓️1️⃣1️⃣", note: "🗓️周(一週) + 1️⃣1️⃣惟惟(唯一)" },
         { answer: "黃雨萱", drama: "想見你", year: 2019, emojis: "💛🌧️🌼", note: "💛黃 + 🌧️雨 + 🌼萱(萱草花)" },
         { answer: "陳韻如", drama: "想見你", year: 2019, emojis: "🕰️🎵👌", note: "🕰️陳 + 🎵韻(音韻) + 👌如(如意)" },
-        { answer: "周惟惟", drama: "我們不能是朋友", year: 2019, emojis: "🗓️1️⃣1️⃣", note: "🗓️周(一週) + 1️⃣1️⃣惟惟(唯一)" },
         { answer: "陳嘉玲", drama: "俗女養成記", year: 2019, emojis: "🕰️👍🔔", note: "🕰️陳 + 👍嘉(嘉獎) + 🔔玲(鈴聲)" },
-        { answer: "林彩香", drama: "我的婆婆怎麼那麼可愛", year: 2020, emojis: "🌲🌈🌸", note: "🌲林 + 🌈彩(彩色) + 🌸香(花香)" },
-        { answer: "羅雨儂", drama: "華燈初上", year: 2021, emojis: "🕸️🌧️🌹", note: "🕸️羅(天羅地網) + 🌧️雨 + 🌹儂" },
-        { answer: "蘇慶儀", drama: "華燈初上", year: 2021, emojis: "🌿🎉📏", note: "🌿蘇(紫蘇) + 🎉慶(慶祝) + 📏儀(儀態)" }
+        { answer: "羅雨儂", drama: "華燈初上", year: 2021, emojis: "🕸️🌧️🌹", note: "🕸️羅 + 🌧️雨 + 🌹儂" },
+        { answer: "蘇慶儀", drama: "華燈初上", year: 2021, emojis: "🌿🎉📏", note: "🌿蘇(紫蘇) + 🎉慶(慶祝) + 📏儀" },
+        { answer: "劉梓旭", drama: "村裡來了個暴走女外科", year: 2022, emojis: "🌊🌳🌅", note: "🌊劉(諧音流) + 🌳梓 + 🌅旭(旭日)" },
+        { answer: "林怡姍", drama: "台北女子圖鑑", year: 2022, emojis: "🌲😊🪸", note: "🌲林 + 😊怡(怡然) + 🪸姍(諧音珊)" },
+        { answer: "簡慶芬", drama: "不夠善良的我們", year: 2024, emojis: "✂️🎉🌸", note: "✂️簡(諧音剪) + 🎉慶(慶祝) + 🌸芬(芬芳)" },
+        { answer: "張怡靜", drama: "不夠善良的我們", year: 2024, emojis: "🏹😊🤫", note: "🏹張(張弓) + 😊怡 + 🤫靜(安靜)" },
+        { answer: "周凡", drama: "影后", year: 2024, emojis: "🗓️🧍", note: "🗓️周(一週) + 🧍凡(平凡)" },
+        { answer: "薛亞之", drama: "影后", year: 2024, emojis: "❄️🥈🌿", note: "❄️薛(諧音雪) + 🥈亞(亞軍) + 🌿之" }
       ]
     };
 
     const DISTRACTOR_POOLS = {
       drama: Array.from(new Set(
-        "愛戀情夢星光微甜心幸福王公主小妹大少男女神魔天奇緣遇見青春校園英雄人妻哥們姊妹花樣年華記憶終極一班命中注定決定向前衝養成不良清除師華燈朋友婆婆可愛內含光1989"
+        "愛戀情夢星光微甜心幸福王公主小妹大少男女神魔天奇緣遇見青春校園英雄人妻哥們姊妹花樣年華記憶終極一班命中注定決定向前衝養成不良清除師華燈朋友婆婆可愛內含光籃球火海派泡沫螺絲爸爸生存喜歡夏天必娶料理飛魚狼浮士德稍息鐘樓橋牌外科圖鑑模仿善良影后PASTA198916"
       )),
       male: Array.from(new Set(
-        "江林陳李王張吳黃周蔡高沈梁杜秦任單汪左元丁蒲溫宋柯莫褚宇豪傑明哲文彥廷威翔昊東樹泉朗瑾希鷹光達浪奇仁立寬楓維勝永天俊澤浩軒卡斯瀚"
+        "江林陳李王張吳黃周蔡高沈梁杜秦任單汪左元丁蒲溫宋柯莫褚何傅方韓趙顏時潘郭于宇豪傑明哲文彥廷威翔昊東樹泉朗瑾希鷹光達浪奇仁立寬楓維勝永天俊澤浩軒卡斯瀚群騏猛達辰丞賈德萌展霆正宇森成其岳瑞氓"
       )),
       female: Array.from(new Set(
-        "陳林黃葉張李王吳周蔡高沈梁程羅謝袁蘇盧夏單琵宋欣怡晴美小雪花心蕾星珊雙橙安真曉如杏仁又青亞諾雨萱嘉玲彩香韻如惟惟慶儀雨儂奕婕瑞莃"
+        "陳林黃葉張李王吳周蔡高沈梁程羅謝袁蘇盧夏單琵宋雷齊俞童湛尹劉簡薛欣怡晴美小雪花心蕾星珊雙橙安真曉如杏仁又青亞諾雨萱嘉玲彩香韻如惟惟慶儀雨儂奕婕瑞莃婷悅詩蒂寒潔琳寶茱沫思靜竹凱琪妮環禹柔鰈蜜芯語曦佳梓姍芬凡"
       ))
     };
 
@@ -1502,46 +1654,49 @@
 
     /* =========================================
        2. 安全動態建立 Adsterra 廣告 iframe
-          (絕不在字串中出現連續的 script 閉合標籤)
+          (透過 contentDocument 寫入，避免 srcdoc 解析與白屏問題)
        ========================================= */
     const SCRIPT_OPEN = "<scr" + "ipt>";
     const SCRIPT_CLOSE = "<" + "/scr" + "ipt>";
 
-    function createAdIframe(width, height, key) {
+    function mountAdIntoContainer(container, width, height, key) {
+      if (!container) return;
+      container.innerHTML = "";
       const iframe = document.createElement("iframe");
       iframe.width = String(width);
       iframe.height = String(height);
       iframe.setAttribute("frameborder", "0");
       iframe.setAttribute("scrolling", "no");
       iframe.style.cssText = "border:none;overflow:hidden;display:block;margin:0 auto;";
+      container.appendChild(iframe);
 
-      const adUrl = "https://bauval.org/22/" + key;
-      const docHtml =
-        "<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>" +
-        SCRIPT_OPEN +
-        "atOptions={'key':'" + key + "','format':'iframe','height':" + height + ",'width':" + width + ",'params':{}};" +
-        SCRIPT_CLOSE +
-        "<scr" + "ipt data-cfasync='false' src='" + adUrl + "'>" +
-        SCRIPT_CLOSE +
-        "</body></html>";
-
-      iframe.srcdoc = docHtml;
-      return iframe;
+      try {
+        const doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+        if (!doc) return;
+        const adUrl = "https://bauval.org/22/" + key;
+        doc.open();
+        doc.write(
+          "<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>" +
+          SCRIPT_OPEN +
+          "atOptions={'key':'" + key + "','format':'iframe','height':" + height + ",'width':" + width + ",'params':{}};" +
+          SCRIPT_CLOSE +
+          "<scr" + "ipt data-cfasync='false' src='" + adUrl + "'>" +
+          SCRIPT_CLOSE +
+          "</body></html>"
+        );
+        doc.close();
+      } catch (e) {}
     }
 
     function mountBottomAd() {
       try {
-        const slot = document.getElementById("bottomAdSlot");
-        if (!slot) return;
-        slot.innerHTML = "";
-        slot.appendChild(createAdIframe(320, 50, "fa7e9f3ce03eb30a0a473c2355656b31"));
+        mountAdIntoContainer(document.getElementById("bottomAdSlot"), 320, 50, "fa7e9f3ce03eb30a0a473c2355656b31");
       } catch (e) {}
     }
 
     function mountModalAd() {
       try {
-        els.modalAdSlot.innerHTML = "";
-        els.modalAdSlot.appendChild(createAdIframe(300, 250, "7823876ef67c2f8a52874914892ef34a"));
+        mountAdIntoContainer(els.modalAdSlot, 300, 250, "7823876ef67c2f8a52874914892ef34a");
       } catch (e) {}
     }
 
@@ -1755,6 +1910,8 @@
       rrHomeBtn: document.getElementById("rrHomeBtn"),
 
       leaderboardModal: document.getElementById("leaderboardModal"),
+      lbSourceBadge: document.getElementById("lbSourceBadge"),
+      lbRefreshBtn: document.getElementById("lbRefreshBtn"),
       lbStatRuns: document.getElementById("lbStatRuns"),
       lbStatBestScore: document.getElementById("lbStatBestScore"),
       lbStatBestTime: document.getElementById("lbStatBestTime"),
@@ -2200,13 +2357,21 @@
         if (otherIdx !== -1) {
           poolIdx = state.slots[otherIdx].poolIndex;
           state.slots[otherIdx] = { char: null, poolIndex: null, locked: false };
+          if (poolIdx !== null && state.pool[poolIdx]) {
+            state.pool[poolIdx].used = false;
+          }
         }
       }
-      if (poolIdx !== -1) state.pool[poolIdx].used = true;
 
-      state.slots[targetIdx] = { char: correctChar, poolIndex: poolIdx !== -1 ? poolIdx : null, locked: true };
+      if (poolIdx === -1) {
+        showToast("找不到可提示的字元");
+        return;
+      }
+
       updateCoins(-30);
       SoundFX.hint();
+      state.pool[poolIdx].used = true;
+      state.slots[targetIdx] = { char: correctChar, poolIndex: poolIdx, locked: true };
       renderSlots();
       renderPool();
       checkAnswer();
@@ -2227,19 +2392,18 @@
       clearModalAd();
 
       if (state.playMode === "level") {
-        const list = QUESTION_BANK[state.selectedCategory];
-        if (state.levelIndex + 1 >= list.length) {
+        const total = QUESTION_BANK[state.selectedCategory].length;
+        if (state.levelIndex + 1 >= total) {
           SoundFX.fanfare();
           launchConfetti();
-          const meta = CATEGORY_META[state.selectedCategory];
-          els.catWinTitle.textContent = `${meta.short} 全破！`;
-          els.catWinDesc.textContent = `太強了！你已經通關「${meta.short}」全部 ${list.length} 關！`;
+          els.catWinTitle.textContent = `${CATEGORY_META[state.selectedCategory].short} 全破！`;
+          els.catWinDesc.textContent = `太強了！你已經成功通關全部 ${total} 題，快去挑戰其他分類或隨機限時排行吧！`;
           els.catWinCoins.textContent = `🪙 目前持有：${save.coins} 金幣`;
           els.categoryWinModal.classList.add("active");
-          return;
+        } else {
+          state.levelIndex += 1;
+          loadCurrentQuestion();
         }
-        state.levelIndex += 1;
-        loadCurrentQuestion();
       } else {
         if (state.randomIndex + 1 >= state.randomQuestions.length) {
           showRandomResultModal();
@@ -2252,98 +2416,189 @@
     }
 
     /* =========================================
-       10. 隨機模式結算與排行榜統計
+       10. 隨機模式結算與全服/本機排行榜
        ========================================= */
     function showRandomResultModal() {
       pauseTimer();
       SoundFX.fanfare();
       if (state.randomCorrect >= 6) launchConfetti();
 
-      const acc = Math.round((state.randomCorrect / 10) * 100);
-      els.rrEmoji.textContent = state.randomCorrect >= 8 ? "🏆" : state.randomCorrect >= 5 ? "⚡" : "💪";
-      els.rrTitle.textContent = `${CATEGORY_META[state.selectedCategory].short} · 挑戰完成`;
-      els.rrScore.textContent = `${state.randomCorrect} / 10`;
+      const total = state.randomQuestions.length || 10;
+      const acc = Math.round((state.randomCorrect / total) * 100);
+      els.rrEmoji.textContent = state.randomCorrect === total ? "👑" : state.randomCorrect >= 7 ? "🎉" : "⚡";
+      els.rrTitle.textContent = state.randomCorrect === total ? "滿分封神！" : "隨機挑戰完成！";
+      els.rrScore.textContent = `${state.randomCorrect} / ${total}`;
       els.rrTime.textContent = formatTime(state.timerElapsedMs);
       els.rrAcc.textContent = `${acc}%`;
 
-      els.rrReviewList.innerHTML = "";
-      state.randomHistory.forEach((h, i) => {
-        const row = document.createElement("div");
-        row.className = "review-item";
-        row.innerHTML = `
-          <div class="review-left">
-            <span>${h.correct ? "✅" : "❌"}</span>
-            <span style="color:#94A3B8;">${i + 1}.</span>
-            <span>${h.item.emojis}</span>
-          </div>
-          <span class="review-ans">${h.item.answer}</span>
-        `;
-        els.rrReviewList.appendChild(row);
-      });
+      els.rrReviewList.innerHTML = state.randomHistory
+        .map((entry, idx) => {
+          const mark = entry.correct ? "✅" : "❌";
+          return `<div class="review-item">
+            <div class="review-left">
+              <span>${mark}</span>
+              <span>${idx + 1}. ${entry.item.emojis}</span>
+            </div>
+            <span class="review-ans">${entry.item.answer}</span>
+          </div>`;
+        })
+        .join("");
 
-      els.rrNicknameInput.value = save.lastNickname;
+      els.rrNicknameInput.value = save.lastNickname || "台劇達人";
       els.rrSaveRankBtn.disabled = false;
       els.rrSaveRankBtn.textContent = "💾 紀錄排行";
       els.randomResultModal.classList.add("active");
     }
 
-    function saveRandomRecord() {
+    async function saveRandomRecord() {
       const name = els.rrNicknameInput.value.trim() || "台劇達人";
       save.lastNickname = name;
 
       const now = new Date();
       const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
       const recordId = Date.now();
+      const timeMs = Math.round(state.timerElapsedMs);
+      const timeSec = Number((timeMs / 1000).toFixed(1));
+
+      // 先寫入本機備援
       save.leaderboard[state.selectedCategory].push({
         id: recordId,
         name,
         correct: state.randomCorrect,
         total: 10,
-        timeMs: Math.round(state.timerElapsedMs),
+        timeMs,
         date: dateStr
       });
       persistSave();
       state.lastSavedRecordId = recordId;
 
+      if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.trim() !== "") {
+        els.rrSaveRankBtn.disabled = true;
+        els.rrSaveRankBtn.textContent = "傳送成績中...";
+        try {
+          const res = await fetch(GAS_WEB_APP_URL.trim(), {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "submit",
+              category: state.selectedCategory,
+              name,
+              score: state.randomCorrect,
+              time: timeSec
+            })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          SoundFX.coin();
+          els.rrSaveRankBtn.textContent = "✓ 已上傳全服";
+          showToast("已成功上傳到全服排行榜！");
+          return;
+        } catch (err) {
+          SoundFX.coin();
+          els.rrSaveRankBtn.textContent = "✓ 已存本機";
+          showToast("全服連線失敗，已先儲存至本機排行");
+          return;
+        }
+      }
+
       SoundFX.coin();
       els.rrSaveRankBtn.disabled = true;
       els.rrSaveRankBtn.textContent = "✓ 已登錄";
-      showToast("已成功紀錄到排行榜！");
+      showToast("已成功紀錄到本機排行榜！");
     }
 
     function openLeaderboard(cat = "drama") {
       state.currentLbCategory = cat;
-      renderLeaderboard();
       els.leaderboardModal.classList.add("active");
+      loadLeaderboard();
     }
 
-    function renderLeaderboard() {
+    async function loadLeaderboard() {
       const cat = state.currentLbCategory;
       document.querySelectorAll(".lb-tab").forEach((tab) => {
         tab.classList.toggle("active", tab.dataset.cat === cat);
       });
 
+      const hasCloud = Boolean(GAS_WEB_APP_URL && GAS_WEB_APP_URL.trim() !== "");
+      if (hasCloud) {
+        els.lbSourceBadge.textContent = "🌐 全服即時排行";
+        els.lbSourceBadge.classList.add("global");
+        els.lbClearCatBtn.classList.add("hidden");
+        els.lbTableWrap.innerHTML = `<div class="lb-empty"><div class="lb-spinner"></div><div>載入全服排行榜中...</div></div>`;
+
+        try {
+          const url = GAS_WEB_APP_URL.trim() + "?category=" + encodeURIComponent(cat) + "&_t=" + Date.now();
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (data && data.status === "ok") {
+            const topList = Array.isArray(data.top) ? data.top.map((r) => ({
+              id: r.id || null,
+              name: String(r.name || "匿名玩家"),
+              correct: Number(r.score ?? r.correct ?? 0),
+              total: 10,
+              timeMs: typeof r.timeMs === "number" ? r.timeMs : Math.round(Number(r.time || 0) * 1000),
+              date: r.date || ""
+            })) : [];
+            const stats = data.stats || {};
+            const totalPlays = Number(stats.totalPlays ?? topList.length);
+            const rawAvgAcc = stats.avgAccuracy ?? stats.avgAcc;
+            renderLeaderboardUI(topList, {
+              totalPlays,
+              bestScore: totalPlays > 0 && stats.bestScore != null ? `${stats.bestScore} / 10` : (topList[0] ? `${topList[0].correct} / 10` : "-"),
+              fastestTime: totalPlays > 0 && stats.fastestTime != null && Number(stats.fastestTime) > 0 ? formatTime(Math.round(Number(stats.fastestTime) * 1000)) : "-",
+              avgAcc: totalPlays > 0 && rawAvgAcc != null ? `${Math.round(Number(rawAvgAcc))}%` : "-"
+            });
+            return;
+          }
+          throw new Error("Invalid payload");
+        } catch (e) {
+          els.lbSourceBadge.textContent = "📱 本機排行（全服連線失敗）";
+          els.lbSourceBadge.classList.remove("global");
+          els.lbClearCatBtn.classList.remove("hidden");
+          renderLocalLeaderboard(cat);
+          return;
+        }
+      }
+
+      els.lbSourceBadge.textContent = "📱 本機排行（尚未串接 Google 試算表）";
+      els.lbSourceBadge.classList.remove("global");
+      els.lbClearCatBtn.classList.remove("hidden");
+      renderLocalLeaderboard(cat);
+    }
+
+    function renderLocalLeaderboard(cat) {
       const records = save.leaderboard[cat] || [];
       const sorted = sortLeaderboard(records);
 
-      els.lbStatRuns.textContent = records.length;
       if (sorted.length > 0) {
         const best = sorted[0];
         const fastest = [...records].sort((a, b) => a.timeMs - b.timeMs)[0];
         const avgAcc = Math.round(
           (records.reduce((sum, r) => sum + r.correct / (r.total || 10), 0) / records.length) * 100
         );
-        els.lbStatBestScore.textContent = `${best.correct} / 10`;
-        els.lbStatBestTime.textContent = formatTime(fastest.timeMs);
-        els.lbStatAvgAcc.textContent = `${avgAcc}%`;
+        renderLeaderboardUI(sorted.slice(0, 10), {
+          totalPlays: records.length,
+          bestScore: `${best.correct} / 10`,
+          fastestTime: formatTime(fastest.timeMs),
+          avgAcc: `${avgAcc}%`
+        });
       } else {
-        els.lbStatBestScore.textContent = "-";
-        els.lbStatBestTime.textContent = "-";
-        els.lbStatAvgAcc.textContent = "-";
+        renderLeaderboardUI([], {
+          totalPlays: 0,
+          bestScore: "-",
+          fastestTime: "-",
+          avgAcc: "-"
+        });
       }
+    }
 
-      const top10 = sorted.slice(0, 10);
-      if (top10.length === 0) {
+    function renderLeaderboardUI(top10, stats) {
+      els.lbStatRuns.textContent = stats.totalPlays;
+      els.lbStatBestScore.textContent = stats.bestScore;
+      els.lbStatBestTime.textContent = stats.fastestTime;
+      els.lbStatAvgAcc.textContent = stats.avgAcc;
+
+      if (!top10 || top10.length === 0) {
         els.lbTableWrap.innerHTML = `<div class="lb-empty">目前還沒有隨機模式挑戰紀錄，快去挑戰 10 題搶下第一名！</div>`;
         return;
       }
@@ -2355,14 +2610,14 @@
 
       top10.forEach((r, idx) => {
         const rankStr = idx < 3 ? medals[idx] : `#${idx + 1}`;
-        const hl = r.id === state.lastSavedRecordId ? ' class="highlight-row"' : "";
-        const safeName = r.name.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const hl = r.id && r.id === state.lastSavedRecordId ? ' class="highlight-row"' : "";
+        const safeName = String(r.name).replace(/</g, "&lt;").replace(/>/g, "&gt;");
         html += `<tr${hl}>
           <td>${rankStr}</td>
           <td>${safeName}</td>
           <td>${r.correct}/10</td>
           <td>${formatTime(r.timeMs)}</td>
-          <td>${r.date}</td>
+          <td>${r.date || "-"}</td>
         </tr>`;
       });
 
@@ -2544,8 +2799,13 @@
       tab.addEventListener("click", () => {
         SoundFX.pop();
         state.currentLbCategory = tab.dataset.cat;
-        renderLeaderboard();
+        loadLeaderboard();
       });
+    });
+
+    els.lbRefreshBtn.addEventListener("click", () => {
+      SoundFX.pop();
+      loadLeaderboard();
     });
 
     els.lbClearCatBtn.addEventListener("click", () => {
@@ -2553,13 +2813,13 @@
       const cat = state.currentLbCategory;
       openConfirm(
         "清除分類排行榜",
-        `確定要清除「${CATEGORY_META[cat].short}」的所有隨機模式排行紀錄嗎？`,
+        `確定要清除「${CATEGORY_META[cat].short}」的所有本機隨機模式排行紀錄嗎？`,
         () => {
           save.leaderboard[cat] = [];
           persistSave();
-          renderLeaderboard();
+          loadLeaderboard();
           renderMenu();
-          showToast("已清除該分類排行紀錄");
+          showToast("已清除該分類本機排行紀錄");
         }
       );
     });
