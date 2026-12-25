@@ -3,37 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>台劇 Emoji 猜猜樂 (2005+)</title>
+  <title>台劇 Emoji 猜猜樂 (2005+)｜含動畫四宮格純圖猜猜王</title>
+  <meta name="description" content="2005+ 經典台劇 Emoji 猜猜樂 150 題，加上全新 46 題動畫四宮格純圖翻牌挑戰！支援拼字闖關、10 題限時比分與全服即時排行榜。" />
   <style>
-    /* =========================================
-       1. 設計系統與深色質感配色變數
-       ========================================= */
     :root {
-      --bg-deep: #0B1021;
-      --bg-shell: #11182D;
-      --card-bg: #1A2340;
-      --card-border: rgba(255, 255, 255, 0.1);
+      --bg-outer: #090D1A;
+      --shell-bg: #11182C;
+      --card-bg: #1A2440;
+      --card-border: rgba(255, 255, 255, 0.13);
       --text-main: #F8FAFC;
       --text-muted: #94A3B8;
-      --rose: #F43F5E;
-      --rose-dark: #BE123C;
-      --rose-soft: rgba(244, 63, 94, 0.18);
-      --indigo: #6366F1;
-      --indigo-dark: #4338CA;
-      --indigo-soft: rgba(99, 102, 241, 0.2);
-      --amber: #F59E0B;
-      --amber-dark: #B45309;
-      --amber-soft: rgba(245, 158, 11, 0.2);
-      --mint: #10B981;
-      --mint-dark: #059669;
-      --mint-soft: rgba(16, 185, 129, 0.2);
-      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --accent-pink: #EC4899;
+      --accent-amber: #F59E0B;
+      --accent-emerald: #10B981;
+      --accent-emerald-dark: #047857;
+      --accent-blue: #3B82F6;
+      --accent-red: #EF4444;
+      --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     html, body {
@@ -41,35 +40,32 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 20% 10%, #2B1640 0%, #0F172A 55%, #070B16 100%);
-      color: var(--text-main);
       overflow: hidden;
+      font-family: var(--sans);
+      background: radial-gradient(circle at 20% 10%, #2D1846 0%, #0F172A 52%, #070A12 100%);
+      color: var(--text-main);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* =========================================
-       2. 手機優先外框 (桌面置中，手機全螢幕)
-       ========================================= */
     .app-shell {
       position: relative;
       width: 100%;
       height: 100%;
-      max-width: 440px;
-      background: linear-gradient(180deg, #131C36 0%, #0D1428 100%);
+      max-width: 470px;
+      background: linear-gradient(180deg, #151E36 0%, #0C1222 100%);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: var(--shadow-lg);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
     }
 
-    @media (min-width: 480px) {
+    @media (min-width: 500px) {
       .app-shell {
         height: calc(100vh - 20px);
-        max-height: 860px;
-        border-radius: 28px;
+        max-height: 890px;
+        border-radius: 26px;
         border: 1.5px solid rgba(255, 255, 255, 0.14);
       }
     }
@@ -87,617 +83,524 @@
       animation: fadeIn 0.2s ease;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
-    /* =========================================
-       3. 頂部狀態列
-       ========================================= */
+    /* 頂部列 */
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 14px 10px;
-      background: rgba(15, 23, 42, 0.85);
-      border-bottom: 1px solid var(--card-border);
+      padding: 10px 13px;
+      background: rgba(10, 15, 30, 0.94);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.1);
       flex-shrink: 0;
-      z-index: 10;
       gap: 6px;
+      z-index: 20;
     }
 
-    .top-left, .top-right {
+    .top-group {
       display: flex;
       align-items: center;
       gap: 6px;
       min-width: 0;
     }
 
-    .badge {
+    .pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       padding: 5px 10px;
       border-radius: 999px;
+      font-size: 0.75rem;
       font-weight: 800;
-      font-size: 0.8rem;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--text-main);
       white-space: nowrap;
-    }
-
-    .badge-coins {
-      color: #FDE68A;
-      background: var(--amber-soft);
-      border-color: rgba(245, 158, 11, 0.4);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .badge-coins.bump {
-      transform: scale(1.15);
-    }
-
-    .badge-timer {
-      color: #FDA4AF;
-      background: var(--rose-soft);
-      border-color: rgba(244, 63, 94, 0.4);
       font-variant-numeric: tabular-nums;
+      transition: background 0.18s, border-color 0.18s, transform 0.15s;
     }
 
-    .badge-correct {
-      color: #6EE7B7;
-      background: var(--mint-soft);
-      border-color: rgba(16, 185, 129, 0.4);
+    .pill-amber {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #FDE68A;
+      font-family: var(--mono);
     }
 
-    .rank-top-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: none;
-      background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    .pill-amber.penalty-flash {
+      background: rgba(239, 68, 68, 0.36);
+      border-color: #F87171;
       color: #FFFFFF;
-      font-family: inherit;
-      font-weight: 800;
-      font-size: 0.78rem;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #3730A3;
-      white-space: nowrap;
-      transition: transform 0.12s;
+      transform: scale(1.08);
     }
 
-    .rank-top-btn:active {
+    .top-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 11px;
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #111827;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #92400E;
+      white-space: nowrap;
+    }
+
+    .top-btn:active {
       transform: translateY(2px);
-      box-shadow: 0 1px 0 #3730A3;
+      box-shadow: 0 1px 0 #92400E;
     }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 33px;
+      height: 33px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.08);
-      font-size: 0.95rem;
+      color: #F8FAFC;
+      font-size: 0.9rem;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      color: var(--text-main);
-      font-weight: 800;
-      transition: transform 0.12s ease, background 0.15s;
       flex-shrink: 0;
     }
 
-    .icon-btn:active {
-      transform: scale(0.9);
-      background: rgba(255, 255, 255, 0.16);
-    }
+    .icon-btn:active { transform: scale(0.92); }
 
-    /* =========================================
-       4. 主選單畫面 (底部預留 84px 防廣告遮擋)
-       ========================================= */
+    /* 主選單 */
     .menu-body {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 16px 84px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .hero-banner {
-      background: linear-gradient(135deg, #F43F5E 0%, #D946EF 52%, #6366F1 100%);
-      border-radius: 22px;
-      padding: 20px 16px;
-      color: #FFFFFF;
-      text-align: center;
-      box-shadow: 0 12px 30px rgba(244, 63, 94, 0.28);
-    }
-
-    .hero-pill {
-      display: inline-block;
-      background: rgba(0, 0, 0, 0.24);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      margin-bottom: 6px;
-    }
-
-    .hero-title {
-      margin: 0;
-      font-size: 1.48rem;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-    }
-
-    .hero-sub {
-      margin: 6px 0 0;
-      font-size: 0.82rem;
-      opacity: 0.95;
-    }
-
-    .mode-list {
+      padding: 14px 14px 82px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .mode-card {
-      width: 100%;
-      text-align: left;
-      background: var(--card-bg);
-      border: 1.5px solid var(--card-border);
-      border-radius: 20px;
-      padding: 14px 15px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
-      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s;
-      font-family: inherit;
-      color: var(--text-main);
-    }
-
-    .mode-card:active {
-      transform: scale(0.97);
-    }
-
-    .mode-card[data-mode="drama"] { border-left: 5px solid var(--rose); }
-    .mode-card[data-mode="male"] { border-left: 5px solid var(--indigo); }
-    .mode-card[data-mode="female"] { border-left: 5px solid var(--amber); }
-
-    .mode-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.75rem;
+    .hero-card {
+      background: linear-gradient(135deg, #EC4899 0%, #8B5CF6 52%, #3B82F6 100%);
+      border-radius: 22px;
+      padding: 18px 15px;
+      text-align: center;
+      box-shadow: 0 14px 30px rgba(139, 92, 246, 0.32);
       flex-shrink: 0;
     }
 
-    .mode-card[data-mode="drama"] .mode-icon { background: var(--rose-soft); }
-    .mode-card[data-mode="male"] .mode-icon { background: var(--indigo-soft); }
-    .mode-card[data-mode="female"] .mode-icon { background: var(--amber-soft); }
+    .hero-tag {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.25);
+      color: #FEF08A;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
 
-    .mode-info {
+    .hero-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #FFFFFF;
+      letter-spacing: 0.6px;
+    }
+
+    .hero-sub {
+      margin: 5px 0 0;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.92);
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .cat-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 18px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      color: var(--text-main);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease, border-color 0.15s;
+    }
+
+    .cat-card:active { transform: scale(0.98); }
+
+    .cat-card.featured {
+      border-color: rgba(250, 204, 21, 0.55);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(236, 72, 153, 0.14) 100%);
+    }
+
+    .cat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    .cat-info {
       flex: 1;
       min-width: 0;
     }
 
-    .mode-header {
+    .cat-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 5px;
+      margin-bottom: 3px;
     }
 
-    .mode-title {
-      font-size: 1.04rem;
+    .cat-name {
+      font-size: 1rem;
       font-weight: 900;
-      color: var(--text-main);
+      color: #FFFFFF;
     }
 
-    .mode-count {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: #CBD5E1;
-      background: rgba(255, 255, 255, 0.08);
+    .cat-badge {
+      font-size: 0.66rem;
+      font-weight: 900;
       padding: 2px 8px;
       border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FDE68A;
       white-space: nowrap;
     }
 
-    .mode-count.done {
-      background: var(--mint-soft);
-      color: #6EE7B7;
+    .cat-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
     }
 
-    .progress-track {
+    .prog-track {
       width: 100%;
-      height: 7px;
-      background: rgba(255, 255, 255, 0.08);
+      height: 6px;
       border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
       overflow: hidden;
-      margin-bottom: 7px;
+      margin-bottom: 4px;
     }
 
-    .progress-fill {
+    .prog-fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.35s ease;
+      background: linear-gradient(90deg, #F59E0B, #EC4899);
+      transition: width 0.3s ease;
     }
 
-    .mode-card[data-mode="drama"] .progress-fill { background: linear-gradient(90deg, #F43F5E, #FB7185); }
-    .mode-card[data-mode="male"] .progress-fill { background: linear-gradient(90deg, #6366F1, #818CF8); }
-    .mode-card[data-mode="female"] .progress-fill { background: linear-gradient(90deg, #F59E0B, #FBBF24); }
-
-    .mode-best-row {
+    .cat-meta {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      font-size: 0.76rem;
+      font-size: 0.68rem;
+      color: #CBD5E1;
       font-weight: 700;
-      color: var(--text-muted);
     }
 
-    .mode-best-badge {
-      color: #C7D2FE;
-      background: rgba(99, 102, 241, 0.18);
-      padding: 2px 8px;
-      border-radius: 8px;
-    }
-
-    .menu-footer-note {
-      margin-top: auto;
-      text-align: center;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      padding-top: 4px;
-    }
-
-    /* =========================================
-       5. 主遊戲畫面 (底部預留 84px 防廣告遮擋)
-       ========================================= */
+    /* 遊戲主畫面 */
     .game-main {
       flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 12px 14px 84px;
       overflow-y: auto;
-      gap: 10px;
-    }
-
-    .clue-card {
-      background: var(--card-bg);
-      border-radius: 22px;
-      padding: 14px 12px;
-      border: 1.5px solid var(--card-border);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      padding: 12px 14px 82px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 8px;
+      gap: 11px;
     }
 
-    .clue-badges {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 6px;
+    .clue-box {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 20px;
+      padding: 15px 14px;
+      text-align: center;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+      flex-shrink: 0;
     }
 
-    .category-pill {
+    .clue-tag {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(236, 72, 153, 0.2);
+      border: 1px solid rgba(236, 72, 153, 0.45);
+      color: #FBCFE8;
       font-size: 0.74rem;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--rose-soft);
-      color: #FDA4AF;
-    }
-
-    .category-pill.random-pill {
-      background: var(--indigo-soft);
-      color: #C7D2FE;
-    }
-
-    .drama-meta-pill {
-      font-size: 0.76rem;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #E2E8F0;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-weight: 900;
+      margin-bottom: 8px;
     }
 
     .emoji-display {
-      font-size: clamp(2.2rem, 10vw, 3rem);
-      letter-spacing: 8px;
-      padding: 10px 18px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
-      border: 1.5px solid rgba(255, 255, 255, 0.14);
-      border-radius: 18px;
-      text-align: center;
+      font-size: clamp(2.5rem, 11vw, 3.4rem);
       line-height: 1.25;
-      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      letter-spacing: 6px;
+      margin: 6px 0 8px;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
     }
 
-    .clue-subnote {
-      font-size: 0.76rem;
-      color: var(--text-muted);
+    .clue-sub {
+      font-size: 0.78rem;
+      color: #CBD5E1;
       font-weight: 700;
     }
 
-    /* 動態答案空格 (2~10 字皆單排自適應不溢出) */
-    .answer-row {
+    /* 2×2 動畫四宮格純圖區（無文字說明） */
+    .anime4-panel {
+      background: var(--card-bg);
+      border: 1.5px solid rgba(250, 204, 21, 0.4);
+      border-radius: 20px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+      flex-shrink: 0;
+    }
+
+    .anime4-header {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 6px;
-      width: 100%;
-      padding: 2px 0;
-      flex-wrap: nowrap;
     }
 
-    .answer-slot {
-      flex: 1 1 0;
-      max-width: 50px;
-      min-width: 24px;
-      height: 50px;
-      border-radius: 13px;
-      border: 2px dashed rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.05);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.32rem;
+    .anime4-title {
+      font-size: 0.76rem;
       font-weight: 900;
-      color: #FFFFFF;
-      cursor: pointer;
-      transition: transform 0.14s, border-color 0.15s, background 0.15s;
-      position: relative;
-      padding: 0;
+      color: #FEF08A;
+    }
+
+    .peek-btn {
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      background: rgba(250, 204, 21, 0.16);
+      color: #FEF08A;
+      border-radius: 999px;
+      padding: 4px 10px;
       font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .answer-row.len-6 { gap: 5px; }
-    .answer-row.len-6 .answer-slot { height: 46px; font-size: 1.18rem; border-radius: 11px; }
-    .answer-row.len-7 { gap: 4px; }
-    .answer-row.len-7 .answer-slot { height: 44px; font-size: 1.08rem; border-radius: 10px; }
-    .answer-row.len-long { gap: 3px; }
-    .answer-row.len-long .answer-slot { height: 40px; font-size: 0.96rem; border-radius: 9px; }
+    .peek-btn:disabled { opacity: 0.4; cursor: default; }
 
-    .answer-slot.filled {
-      border-style: solid;
-      border-color: #818CF8;
-      background: rgba(99, 102, 241, 0.25);
-      box-shadow: 0 4px 0 rgba(67, 56, 202, 0.5);
-      animation: slotPop 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .answer-slot.locked {
-      border-style: solid;
-      border-color: var(--amber);
-      background: var(--amber-soft);
-      color: #FDE68A;
-      cursor: default;
-      box-shadow: 0 4px 0 rgba(180, 83, 9, 0.55);
-    }
-
-    .answer-slot.locked::after {
-      content: "🔒";
-      position: absolute;
-      top: -6px;
-      right: -4px;
-      font-size: 0.6rem;
-    }
-
-    .answer-row.shake {
-      animation: shakeX 0.38s ease-in-out;
-    }
-
-    .answer-row.error .answer-slot.filled:not(.locked) {
-      border-color: var(--rose);
-      background: var(--rose-soft);
-      color: #FDA4AF;
-    }
-
-    /* 工具列 */
-    .tools-row {
+    .anime4-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
 
-    .tool-btn {
-      border: none;
-      border-radius: 13px;
-      padding: 10px 8px;
-      font-family: inherit;
-      font-weight: 800;
-      font-size: 0.85rem;
-      cursor: pointer;
+    .anime4-tile {
+      position: relative;
+      height: 92px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      transition: transform 0.12s ease;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.12);
     }
 
-    .tool-btn:active {
-      transform: translateY(2px) scale(0.98);
+    .anime4-tile.unlocked {
+      background: linear-gradient(155deg, #1E293B 0%, #0F172A 100%);
+      border-color: rgba(250, 204, 21, 0.62);
+      animation: tileFlip 0.26s ease;
     }
 
-    .btn-hint {
-      background: linear-gradient(135deg, #F59E0B, #D97706);
-      color: #FFFFFF;
-      box-shadow: 0 4px 0 #92400E;
+    .anime4-tile.locked {
+      background: rgba(9, 13, 24, 0.6);
+      border-style: dashed;
+      border-color: rgba(148, 163, 184, 0.35);
+      cursor: pointer;
     }
 
-    .btn-clear {
-      background: #273355;
-      color: #E2E8F0;
-      box-shadow: 0 4px 0 #151C33;
+    .anime4-tile.locked:active { transform: scale(0.96); }
+
+    .tile-num {
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(250, 204, 21, 0.22);
+      color: #FEF08A;
     }
 
-    .btn-skip-random {
-      background: linear-gradient(135deg, #F43F5E, #E11D48);
-      color: #FFFFFF;
-      box-shadow: 0 4px 0 #9F1239;
+    .anime4-tile.locked .tile-num {
+      background: rgba(255, 255, 255, 0.08);
+      color: #64748B;
     }
 
-    /* 候選字庫 */
-    .pool-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      padding: 11px;
-      background: rgba(15, 23, 42, 0.7);
-      border-radius: 18px;
-      border: 1.5px solid var(--card-border);
+    .tile-emoji {
+      font-size: 2.95rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
     }
 
-    .char-tile {
+    .tile-svg {
+      width: 64px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tile-svg svg { width: 100%; height: 100%; }
+
+    .tile-lock { font-size: 1.9rem; opacity: 0.45; }
+
+    /* 拼字答案格 */
+    .slots-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 4px 0;
+      flex-shrink: 0;
+    }
+
+    .ans-slot {
+      width: 44px;
       height: 46px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
-      background: #232F52;
+      border: 2px dashed rgba(255, 255, 255, 0.28);
+      background: rgba(11, 16, 30, 0.72);
+      color: #FFFFFF;
+      font-size: 1.25rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+
+    .ans-slot.filled {
+      border-style: solid;
+      border-color: #60A5FA;
+      background: rgba(59, 130, 246, 0.24);
+    }
+
+    .ans-slot.hinted {
+      border-style: solid;
+      border-color: #F59E0B;
+      background: rgba(245, 158, 11, 0.24);
+      color: #FEF08A;
+      cursor: default;
+    }
+
+    .ans-slot.wrong {
+      border-color: #EF4444;
+      background: rgba(239, 68, 68, 0.28);
+      animation: shakeX 0.3s ease;
+    }
+
+    .ans-slot.correct {
+      border-color: #10B981;
+      background: rgba(16, 185, 129, 0.3);
+    }
+
+    /* 輔助操作列 */
+    .helper-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.85fr;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .helper-btn {
+      height: 40px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.08);
       color: #F8FAFC;
       font-family: inherit;
-      font-size: 1.2rem;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .helper-btn.amber {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #FDE68A;
+    }
+
+    .helper-btn:active { transform: scale(0.96); }
+
+    /* 候選字塊區 */
+    .bank-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+      background: rgba(11, 16, 30, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 10px;
+      flex-shrink: 0;
+    }
+
+    .char-btn {
+      height: 46px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 100%);
+      color: #0F172A;
+      font-family: inherit;
+      font-size: 1.15rem;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 4px 0 #11182D;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.12s, opacity 0.18s, background 0.15s;
+      box-shadow: 0 4px 0 #94A3B8;
+      transition: transform 0.08s, opacity 0.15s;
     }
 
-    .pool-grid.grid-16 .char-tile {
-      height: 41px;
-      font-size: 1.12rem;
+    .char-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #94A3B8;
     }
 
-    .char-tile:active:not(.used) {
-      transform: translateY(3px) scale(0.94);
-      box-shadow: 0 1px 0 #11182D;
-      background: #314270;
-    }
-
-    .char-tile.used {
-      opacity: 0.16;
-      pointer-events: none;
-      transform: scale(0.9);
+    .char-btn:disabled {
+      opacity: 0.22;
       box-shadow: none;
+      cursor: default;
     }
 
-    /* =========================================
-       6. 底部固定 320x50 廣告列
-       ========================================= */
-    .bottom-ad-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 60px;
-      background: rgba(11, 16, 33, 0.96);
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 999;
-      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.45);
-    }
-
-    .bottom-ad-slot {
-      width: 320px;
-      height: 50px;
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 6px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      color: rgba(148, 163, 184, 0.5);
-    }
-
-    /* 過關彈窗內 300x250 免等待廣告區塊 */
-    .modal-ad-wrap {
-      margin: 10px 0 18px;
-      text-align: center;
-    }
-
-    .modal-ad-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-
-    .modal-ad-slot {
-      width: 300px;
-      height: 250px;
-      margin: 0 auto;
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* =========================================
-       7. Toast 與彈窗系統
-       ========================================= */
-    .toast {
-      position: absolute;
-      top: 64px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      background: #F8FAFC;
-      color: #0F172A;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s, transform 0.22s;
-      z-index: 90;
-      white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
+    /* 彈窗系統 */
     .modal-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(7, 11, 22, 0.78);
+      background: rgba(7, 10, 20, 0.84);
       backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 14px 14px 72px;
+      padding: 12px 14px 72px;
       z-index: 60;
     }
 
@@ -708,80 +611,16 @@
 
     .modal-card {
       width: 100%;
-      max-width: 375px;
+      max-width: 390px;
       max-height: 100%;
       overflow-y: auto;
-      background: #18223D;
-      border: 1.5px solid rgba(255, 255, 255, 0.14);
-      border-radius: 24px;
-      padding: 20px 16px;
+      background: #17213A;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 18px 15px 15px;
       text-align: center;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
-      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .modal-emoji {
-      font-size: 2.4rem;
-      margin-bottom: 4px;
-    }
-
-    .modal-title {
-      margin: 0 0 6px;
-      font-size: 1.28rem;
-      font-weight: 900;
-      color: var(--text-main);
-    }
-
-    .modal-desc {
-      margin: 0 0 14px;
-      font-size: 0.84rem;
-      line-height: 1.5;
-      color: var(--text-muted);
-    }
-
-    .modal-answer-pill {
-      display: inline-block;
-      margin: 4px 0 6px;
-      padding: 6px 16px;
-      border-radius: 12px;
-      background: var(--amber-soft);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #FDE68A;
-      font-size: 1.25rem;
-      font-weight: 900;
-      letter-spacing: 2px;
-    }
-
-    .modal-meta-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-      font-weight: 700;
-    }
-
-    .modal-explain-box {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 13px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #E2E8F0;
-      line-height: 1.5;
-    }
-
-    .coin-reward-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--mint-soft);
-      color: #6EE7B7;
-      font-weight: 900;
-      font-size: 0.86rem;
-      padding: 5px 14px;
-      border-radius: 999px;
-      margin-bottom: 12px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .primary-btn {
@@ -796,156 +635,105 @@
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 4px 0 #047857;
-      transition: transform 0.12s;
     }
 
-    .primary-btn:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #047857;
-    }
+    .primary-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #047857; }
 
     .secondary-btn {
       width: 100%;
-      margin-top: 9px;
+      margin-top: 8px;
       border: 1.5px solid rgba(255, 255, 255, 0.16);
-      border-radius: 13px;
-      padding: 9px 12px;
-      background: rgba(255, 255, 255, 0.06);
-      color: #E2E8F0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #F8FAFC;
       font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 700;
+      font-size: 0.85rem;
+      font-weight: 800;
       cursor: pointer;
-    }
-
-    .danger-link-btn {
-      background: transparent;
-      border: none;
-      color: #FDA4AF;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 6px 8px;
-      text-decoration: underline;
-    }
-
-    /* 模式選擇卡片 */
-    .mode-select-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin: 12px 0;
-      text-align: left;
     }
 
     .mode-choice-btn {
       width: 100%;
-      border: 1.5px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
+      margin-bottom: 9px;
       padding: 13px 14px;
-      background: rgba(255, 255, 255, 0.05);
-      cursor: pointer;
+      border-radius: 15px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.75);
+      color: #FFFFFF;
       font-family: inherit;
       text-align: left;
-      color: var(--text-main);
-      transition: transform 0.12s;
-    }
-
-    .mode-choice-btn:active { transform: scale(0.98); }
-    .mode-choice-btn.level-choice { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.1); }
-    .mode-choice-btn.random-choice { border-color: rgba(99, 102, 241, 0.55); background: rgba(99, 102, 241, 0.12); }
-
-    .choice-top {
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 4px;
+      gap: 10px;
     }
 
-    .choice-title {
-      font-size: 0.98rem;
+    .mode-choice-btn.highlight {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(236, 72, 153, 0.16));
+    }
+
+    .fb-answer {
+      font-size: 1.4rem;
       font-weight: 900;
+      color: #FDE68A;
+      margin: 4px 0;
     }
 
-    .choice-tag {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.25);
-      color: #E2E8F0;
+    .fb-meta {
+      font-size: 0.76rem;
+      color: #CBD5E1;
+      font-weight: 700;
+      margin-bottom: 8px;
     }
 
-    .choice-desc {
+    .fb-explain {
+      background: rgba(11, 16, 30, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 8px 10px;
       font-size: 0.78rem;
-      color: var(--text-muted);
+      color: #E2E8F0;
       line-height: 1.45;
-      margin: 0;
+      font-weight: 600;
+      margin-bottom: 10px;
     }
 
-    /* 隨機結算與排行榜 */
-    .result-stats-grid {
+    .stats-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 12px 0;
+      gap: 7px;
+      margin: 10px 0 8px;
     }
 
     .stat-box {
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(11, 16, 30, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 13px;
-      padding: 9px 6px;
+      border-radius: 12px;
+      padding: 8px 4px;
     }
 
     .stat-val {
-      font-size: 1.08rem;
+      font-family: var(--mono);
+      font-size: 1.05rem;
       font-weight: 900;
-      color: #FFFFFF;
-      font-variant-numeric: tabular-nums;
+      color: #FDE68A;
     }
 
     .stat-lbl {
-      font-size: 0.7rem;
+      font-size: 0.66rem;
       color: var(--text-muted);
       font-weight: 700;
       margin-top: 2px;
     }
 
-    .review-list {
-      max-height: 145px;
-      overflow-y: auto;
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 13px;
-      padding: 6px 8px;
-      margin-bottom: 12px;
-      text-align: left;
-    }
-
-    .review-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 5px 4px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
-      font-size: 0.8rem;
-      gap: 6px;
-    }
-
-    .review-item:last-child { border-bottom: none; }
-
-    .review-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .review-ans {
-      font-weight: 900;
-      color: #FDE68A;
+    .penalty-note {
+      font-size: 0.72rem;
+      color: #FCA5A5;
+      font-weight: 800;
+      margin-bottom: 10px;
     }
 
     .nickname-row {
@@ -957,208 +745,189 @@
     .nickname-input {
       flex: 1;
       min-width: 0;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 9px 11px;
+      border-radius: 11px;
       border: 1.5px solid rgba(255, 255, 255, 0.2);
-      background: rgba(15, 23, 42, 0.8);
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 700;
+      background: rgba(11, 16, 30, 0.85);
       color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
       outline: none;
     }
 
-    .nickname-input:focus { border-color: #818CF8; }
-
     .save-rank-btn {
-      padding: 10px 13px;
+      padding: 9px 12px;
       border: none;
-      border-radius: 12px;
-      background: #6366F1;
+      border-radius: 11px;
+      background: #3B82F6;
       color: #FFFFFF;
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 900;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 3px 0 #3730A3;
+      box-shadow: 0 3px 0 #1D4ED8;
     }
 
-    .save-rank-btn:disabled {
-      background: var(--mint);
-      box-shadow: none;
-      cursor: default;
-    }
+    .save-rank-btn:disabled { background: var(--accent-emerald); box-shadow: none; }
 
+    /* 排行榜 */
     .lb-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin: 10px 0 12px;
-      background: rgba(15, 23, 42, 0.7);
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: rgba(11, 16, 30, 0.72);
       padding: 4px;
-      border-radius: 13px;
+      border-radius: 12px;
+      margin: 8px 0;
     }
 
     .lb-tab {
       border: none;
+      border-radius: 8px;
+      padding: 7px 2px;
       background: transparent;
-      padding: 8px 4px;
-      border-radius: 9px;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 800;
       color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
       cursor: pointer;
     }
 
     .lb-tab.active {
-      background: #273355;
+      background: #2C3A5C;
       color: #FFFFFF;
     }
 
-    .lb-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-      margin-bottom: 12px;
-    }
-
     .lb-table-wrap {
-      max-height: 210px;
+      max-height: 230px;
       overflow-y: auto;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 13px;
-      margin-bottom: 10px;
-      background: rgba(15, 23, 42, 0.5);
+      border-radius: 12px;
+      background: rgba(11, 16, 30, 0.58);
+      margin-bottom: 12px;
     }
 
     .lb-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
     }
 
     .lb-table th {
-      background: #202C4D;
+      background: #222F4D;
       color: #CBD5E1;
-      font-weight: 800;
-      padding: 7px 4px;
+      padding: 7px 3px;
       position: sticky;
       top: 0;
     }
 
     .lb-table td {
-      padding: 7px 4px;
+      padding: 7px 3px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       font-weight: 700;
       color: #F8FAFC;
       font-variant-numeric: tabular-nums;
     }
 
-    .lb-table tr.highlight-row td {
-      background: rgba(245, 158, 11, 0.22);
-      color: #FDE68A;
-    }
-
     .lb-empty {
-      padding: 24px 12px;
+      padding: 24px 10px;
       color: var(--text-muted);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
     }
 
-    .lb-status-row {
+    /* 底部固定 320x50 廣告列與彈窗 300x250 廣告位 */
+    .bottom-ad-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      background: rgba(10, 15, 30, 0.97);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.48);
+    }
+
+    .bottom-ad-slot {
+      width: 320px;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 6px;
+      overflow: hidden;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 6px 0 8px;
+      justify-content: center;
+      font-size: 11px;
+      color: rgba(148, 163, 184, 0.45);
     }
 
-    .lb-source-badge {
-      display: inline-flex;
+    .modal-ad-wrap {
+      margin: 6px 0 12px;
+      text-align: center;
+    }
+
+    .modal-ad-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .modal-ad-slot {
+      width: 300px;
+      height: 250px;
+      margin: 0 auto;
+      background: rgba(11, 16, 32, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
       align-items: center;
-      gap: 4px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 4px 10px;
+      justify-content: center;
+    }
+
+    .toast {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      background: #FEF08A;
+      color: #111827;
+      padding: 8px 16px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.16);
-      color: #CBD5E1;
-      border: 1px solid rgba(148, 163, 184, 0.3);
+      font-size: 0.78rem;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 95;
+      white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
     }
 
-    .lb-source-badge.global {
-      background: var(--mint-soft);
-      color: #6EE7B7;
-      border-color: rgba(16, 185, 129, 0.45);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .lb-refresh-btn {
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.08);
-      color: #E2E8F0;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-family: inherit;
-      font-size: 0.74rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.12s, background 0.15s;
-    }
-
-    .lb-refresh-btn:active {
-      transform: scale(0.94);
-      background: rgba(255, 255, 255, 0.16);
-    }
-
-    .lb-spinner {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border: 2.5px solid rgba(255, 255, 255, 0.2);
-      border-top-color: #818CF8;
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
-      margin-bottom: 6px;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* 撒花畫布 */
     #confettiCanvas {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 80;
+      z-index: 85;
     }
 
-    /* 動畫 */
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.9); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    @keyframes slotPop {
-      0% { transform: scale(0.84); }
-      70% { transform: scale(1.08); }
-      100% { transform: scale(1); }
-    }
-
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    @keyframes tileFlip { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: scale(1); } }
     @keyframes shakeX {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-7px); }
-      40% { transform: translateX(7px); }
-      60% { transform: translateX(-5px); }
-      80% { transform: translateX(5px); }
+      25% { transform: translateX(-6px); }
+      55% { transform: translateX(6px); }
+      80% { transform: translateX(-3px); }
     }
   </style>
 </head>
@@ -1168,499 +937,260 @@
     <div class="toast" id="toast"></div>
 
     <!-- =========================================
-         畫面 1：主選單 (Menu Screen)
+         畫面 1：主選單（3 大台劇分類 + 動畫四宮格猜猜王）
          ========================================= -->
     <section class="screen active" id="menuScreen">
       <header class="top-bar">
-        <div class="top-left">
-          <div class="badge" id="menuTotalCleared">🗺️ 0 / 150</div>
+        <div class="top-group">
+          <div class="pill">📺 196 題大集合</div>
         </div>
-        <div class="top-right">
-          <div class="badge badge-coins" id="menuCoinBadge">🪙 <span id="menuCoinCount">100</span></div>
-          <button class="rank-top-btn" id="openLeaderboardBtn">🏆 排行</button>
-          <button class="icon-btn sound-toggle-btn" aria-label="開關音效">🔊</button>
+        <div class="top-group">
+          <button type="button" class="top-btn" id="openLbBtn">🏆 全服排行</button>
+          <button type="button" class="icon-btn sound-toggle-btn" aria-label="音效">🔊</button>
         </div>
       </header>
 
       <main class="menu-body">
-        <div class="hero-banner">
-          <div class="hero-pill">2005+ 台灣偶像劇精選 150 題</div>
+        <div class="hero-card">
+          <span class="hero-tag">2005+ 台劇回憶殺 × 動畫四宮格</span>
           <h1 class="hero-title">台劇 Emoji 猜猜樂</h1>
-          <p class="hero-sub">看 Emoji 意象猜劇名與男女主角，支援闖關與全服限時排行！</p>
+          <p class="hero-sub">看 Emoji 拼出經典劇名與男女主角，還有全新 46 題動畫四宮格純圖翻牌挑戰！</p>
         </div>
 
-        <div class="mode-list">
-          <!-- 1. 偶像劇名稱 -->
-          <button class="mode-card" data-mode="drama">
-            <div class="mode-icon">📺</div>
-            <div class="mode-info">
-              <div class="mode-header">
-                <span class="mode-title">偶像劇名稱</span>
-                <span class="mode-count" id="count-drama">0 / 50 關</span>
+        <div class="cat-list">
+          <button type="button" class="cat-card" data-cat="drama">
+            <div class="cat-icon">📺</div>
+            <div class="cat-info">
+              <div class="cat-top">
+                <span class="cat-name">偶像劇名稱</span>
+                <span class="cat-badge">50 題</span>
               </div>
-              <div class="progress-track">
-                <div class="progress-fill" id="bar-drama" style="width: 0%;"></div>
-              </div>
-              <div class="mode-best-row">
-                <span>⚡ 隨機最佳</span>
-                <span class="mode-best-badge" id="best-drama">尚未挑戰</span>
+              <div class="cat-desc">2005 惡作劇之吻 ～ 2024 影后、不夠善良的我們</div>
+              <div class="prog-track"><div class="prog-fill" id="prog-drama" style="width:0%;"></div></div>
+              <div class="cat-meta">
+                <span id="meta-drama">闖關：0 / 50</span>
+                <span id="best-drama">10題最佳：尚未挑戰</span>
               </div>
             </div>
           </button>
 
-          <!-- 2. 主要男角色 -->
-          <button class="mode-card" data-mode="male">
-            <div class="mode-icon">🕺</div>
-            <div class="mode-info">
-              <div class="mode-header">
-                <span class="mode-title">主要男角色名稱</span>
-                <span class="mode-count" id="count-male">0 / 50 關</span>
+          <button type="button" class="cat-card" data-cat="male">
+            <div class="cat-icon">🕺</div>
+            <div class="cat-info">
+              <div class="cat-top">
+                <span class="cat-name">主要男角色</span>
+                <span class="cat-badge">50 題</span>
               </div>
-              <div class="progress-track">
-                <div class="progress-fill" id="bar-male" style="width: 0%;"></div>
-              </div>
-              <div class="mode-best-row">
-                <span>⚡ 隨機最佳</span>
-                <span class="mode-best-badge" id="best-male">尚未挑戰</span>
+              <div class="cat-desc">江直樹、李大仁、李子維、褚克桓等 50 位男神</div>
+              <div class="prog-track"><div class="prog-fill" id="prog-male" style="width:0%;"></div></div>
+              <div class="cat-meta">
+                <span id="meta-male">闖關：0 / 50</span>
+                <span id="best-male">10題最佳：尚未挑戰</span>
               </div>
             </div>
           </button>
 
-          <!-- 3. 主要女角色 -->
-          <button class="mode-card" data-mode="female">
-            <div class="mode-icon">💃</div>
-            <div class="mode-info">
-              <div class="mode-header">
-                <span class="mode-title">主要女角色名稱</span>
-                <span class="mode-count" id="count-female">0 / 50 關</span>
+          <button type="button" class="cat-card" data-cat="female">
+            <div class="cat-icon">💃</div>
+            <div class="cat-info">
+              <div class="cat-top">
+                <span class="cat-name">主要女角色</span>
+                <span class="cat-badge">50 題</span>
               </div>
-              <div class="progress-track">
-                <div class="progress-fill" id="bar-female" style="width: 0%;"></div>
+              <div class="cat-desc">袁湘琴、程又青、黃雨萱、簡慶芬等 50 位女主</div>
+              <div class="prog-track"><div class="prog-fill" id="prog-female" style="width:0%;"></div></div>
+              <div class="cat-meta">
+                <span id="meta-female">闖關：0 / 50</span>
+                <span id="best-female">10題最佳：尚未挑戰</span>
               </div>
-              <div class="mode-best-row">
-                <span>⚡ 隨機最佳</span>
-                <span class="mode-best-badge" id="best-female">尚未挑戰</span>
+            </div>
+          </button>
+
+          <button type="button" class="cat-card featured" data-cat="anime4">
+            <div class="cat-icon">🎬</div>
+            <div class="cat-info">
+              <div class="cat-top">
+                <span class="cat-name">動畫四宮格猜猜王</span>
+                <span class="cat-badge">✨ NEW · 46 題</span>
+              </div>
+              <div class="cat-desc">純圖無文字 2×2 翻牌！少開提示秒數越快、衝全服榜！</div>
+              <div class="prog-track"><div class="prog-fill" id="prog-anime4" style="width:0%;"></div></div>
+              <div class="cat-meta">
+                <span id="meta-anime4">闖關：0 / 46</span>
+                <span id="best-anime4">10題最佳：尚未挑戰</span>
               </div>
             </div>
           </button>
         </div>
-
-        <div class="menu-footer-note">點擊任一分類，選擇「闖關模式」或「隨機 10 題限時挑戰」</div>
       </main>
     </section>
 
     <!-- =========================================
-         畫面 2：遊戲畫面 (Game Screen)
+         畫面 2：遊玩畫面（統一拼字作答）
          ========================================= -->
     <section class="screen" id="gameScreen">
       <header class="top-bar">
-        <div class="top-left">
-          <button class="icon-btn" id="backToMenuBtn" aria-label="返回主選單">⬅</button>
-          <div class="badge" id="gameProgressBadge">第 1 / 22 關</div>
+        <div class="top-group">
+          <button type="button" class="icon-btn" id="backMenuBtn" aria-label="返回">⬅</button>
+          <div class="pill" id="gameProgressPill">第 1 / 50 關</div>
         </div>
-        <div class="top-right">
-          <div class="badge badge-coins" id="gameCoinBadge">🪙 <span id="gameCoinCount">100</span></div>
-          <div class="badge badge-timer hidden" id="randomTimerBadge">⏱️ 00:00.0</div>
-          <div class="badge badge-correct hidden" id="randomCorrectBadge">✅ 0</div>
-          <button class="icon-btn sound-toggle-btn" aria-label="開關音效">🔊</button>
+        <div class="top-group">
+          <div class="pill pill-amber hidden" id="randomTimerPill">⏱️ 0.0s</div>
+          <button type="button" class="icon-btn sound-toggle-btn" aria-label="音效">🔊</button>
         </div>
       </header>
 
       <main class="game-main">
-        <!-- 題目卡片 -->
-        <section class="clue-card" aria-label="Emoji 題目">
-          <div class="clue-badges">
-            <span class="category-pill" id="categoryPill">📺 偶像劇名稱</span>
-            <span class="drama-meta-pill" id="dramaMetaPill"></span>
+        <!-- 台劇 Emoji 題目盒 -->
+        <section class="clue-box" id="emojiClueBox">
+          <div class="clue-tag" id="clueTagText">📺 偶像劇名稱</div>
+          <div class="emoji-display" id="emojiDisplay">😈💋</div>
+          <div class="clue-sub" id="clueSubText">📅 2005 年經典偶像劇</div>
+        </section>
+
+        <!-- 動畫四宮格純圖盒（無文字說明） -->
+        <section class="anime4-panel hidden" id="anime4Panel">
+          <div class="anime4-header">
+            <span class="anime4-title" id="anime4Title">🎬 動畫四宮格（已翻開 1 / 4 格）</span>
+            <button type="button" class="peek-btn" id="peekTileBtn">👀 翻開下一格</button>
           </div>
-          <div class="emoji-display" id="emojiDisplay"></div>
-          <div class="clue-subnote" id="clueSubnote">答案共 3 個字</div>
+          <div class="anime4-grid" id="anime4Grid"></div>
         </section>
 
-        <!-- 答案空格 -->
-        <section class="answer-row" id="answerRow" aria-label="答案輸入框"></section>
+        <!-- 答案拼字格 -->
+        <div class="slots-row" id="slotsRow"></div>
 
-        <!-- 工具列 (依模式切換) -->
-        <section class="tools-row" id="levelToolsRow">
-          <button class="tool-btn btn-hint" id="hintBtn">💡 提示 (-30金幣)</button>
-          <button class="tool-btn btn-clear" id="levelClearBtn">🔄 清空</button>
-        </section>
+        <!-- 輔助按鈕 -->
+        <div class="helper-row">
+          <button type="button" class="helper-btn amber" id="hintCharBtn">💡 提示一字</button>
+          <button type="button" class="helper-btn" id="clearSlotsBtn">🧹 清空重拼</button>
+          <button type="button" class="helper-btn" id="skipBtn">⏭️ 跳過</button>
+        </div>
 
-        <section class="tools-row hidden" id="randomToolsRow">
-          <button class="tool-btn btn-clear" id="randomClearBtn">🔄 清空</button>
-          <button class="tool-btn btn-skip-random" id="randomSkipBtn">⏭️ 跳過此題 (算答錯)</button>
-        </section>
-
-        <!-- 候選字庫 -->
-        <section class="pool-grid" id="poolGrid" aria-label="候選字庫"></section>
+        <!-- 候選字塊區 -->
+        <div class="bank-grid" id="bankGrid"></div>
       </main>
     </section>
 
     <!-- =========================================
-         彈窗 1：模式選擇彈窗
+         彈窗 1：選擇玩法模式（闖關 / 10 題隨機限時榜）
          ========================================= -->
-    <div class="modal-backdrop" id="modeSelectModal">
+    <div class="modal-backdrop" id="modeModal">
       <div class="modal-card">
-        <div class="modal-emoji" id="msEmoji">📺</div>
-        <h2 class="modal-title" id="msTitle">偶像劇名稱</h2>
-        <div class="mode-select-box">
-          <button class="mode-choice-btn level-choice" id="chooseLevelModeBtn">
-            <div class="choice-top">
-              <span class="choice-title">🗺️ 闖關模式</span>
-              <span class="choice-tag" id="msLevelProgressTag">0 / 22 關</span>
-            </div>
-            <p class="choice-desc">依序挑戰全部題目、自動存檔，過關賺金幣並可使用一字提示。</p>
-          </button>
+        <div style="font-size:2.2rem; margin-bottom:4px;" id="modeModalIcon">📺</div>
+        <h2 style="margin:0 0 6px; font-size:1.25rem; font-weight:900;" id="modeModalTitle">偶像劇名稱</h2>
+        <p style="margin:0 0 14px; font-size:0.78rem; color:var(--text-muted); font-weight:600;" id="modeModalDesc">選擇你想要的挑戰方式</p>
 
-          <button class="mode-choice-btn random-choice" id="chooseRandomModeBtn">
-            <div class="choice-top">
-              <span class="choice-title">⚡ 隨機模式 (10題限時)</span>
-              <span class="choice-tag">計入排行</span>
-            </div>
-            <p class="choice-desc">隨機抽選 10 題，即時紀錄答對題數與總用時，全程無廣告干擾！</p>
-          </button>
-        </div>
+        <button type="button" class="mode-choice-btn" id="startLevelBtn">
+          <div>
+            <div style="font-size:0.96rem; font-weight:900;" id="startLevelTitle">📖 經典闖關模式</div>
+            <div style="font-size:0.72rem; color:#94A3B8; margin-top:2px;" id="startLevelSub">自動保存進度，依序解鎖全部題目</div>
+          </div>
+          <span style="font-weight:900; color:#6EE7B7;">開始 ➔</span>
+        </button>
 
-        <button class="secondary-btn" id="msOpenLeaderboardBtn" style="margin-top: 2px; color: #C7D2FE; border-color: rgba(99, 102, 241, 0.45);">🏆 查看此分類排行榜</button>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
-          <button class="danger-link-btn" id="msResetLevelBtn">↺ 重置此分類闖關進度</button>
-          <button class="danger-link-btn" id="closeModeSelectBtn" style="color: #94A3B8; text-decoration: none;">關閉 ✕</button>
-        </div>
+        <button type="button" class="mode-choice-btn highlight" id="startRandomBtn">
+          <div>
+            <div style="font-size:0.96rem; font-weight:900; color:#FEF08A;">⚡ 隨機 10 題限時比分</div>
+            <div style="font-size:0.72rem; color:#CBD5E1; margin-top:2px;" id="startRandomSub">隨機抽 10 題計時衝刺，可上傳全服排行榜！</div>
+          </div>
+          <span style="font-weight:900; color:#FDE68A;">挑戰 ➔</span>
+        </button>
+
+        <button type="button" class="secondary-btn" id="closeModeBtn">取消</button>
       </div>
     </div>
 
     <!-- =========================================
-         彈窗 2：答題回饋彈窗 (含每 3 關免等待廣告位)
+         彈窗 2：每題過關／跳過回饋（每 3 題顯示 300x250 廣告）
          ========================================= -->
     <div class="modal-backdrop" id="feedbackModal">
       <div class="modal-card">
-        <div class="modal-emoji" id="fbEmoji">🎉</div>
-        <h2 class="modal-title" id="fbTitle">答對啦！</h2>
-        <div class="modal-answer-pill" id="fbAnswerText"></div>
-        <div class="modal-meta-sub" id="fbMetaSub"></div>
-        <div class="modal-explain-box" id="fbExplainBox"></div>
-        <div class="coin-reward-pill" id="fbCoinPill">🪙 獲得 +20 金幣</div>
-
-        <!-- 版位 B：每過完第 3、6、9... 關動態載入 300x250 廣告，免等待 -->
-        <div class="modal-ad-wrap hidden" id="modalAdWrap">
+        <div style="font-size:2.2rem; margin-bottom:2px;" id="fbEmoji">🎉</div>
+        <h2 style="margin:0; font-size:1.18rem; font-weight:900;" id="fbStatusText">答對啦！</h2>
+        <div class="fb-answer" id="fbAnswerText">惡作劇之吻</div>
+        <div class="fb-meta" id="fbMetaSub">📅 2005 年經典偶像劇</div>
+        <div class="fb-explain" id="fbExplainBox"></div>
+        <div class="modal-ad-wrap hidden" id="fbAdWrap">
           <div class="modal-ad-label">贊助廣告</div>
-          <div class="modal-ad-slot" id="modalAdSlot"></div>
+          <div class="modal-ad-slot" id="fbAdSlot"></div>
         </div>
-
-        <button class="primary-btn" id="fbNextBtn">下一關 ➔</button>
+        <button type="button" class="primary-btn" id="fbNextBtn">下一題 ➔</button>
       </div>
     </div>
 
     <!-- =========================================
-         彈窗 3：闖關模式全破彈窗
-         ========================================= -->
-    <div class="modal-backdrop" id="categoryWinModal">
-      <div class="modal-card">
-        <div class="modal-emoji">🏆</div>
-        <h2 class="modal-title" id="catWinTitle">分類全破！</h2>
-        <p class="modal-desc" id="catWinDesc"></p>
-        <div class="coin-reward-pill" id="catWinCoins">🪙 目前持有：100 金幣</div>
-        <button class="primary-btn" id="catWinMenuBtn">🏠 回主選單</button>
-        <button class="secondary-btn" id="catWinReplayBtn">🔄 從第 1 關重玩本分類</button>
-      </div>
-    </div>
-
-    <!-- =========================================
-         彈窗 4：隨機模式結算與登錄排行榜
+         彈窗 3：隨機 10 題總結算 + 上傳全服排行
          ========================================= -->
     <div class="modal-backdrop" id="randomResultModal">
       <div class="modal-card">
-        <div class="modal-emoji" id="rrEmoji">⚡</div>
-        <h2 class="modal-title" id="rrTitle">隨機挑戰完成！</h2>
-        <div class="result-stats-grid">
-          <div class="stat-box">
-            <div class="stat-val" id="rrScore">8 / 10</div>
-            <div class="stat-lbl">答對題數</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="rrTime">00:42.3</div>
-            <div class="stat-lbl">總用時</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="rrAcc">80%</div>
-            <div class="stat-lbl">正確率</div>
-          </div>
+        <div style="font-size:2.3rem; margin-bottom:4px;">🏆</div>
+        <h2 style="margin:0 0 4px; font-size:1.28rem; font-weight:900;">10 題挑戰完成！</h2>
+        <div style="font-size:0.78rem; color:#CBD5E1; font-weight:700;" id="rrCatLabel">🎬 動畫四宮格</div>
+        <div class="stats-3">
+          <div class="stat-box"><div class="stat-val" id="rrScoreVal">10/10</div><div class="stat-lbl">答對題數</div></div>
+          <div class="stat-box"><div class="stat-val" id="rrTimeVal">24.5s</div><div class="stat-lbl">總耗時</div></div>
+          <div class="stat-box"><div class="stat-val" id="rrAccVal">100%</div><div class="stat-lbl">正確率</div></div>
         </div>
+        <div class="penalty-note hidden" id="rrPenaltyNote"></div>
 
-        <div class="review-list" id="rrReviewList"></div>
+        <div class="modal-ad-wrap hidden" id="rrAdWrap">
+          <div class="modal-ad-label">贊助廣告</div>
+          <div class="modal-ad-slot" id="rrAdSlot"></div>
+        </div>
 
         <div class="nickname-row">
-          <input type="text" class="nickname-input" id="rrNicknameInput" maxlength="12" placeholder="輸入暱稱 (預設: 台劇達人)" />
-          <button class="save-rank-btn" id="rrSaveRankBtn">💾 紀錄排行</button>
+          <input type="text" class="nickname-input" id="rrNickInput" maxlength="12" placeholder="輸入暱稱 (預設: 台劇達人)" />
+          <button type="button" class="save-rank-btn" id="rrSaveBtn">💾 上傳排行</button>
         </div>
 
-        <button class="primary-btn" id="rrReplayBtn">🔄 再玩一次 (隨機10題)</button>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
-          <button class="secondary-btn" id="rrViewLbBtn" style="margin-top: 0;">🏆 查看排行榜</button>
-          <button class="secondary-btn" id="rrHomeBtn" style="margin-top: 0;">🏠 回主選單</button>
-        </div>
+        <button type="button" class="primary-btn" id="rrReplayBtn">🔄 再戰 10 題</button>
+        <button type="button" class="secondary-btn" id="rrHomeBtn">🏠 回主選單</button>
       </div>
     </div>
 
     <!-- =========================================
-         彈窗 5：排行榜與數據統計
+         彈窗 4：全服排行榜（含 4 分頁）
          ========================================= -->
-    <div class="modal-backdrop" id="leaderboardModal">
-      <div class="modal-card" style="max-width: 390px;">
-        <h2 class="modal-title" style="margin-bottom: 2px;">🏆 排行榜與統計</h2>
-        <div class="lb-status-row">
-          <span class="lb-source-badge" id="lbSourceBadge">📱 本機排行（尚未串接 Google 試算表）</span>
-          <button class="lb-refresh-btn" id="lbRefreshBtn">🔄 重新整理</button>
-        </div>
-        <div class="lb-tabs" id="lbTabs">
-          <button class="lb-tab active" data-cat="drama">📺 偶像劇</button>
-          <button class="lb-tab" data-cat="male">🕺 男角色</button>
-          <button class="lb-tab" data-cat="female">💃 女角色</button>
-        </div>
+    <div class="modal-backdrop" id="lbModal">
+      <div class="modal-card">
+        <h2 style="margin:0 0 4px; font-size:1.2rem; font-weight:900;">🏆 全服排行榜</h2>
+        <div style="font-size:0.7rem; color:#6EE7B7; font-weight:800;" id="lbStatusText">🌐 全服即時排行（隨機 10 題）</div>
 
-        <div class="lb-stats-grid">
-          <div class="stat-box">
-            <div class="stat-val" id="lbStatRuns">0</div>
-            <div class="stat-lbl">總挑戰次數</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="lbStatBestScore">-</div>
-            <div class="stat-lbl">最高答對</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="lbStatBestTime">-</div>
-            <div class="stat-lbl">最快紀錄</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="lbStatAvgAcc">-</div>
-            <div class="stat-lbl">平均正確率</div>
-          </div>
+        <div class="lb-tabs">
+          <button type="button" class="lb-tab active" data-lb="drama">📺 劇名</button>
+          <button type="button" class="lb-tab" data-lb="male">🕺 男角</button>
+          <button type="button" class="lb-tab" data-lb="female">💃 女角</button>
+          <button type="button" class="lb-tab" data-lb="anime4">🎬 動畫</button>
         </div>
 
         <div class="lb-table-wrap" id="lbTableWrap"></div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <button class="danger-link-btn" id="lbClearCatBtn">🗑️ 清除此分類紀錄</button>
-          <button class="primary-btn" id="closeLbBtn" style="width: auto; padding: 9px 22px;">關閉</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- =========================================
-         彈窗 6：共用確認彈窗 (取代 window.confirm)
-         ========================================= -->
-    <div class="modal-backdrop" id="confirmModal">
-      <div class="modal-card">
-        <div class="modal-emoji">⚠️</div>
-        <h2 class="modal-title" id="confirmTitle">確認操作</h2>
-        <p class="modal-desc" id="confirmDesc"></p>
-        <button class="primary-btn" id="confirmOkBtn" style="background: linear-gradient(135deg, #F43F5E, #E11D48); box-shadow: 0 4px 0 #9F1239;">確定</button>
-        <button class="secondary-btn" id="confirmCancelBtn">取消</button>
+        <button type="button" class="primary-btn" id="closeLbBtn">關閉</button>
       </div>
     </div>
   </div>
 
-  <!-- 版位 A：底部固定 320x50 廣告列 (由 JS 初始化後動態掛載 iframe) -->
-  <div class="bottom-ad-bar" id="bottomAdBar" aria-label="底部贊助廣告">
+  <!-- 底部固定 320x50 廣告列 -->
+  <div class="bottom-ad-bar" aria-label="底部贊助廣告">
     <div class="bottom-ad-slot" id="bottomAdSlot">贊助廣告</div>
   </div>
 
   <script>
-    // ▼ 已串接你的 Google Apps Script 網頁應用程式網址 ▼
+    /* =========================================
+       0. Google Apps Script 全服排行榜網址 & Adsterra 廣告設定
+       ========================================= */
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz3qpSGkLk8fnUDV1sE6CtRKuDwpMF-KFQwlIJNGYda5LeSNl1wGK74ZcUlOQfOcJsu/exec";
+    const AD_KEY_320X50 = "fa7e9f3ce03eb30a0a473c2355656b31";
+    const AD_KEY_300X250 = "7823876ef67c2f8a52874914892ef34a";
+    const ANIME4_CLUE_PENALTY_SEC = 5; // 動畫四宮格 10 題模式：每多開 1 格提示圖片 +5 秒
 
-    /* =========================================
-       1. 完整 150 題精選題庫 (每分類 50 題，2005+ 台灣偶像劇)
-       ========================================= */
-    const CATEGORY_META = {
-      drama: { icon: "📺", label: "📺 偶像劇名稱", short: "偶像劇名稱" },
-      male: { icon: "🕺", label: "🕺 主要男角色", short: "主要男角色" },
-      female: { icon: "💃", label: "💃 主要女角色", short: "主要女角色" }
-    };
-
-    const QUESTION_BANK = {
-      drama: [
-        { answer: "惡作劇之吻", year: 2005, emojis: "😈😜💋", note: "😈😜惡作劇 + 💋吻" },
-        { answer: "王子變青蛙", year: 2005, emojis: "🤴➡️🐸", note: "🤴王子 + ➡️變 + 🐸青蛙" },
-        { answer: "終極一班", year: 2005, emojis: "⚡1️⃣🏫", note: "⚡終極 + 1️⃣一 + 🏫班" },
-        { answer: "惡魔在身邊", year: 2005, emojis: "😈📍🫂", note: "😈惡魔 + 📍在 + 🫂身邊" },
-        { answer: "微笑PASTA", year: 2006, emojis: "😊🍝", note: "😊微笑 + 🍝PASTA(義大利麵)" },
-        { answer: "花樣少年少女", year: 2006, emojis: "🌸👦👧", note: "🌸花樣 + 👦少年 + 👧少女" },
-        { answer: "轉角遇到愛", year: 2007, emojis: "↪️👀❤️", note: "↪️轉角 + 👀遇到 + ❤️愛" },
-        { answer: "放羊的星星", year: 2007, emojis: "🐑⭐⭐", note: "🐑放羊 + ⭐⭐星星" },
-        { answer: "公主小妹", year: 2007, emojis: "👸👧", note: "👸公主 + 👧小妹" },
-        { answer: "換換愛", year: 2007, emojis: "🔄❤️", note: "🔄換換 + ❤️愛" },
-        { answer: "終極一家", year: 2007, emojis: "⚡1️⃣🏠", note: "⚡終極 + 1️⃣一 + 🏠家" },
-        { answer: "命中注定我愛你", year: 2008, emojis: "🎯📜💘", note: "🎯📜命中注定 + 💘我愛你" },
-        { answer: "籃球火", year: 2008, emojis: "🏀🔥", note: "🏀籃球 + 🔥火" },
-        { answer: "敗犬女王", year: 2009, emojis: "🐶👑", note: "🐶敗犬 + 👑女王" },
-        { answer: "痞子英雄", year: 2009, emojis: "😎🦸‍♂️", note: "😎痞子 + 🦸‍♂️英雄" },
-        { answer: "下一站幸福", year: 2009, emojis: "🚉🍀", note: "🚉下一站 + 🍀幸福" },
-        { answer: "海派甜心", year: 2009, emojis: "🌊🍰❤️", note: "🌊海派 + 🍰❤️甜心" },
-        { answer: "泡沫之夏", year: 2010, emojis: "🫧☀️", note: "🫧泡沫 + ☀️夏(夏天)" },
-        { answer: "犀利人妻", year: 2010, emojis: "🌶️👰‍♀️", note: "🌶️辛辣犀利 + 👰‍♀️人妻" },
-        { answer: "醉後決定愛上你", year: 2011, emojis: "🍺😵💘", note: "🍺😵醉後 + 💘決定愛上你" },
-        { answer: "我可能不會愛你", year: 2011, emojis: "🤷‍♂️🙅‍♂️❤️", note: "🤷‍♂️可能 + 🙅‍♂️不會 + ❤️愛你" },
-        { answer: "小資女孩向前衝", year: 2011, emojis: "💼👧🏃‍♀️", note: "💼👧小資女孩 + 🏃‍♀️向前衝" },
-        { answer: "真愛找麻煩", year: 2011, emojis: "❤️🔍😵‍💫", note: "❤️真愛 + 🔍找 + 😵‍💫麻煩" },
-        { answer: "螺絲小姐要出嫁", year: 2012, emojis: "🔩👩👰‍♀️", note: "🔩螺絲 + 👩小姐 + 👰‍♀️要出嫁" },
-        { answer: "兩個爸爸", year: 2013, emojis: "2️⃣👨👨", note: "2️⃣兩個 + 👨👨爸爸" },
-        { answer: "愛的生存之道", year: 2013, emojis: "❤️🏕️🛣️", note: "❤️愛 + 🏕️生存 + 🛣️之道" },
-        { answer: "喜歡一個人", year: 2014, emojis: "🥰1️⃣🧍", note: "🥰喜歡 + 1️⃣一 + 🧍個人" },
-        { answer: "16個夏天", year: 2014, emojis: "1️⃣6️⃣☀️", note: "1️⃣6️⃣16個 + ☀️夏天" },
-        { answer: "必娶女人", year: 2015, emojis: "💍👩", note: "💍必娶 + 👩女人" },
-        { answer: "聽見幸福", year: 2015, emojis: "👂🍀", note: "👂聽見 + 🍀幸福" },
-        { answer: "料理高校生", year: 2015, emojis: "🍳🏫🧑‍🎓", note: "🍳料理 + 🏫🧑‍🎓高校生" },
-        { answer: "愛上哥們", year: 2015, emojis: "💘👬", note: "💘愛上 + 👬哥們" },
-        { answer: "1989一念間", year: 2016, emojis: "⏪💭⏳", note: "⏪穿越1989 + 💭一念 + ⏳間" },
-        { answer: "飛魚高校生", year: 2016, emojis: "🪽🐟🏫", note: "🪽🐟飛魚 + 🏫高校生" },
-        { answer: "狼王子", year: 2016, emojis: "🐺🤴", note: "🐺狼 + 🤴王子" },
-        { answer: "浮士德的微笑", year: 2016, emojis: "📜😈😊", note: "📜😈浮士德 + 😊微笑" },
-        { answer: "稍息立正我愛你", year: 2017, emojis: "🫡🧍❤️", note: "🫡🧍稍息立正 + ❤️我愛你" },
-        { answer: "鐘樓愛人", year: 2017, emojis: "🔔🏢💑", note: "🔔🏢鐘樓 + 💑愛人" },
-        { answer: "我們不能是朋友", year: 2019, emojis: "👫🚫🤝", note: "👫我們 + 🚫不能是 + 🤝朋友" },
-        { answer: "想見你", year: 2019, emojis: "💭👀🫵", note: "💭想 + 👀見 + 🫵你" },
-        { answer: "俗女養成記", year: 2019, emojis: "👩🌱📖", note: "👩俗女 + 🌱養成 + 📖記" },
-        { answer: "國際橋牌社", year: 2020, emojis: "🌍🃏🏛️", note: "🌍國際 + 🃏橋牌 + 🏛️社" },
-        { answer: "我的婆婆怎麼那麼可愛", year: 2020, emojis: "👵❓🥰", note: "👵我的婆婆 + ❓怎麼那麼 + 🥰可愛" },
-        { answer: "華燈初上", year: 2021, emojis: "🏮🌃⬆️", note: "🏮華燈 + 🌃初 + ⬆️上" },
-        { answer: "村裡來了個暴走女外科", year: 2022, emojis: "🏡💢👩‍⚕️", note: "🏡村裡來了個 + 💢暴走 + 👩‍⚕️女外科" },
-        { answer: "台北女子圖鑑", year: 2022, emojis: "🏙️👩📖", note: "🏙️台北 + 👩女子 + 📖圖鑑" },
-        { answer: "模仿犯", year: 2023, emojis: "🪞🎭🦹", note: "🪞🎭模仿 + 🦹犯" },
-        { answer: "有生之年", year: 2023, emojis: "🌱⏳📅", note: "🌱有生 + ⏳📅之年" },
-        { answer: "不夠善良的我們", year: 2024, emojis: "📉😇👫", note: "📉不夠 + 😇善良 + 👫我們" },
-        { answer: "影后", year: 2024, emojis: "🎬👑", note: "🎬電影 + 👑后(女王)" }
-      ],
-      male: [
-        { answer: "江直樹", drama: "惡作劇之吻", year: 2005, emojis: "🌊⬆️🌳", note: "🌊江 + ⬆️直 + 🌳樹" },
-        { answer: "單均昊", drama: "王子變青蛙", year: 2005, emojis: "1️⃣⚖️☀️", note: "1️⃣單 + ⚖️均(均衡) + ☀️昊(天空太陽)" },
-        { answer: "汪大東", drama: "終極一班", year: 2005, emojis: "🐶🙌🌅", note: "🐶汪 + 🙌大 + 🌅東(日出東方)" },
-        { answer: "江猛", drama: "惡魔在身邊", year: 2005, emojis: "🌊💪🔥", note: "🌊江 + 💪🔥猛(兇猛)" },
-        { answer: "何群", drama: "微笑PASTA", year: 2006, emojis: "❓👥", note: "❓何(為何) + 👥群(人群)" },
-        { answer: "左以泉", drama: "花樣少年少女", year: 2006, emojis: "⬅️💧⛲", note: "⬅️左 + 💧⛲泉(泉水)" },
-        { answer: "秦朗", drama: "轉角遇到愛", year: 2007, emojis: "🏯☀️", note: "🏯秦 + ☀️朗(晴朗)" },
-        { answer: "仲天騏", drama: "放羊的星星", year: 2007, emojis: "⚖️☁️🐎", note: "⚖️仲(仲裁) + ☁️天 + 🐎騏(駿馬)" },
-        { answer: "南風瑾", drama: "公主小妹", year: 2007, emojis: "🧭💨💎", note: "🧭南 + 💨風 + 💎瑾(美玉)" },
-        { answer: "霍達", drama: "換換愛", year: 2007, emojis: "⚡🎯", note: "⚡霍 + 🎯達(到達)" },
-        { answer: "夏天", drama: "終極一家", year: 2007, emojis: "☀️☁️", note: "☀️夏 + ☁️天" },
-        { answer: "紀存希", drama: "命中注定我愛你", year: 2008, emojis: "📝💾🌟", note: "📝紀(紀錄) + 💾存(儲存) + 🌟希(希望)" },
-        { answer: "元大鷹", drama: "籃球火", year: 2008, emojis: "💰🙌🦅", note: "💰元 + 🙌大 + 🦅鷹" },
-        { answer: "盧卡斯", drama: "敗犬女王", year: 2009, emojis: "🏠💳🦁", note: "🏠盧(廬) + 💳卡 + 🦁斯(諧音獅)" },
-        { answer: "吳英雄", drama: "痞子英雄", year: 2009, emojis: "🗣️🦸‍♂️", note: "🗣️吳 + 🦸‍♂️英雄" },
-        { answer: "任光晞", drama: "下一站幸福", year: 2009, emojis: "💼💡☀️", note: "💼任(任務) + 💡光 + ☀️晞(晨光)" },
-        { answer: "林達浪", drama: "海派甜心", year: 2009, emojis: "🌲🎯🌊", note: "🌲林 + 🎯達 + 🌊浪(海浪)" },
-        { answer: "歐辰", drama: "泡沫之夏", year: 2010, emojis: "🇪🇺⭐", note: "🇪🇺歐(歐洲) + ⭐辰(星辰)" },
-        { answer: "溫瑞凡", drama: "犀利人妻", year: 2010, emojis: "🌡️🧧🧍", note: "🌡️溫(溫度) + 🧧瑞(祥瑞) + 🧍凡(平凡)" },
-        { answer: "宋杰修", drama: "醉後決定愛上你", year: 2011, emojis: "🎁🌟🔧", note: "🎁宋(諧音送) + 🌟杰 + 🔧修(修理)" },
-        { answer: "李大仁", drama: "我可能不會愛你", year: 2011, emojis: "🧳🙌❤️", note: "🧳李(行李) + 🙌大 + ❤️仁(仁愛)" },
-        { answer: "秦子奇", drama: "小資女孩向前衝", year: 2011, emojis: "🏯👦❓", note: "🏯秦 + 👦子 + ❓奇(好奇)" },
-        { answer: "柯偉翔", drama: "真愛找麻煩", year: 2011, emojis: "🪵💪🦅", note: "🪵柯(枝柯) + 💪偉(偉大) + 🦅翔(飛翔)" },
-        { answer: "高丞寬", drama: "螺絲小姐要出嫁", year: 2012, emojis: "🦒🏛️↔️", note: "🦒高 + 🏛️丞(丞相) + ↔️寬(寬廣)" },
-        { answer: "唐翔希", drama: "兩個爸爸", year: 2013, emojis: "🍬🦅🌟", note: "🍬唐(諧音糖) + 🦅翔(飛翔) + 🌟希(希望)" },
-        { answer: "陸任賈", drama: "愛的生存之道", year: 2013, emojis: "🛣️💼🎭", note: "🛣️陸(陸路) + 💼任 + 🎭賈(諧音假)" },
-        { answer: "傅子傑", drama: "喜歡一個人", year: 2014, emojis: "💳👦🏆", note: "💳傅(諧音付) + 👦子 + 🏆傑(傑出)" },
-        { answer: "方韋德", drama: "16個夏天", year: 2014, emojis: "⬛🎸🇩🇪", note: "⬛方 + 🎸韋 + 🇩🇪德(德國)" },
-        { answer: "郝萌", drama: "必娶女人", year: 2015, emojis: "👍🥺", note: "👍郝(諧音好) + 🥺萌(可愛)" },
-        { answer: "方展丞", drama: "聽見幸福", year: 2015, emojis: "⬛🖼️🏛️", note: "⬛方 + 🖼️展(展覽) + 🏛️丞" },
-        { answer: "韓杰", drama: "料理高校生", year: 2015, emojis: "🇰🇷🌟", note: "🇰🇷韓(韓國) + 🌟杰" },
-        { answer: "杜子楓", drama: "愛上哥們", year: 2015, emojis: "🐦👦🍁", note: "🐦杜(杜鵑) + 👦子 + 🍁楓(楓葉)" },
-        { answer: "陳澈", drama: "1989一念間", year: 2016, emojis: "🕰️💧✨", note: "🕰️陳 + 💧✨澈(清澈)" },
-        { answer: "高海飛", drama: "飛魚高校生", year: 2016, emojis: "🦒🌊✈️", note: "🦒高 + 🌊海 + ✈️飛" },
-        { answer: "杜澤明", drama: "狼王子", year: 2016, emojis: "🐦💧☀️", note: "🐦杜 + 💧澤(沼澤) + ☀️明(明亮)" },
-        { answer: "趙以霆", drama: "浮士德的微笑", year: 2016, emojis: "🔦⚡", note: "🔦趙(諧音照) + ⚡霆(雷霆)" },
-        { answer: "顏力正", drama: "稍息立正我愛你", year: 2017, emojis: "🎨💪✅", note: "🎨顏(顏色) + 💪力 + ✅正" },
-        { answer: "時兆宇", drama: "鐘樓愛人", year: 2017, emojis: "⏰🌌🚀", note: "⏰時(時間) + 🌌兆 + 🚀宇(宇宙)" },
-        { answer: "褚克桓", drama: "我們不能是朋友", year: 2019, emojis: "🐷⚔️🏛️", note: "🐷褚(諧音豬) + ⚔️克 + 🏛️桓" },
-        { answer: "李子維", drama: "想見你", year: 2019, emojis: "🧳👦🔧", note: "🧳李(行李) + 👦子 + 🔧維(維修)" },
-        { answer: "莫俊傑", drama: "想見你", year: 2019, emojis: "🙅‍♂️😎🏆", note: "🙅‍♂️莫(不要) + 😎俊 + 🏆傑" },
-        { answer: "蔡永森", drama: "俗女養成記", year: 2019, emojis: "🥬♾️🌲", note: "🥬蔡(諧音菜) + ♾️永(永恆) + 🌲森(森林)" },
-        { answer: "江瀚", drama: "華燈初上", year: 2021, emojis: "🌊🌌", note: "🌊江 + 🌌瀚(浩瀚)" },
-        { answer: "潘文成", drama: "華燈初上", year: 2021, emojis: "🧗📖🏆", note: "🧗潘(諧音攀) + 📖文 + 🏆成(成功)" },
-        { answer: "郭曉其", drama: "模仿犯", year: 2023, emojis: "🍲🌅♟️", note: "🍲郭(諧音鍋) + 🌅曉(破曉) + ♟️其(諧音棋)" },
-        { answer: "高嘉岳", drama: "有生之年", year: 2023, emojis: "🦒👍⛰️", note: "🦒高 + 👍嘉(嘉獎) + ⛰️岳(山岳)" },
-        { answer: "何瑞之", drama: "不夠善良的我們", year: 2024, emojis: "❓🧧🌿", note: "❓何 + 🧧瑞(祥瑞) + 🌿之" },
-        { answer: "于向立", drama: "不夠善良的我們", year: 2024, emojis: "🐟🧭🧍", note: "🐟于(諧音魚) + 🧭向(方向) + 🧍立(站立)" },
-        { answer: "流氓", drama: "影后", year: 2024, emojis: "🌊😎", note: "🌊流 + 😎氓(流氓)" },
-        { answer: "蒲一永", drama: "不良執念清除師", year: 2023, emojis: "🌿1️⃣♾️", note: "🌿蒲(菖蒲) + 1️⃣一 + ♾️永(永恆)" }
-      ],
-      female: [
-        { answer: "袁湘琴", drama: "惡作劇之吻", year: 2005, emojis: "⭕🌊🎹", note: "⭕袁(諧音圓) + 🌊湘 + 🎹琴(鋼琴)" },
-        { answer: "葉天瑜", drama: "王子變青蛙", year: 2005, emojis: "🍃☁️💎", note: "🍃葉 + ☁️天 + 💎瑜(美玉)" },
-        { answer: "雷婷", drama: "終極一班2", year: 2012, emojis: "⚡💃", note: "⚡雷 + 💃婷(婷婷玉立)" },
-        { answer: "齊悅", drama: "惡魔在身邊", year: 2005, emojis: "📏😊", note: "📏齊(整齊) + 😊悅(喜悅)" },
-        { answer: "成曉詩", drama: "微笑PASTA", year: 2006, emojis: "🏆🌅📜", note: "🏆成(成功) + 🌅曉(破曉) + 📜詩" },
-        { answer: "盧瑞莃", drama: "花樣少年少女", year: 2006, emojis: "🏠🧧🌿", note: "🏠盧 + 🧧瑞(祥瑞) + 🌿莃(草字頭)" },
-        { answer: "俞心蕾", drama: "轉角遇到愛", year: 2007, emojis: "🐟❤️🌷", note: "🐟俞(諧音魚) + ❤️心 + 🌷蕾(花蕾)" },
-        { answer: "夏之星", drama: "放羊的星星", year: 2007, emojis: "☀️⭐", note: "☀️夏(夏天) + ⭐星(星星)" },
-        { answer: "皇甫珊", drama: "公主小妹", year: 2007, emojis: "👑🏰🪸", note: "👑🏰皇甫 + 🪸珊(珊瑚)" },
-        { answer: "童嘉蒂", drama: "換換愛", year: 2007, emojis: "🧒👍👑", note: "🧒童(兒童) + 👍嘉 + 👑蒂(諧音帝)" },
-        { answer: "寒", drama: "終極一家", year: 2007, emojis: "🥶❄️", note: "🥶❄️寒(寒冷)" },
-        { answer: "陳欣怡", drama: "命中注定我愛你", year: 2008, emojis: "🕰️😄😊", note: "🕰️陳 + 😄欣(欣喜) + 😊怡(怡然)" },
-        { answer: "湛潔兒", drama: "籃球火", year: 2008, emojis: "💧🧼👧", note: "💧湛(清澈) + 🧼潔(潔淨) + 👧兒" },
-        { answer: "單無雙", drama: "敗犬女王", year: 2009, emojis: "1️⃣🙅‍♀️👯‍♀️", note: "1️⃣單 + 🙅‍♀️無 + 👯‍♀️雙(成雙)" },
-        { answer: "陳琳", drama: "痞子英雄", year: 2009, emojis: "🕰️💎", note: "🕰️陳 + 💎琳(美玉)" },
-        { answer: "梁慕橙", drama: "下一站幸福", year: 2009, emojis: "🌉😍🍊", note: "🌉梁(橋梁) + 😍慕(愛慕) + 🍊橙(柳橙)" },
-        { answer: "陳寶茱", drama: "海派甜心", year: 2009, emojis: "🕰️💎🌿", note: "🕰️陳 + 💎寶 + 🌿茱(茱萸)" },
-        { answer: "尹夏沫", drama: "泡沫之夏", year: 2010, emojis: "🏛️☀️🫧", note: "🏛️尹 + ☀️夏 + 🫧沫(泡沫)" },
-        { answer: "謝安真", drama: "犀利人妻", year: 2010, emojis: "🙏🕊️💯", note: "🙏謝(感謝) + 🕊️安(平安) + 💯真" },
-        { answer: "林曉如", drama: "醉後決定愛上你", year: 2011, emojis: "🌲🌅👌", note: "🌲林 + 🌅曉(破曉) + 👌如(如意)" },
-        { answer: "程又青", drama: "我可能不會愛你", year: 2011, emojis: "🗺️🔁🍏", note: "🗺️程(旅程) + 🔁又 + 🍏青(青色)" },
-        { answer: "沈杏仁", drama: "小資女孩向前衝", year: 2011, emojis: "⚓🌰", note: "⚓沈(沉沒) + 🌰杏仁" },
-        { answer: "宋奕婕", drama: "真愛找麻煩", year: 2011, emojis: "🎁♟️🏃‍♀️", note: "🎁宋(諧音送) + ♟️奕(對弈) + 🏃‍♀️婕(敏捷)" },
-        { answer: "羅思儀", drama: "螺絲小姐要出嫁", year: 2012, emojis: "🕸️💭📏", note: "🕸️羅 + 💭思(思考) + 📏儀(儀器)" },
-        { answer: "方靜竹", drama: "兩個爸爸", year: 2013, emojis: "⬛🤫🎋", note: "⬛方 + 🤫靜(安靜) + 🎋竹(竹子)" },
-        { answer: "紀安蕾", drama: "愛的生存之道", year: 2013, emojis: "📝🕊️🌷", note: "📝紀(紀錄) + 🕊️安(平安) + 🌷蕾(花蕾)" },
-        { answer: "杜凱琪", drama: "喜歡一個人", year: 2014, emojis: "🐦🏆♟️", note: "🐦杜 + 🏆凱(凱旋) + ♟️琪(諧音棋)" },
-        { answer: "唐家妮", drama: "16個夏天", year: 2014, emojis: "🍬🏠👧", note: "🍬唐(諧音糖) + 🏠家 + 👧妮(女孩)" },
-        { answer: "蔡環真", drama: "必娶女人", year: 2015, emojis: "🥬💍💯", note: "🥬蔡(諧音菜) + 💍環(指環) + 💯真" },
-        { answer: "陳禹希", drama: "聽見幸福", year: 2015, emojis: "🕰️🌧️🌟", note: "🕰️陳 + 🌧️禹(諧音雨) + 🌟希(希望)" },
-        { answer: "方小柔", drama: "料理高校生", year: 2015, emojis: "⬛🤏🪶", note: "⬛方 + 🤏小 + 🪶柔(柔軟)" },
-        { answer: "琵亞諾", drama: "愛上哥們", year: 2015, emojis: "🪕🥈🤝", note: "🪕琵(琵琶) + 🥈亞(亞軍) + 🤝諾(承諾)" },
-        { answer: "葉真真", drama: "1989一念間", year: 2016, emojis: "🍃💯✨", note: "🍃葉 + 💯✨真真" },
-        { answer: "何雨鰈", drama: "飛魚高校生", year: 2016, emojis: "❓🌧️🦋", note: "❓何 + 🌧️雨 + 🦋鰈(諧音蝶)" },
-        { answer: "田蜜蜜", drama: "狼王子", year: 2016, emojis: "🌾🍯🍯", note: "🌾田(農田) + 🍯🍯蜜蜜(蜂蜜)" },
-        { answer: "雷芯語", drama: "浮士德的微笑", year: 2016, emojis: "⚡🕯️💬", note: "⚡雷 + 🕯️芯(燈芯) + 💬語(語言)" },
-        { answer: "鍾少曦", drama: "稍息立正我愛你", year: 2017, emojis: "🔔🤏☀️", note: "🔔鍾(鐘) + 🤏少 + ☀️曦(晨曦)" },
-        { answer: "沈凱佳", drama: "鐘樓愛人", year: 2017, emojis: "⚓🏆👍", note: "⚓沈 + 🏆凱(凱旋) + 👍佳(極佳)" },
-        { answer: "周惟惟", drama: "我們不能是朋友", year: 2019, emojis: "🗓️1️⃣1️⃣", note: "🗓️周(一週) + 1️⃣1️⃣惟惟(唯一)" },
-        { answer: "黃雨萱", drama: "想見你", year: 2019, emojis: "💛🌧️🌼", note: "💛黃 + 🌧️雨 + 🌼萱(萱草花)" },
-        { answer: "陳韻如", drama: "想見你", year: 2019, emojis: "🕰️🎵👌", note: "🕰️陳 + 🎵韻(音韻) + 👌如(如意)" },
-        { answer: "陳嘉玲", drama: "俗女養成記", year: 2019, emojis: "🕰️👍🔔", note: "🕰️陳 + 👍嘉(嘉獎) + 🔔玲(鈴聲)" },
-        { answer: "羅雨儂", drama: "華燈初上", year: 2021, emojis: "🕸️🌧️🌹", note: "🕸️羅 + 🌧️雨 + 🌹儂" },
-        { answer: "蘇慶儀", drama: "華燈初上", year: 2021, emojis: "🌿🎉📏", note: "🌿蘇(紫蘇) + 🎉慶(慶祝) + 📏儀" },
-        { answer: "劉梓旭", drama: "村裡來了個暴走女外科", year: 2022, emojis: "🌊🌳🌅", note: "🌊劉(諧音流) + 🌳梓 + 🌅旭(旭日)" },
-        { answer: "林怡姍", drama: "台北女子圖鑑", year: 2022, emojis: "🌲😊🪸", note: "🌲林 + 😊怡(怡然) + 🪸姍(諧音珊)" },
-        { answer: "簡慶芬", drama: "不夠善良的我們", year: 2024, emojis: "✂️🎉🌸", note: "✂️簡(諧音剪) + 🎉慶(慶祝) + 🌸芬(芬芳)" },
-        { answer: "張怡靜", drama: "不夠善良的我們", year: 2024, emojis: "🏹😊🤫", note: "🏹張(張弓) + 😊怡 + 🤫靜(安靜)" },
-        { answer: "周凡", drama: "影后", year: 2024, emojis: "🗓️🧍", note: "🗓️周(一週) + 🧍凡(平凡)" },
-        { answer: "薛亞之", drama: "影后", year: 2024, emojis: "❄️🥈🌿", note: "❄️薛(諧音雪) + 🥈亞(亞軍) + 🌿之" }
-      ]
-    };
-
-    const DISTRACTOR_POOLS = {
-      drama: Array.from(new Set(
-        "愛戀情夢星光微甜心幸福王公主小妹大少男女神魔天奇緣遇見青春校園英雄人妻哥們姊妹花樣年華記憶終極一班命中注定決定向前衝養成不良清除師華燈朋友婆婆可愛內含光籃球火海派泡沫螺絲爸爸生存喜歡夏天必娶料理飛魚狼浮士德稍息鐘樓橋牌外科圖鑑模仿善良影后PASTA198916"
-      )),
-      male: Array.from(new Set(
-        "江林陳李王張吳黃周蔡高沈梁杜秦任單汪左元丁蒲溫宋柯莫褚何傅方韓趙顏時潘郭于宇豪傑明哲文彥廷威翔昊東樹泉朗瑾希鷹光達浪奇仁立寬楓維勝永天俊澤浩軒卡斯瀚群騏猛達辰丞賈德萌展霆正宇森成其岳瑞氓"
-      )),
-      female: Array.from(new Set(
-        "陳林黃葉張李王吳周蔡高沈梁程羅謝袁蘇盧夏單琵宋雷齊俞童湛尹劉簡薛欣怡晴美小雪花心蕾星珊雙橙安真曉如杏仁又青亞諾雨萱嘉玲彩香韻如惟惟慶儀雨儂奕婕瑞莃婷悅詩蒂寒潔琳寶茱沫思靜竹凱琪妮環禹柔鰈蜜芯語曦佳梓姍芬凡"
-      ))
-    };
-
-    const TOTAL_ALL_LEVELS =
-      QUESTION_BANK.drama.length + QUESTION_BANK.male.length + QUESTION_BANK.female.length;
-
-    /* =========================================
-       2. 安全動態建立 Adsterra 廣告 iframe
-          (透過 contentDocument 寫入，避免 srcdoc 解析與白屏問題)
-       ========================================= */
     const SCRIPT_OPEN = "<scr" + "ipt>";
     const SCRIPT_CLOSE = "<" + "/scr" + "ipt>";
 
     function mountAdIntoContainer(container, width, height, key) {
       if (!container) return;
+      const cleanKey = (key || "").trim();
+      if (cleanKey.length < 16) return;
       container.innerHTML = "";
       const iframe = document.createElement("iframe");
       iframe.width = String(width);
@@ -1669,16 +1199,15 @@
       iframe.setAttribute("scrolling", "no");
       iframe.style.cssText = "border:none;overflow:hidden;display:block;margin:0 auto;";
       container.appendChild(iframe);
-
       try {
         const doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
         if (!doc) return;
-        const adUrl = "https://bauval.org/22/" + key;
+        const adUrl = "https://bauval.org/22/" + cleanKey;
         doc.open();
         doc.write(
           "<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>" +
           SCRIPT_OPEN +
-          "atOptions={'key':'" + key + "','format':'iframe','height':" + height + ",'width':" + width + ",'params':{}};" +
+          "atOptions={'key':'" + cleanKey + "','format':'iframe','height':" + height + ",'width':" + width + ",'params':{}};" +
           SCRIPT_CLOSE +
           "<scr" + "ipt data-cfasync='false' src='" + adUrl + "'>" +
           SCRIPT_CLOSE +
@@ -1689,278 +1218,467 @@
     }
 
     function mountBottomAd() {
+      try { mountAdIntoContainer(document.getElementById("bottomAdSlot"), 320, 50, AD_KEY_320X50); } catch (e) {}
+    }
+
+    function mountFbAd() {
       try {
-        mountAdIntoContainer(document.getElementById("bottomAdSlot"), 320, 50, "fa7e9f3ce03eb30a0a473c2355656b31");
+        els.fbAdWrap.classList.remove("hidden");
+        mountAdIntoContainer(els.fbAdSlot, 300, 250, AD_KEY_300X250);
       } catch (e) {}
     }
 
-    function mountModalAd() {
+    function clearFbAd() {
       try {
-        mountAdIntoContainer(els.modalAdSlot, 300, 250, "7823876ef67c2f8a52874914892ef34a");
+        els.fbAdSlot.innerHTML = "";
+        els.fbAdWrap.classList.add("hidden");
       } catch (e) {}
     }
 
-    function clearModalAd() {
+    function mountRrAd() {
       try {
-        els.modalAdSlot.innerHTML = "";
-        els.modalAdWrap.classList.add("hidden");
+        els.rrAdWrap.classList.remove("hidden");
+        mountAdIntoContainer(els.rrAdSlot, 300, 250, AD_KEY_300X250);
+      } catch (e) {}
+    }
+
+    function clearRrAd() {
+      try {
+        els.rrAdSlot.innerHTML = "";
+        els.rrAdWrap.classList.add("hidden");
       } catch (e) {}
     }
 
     /* =========================================
-       3. Web Audio API 合成音效引擎
+       1. 合成音效引擎
        ========================================= */
     const SoundFX = (() => {
       let ctx = null;
       let enabled = true;
-
       function ensureCtx() {
         if (!enabled) return null;
         if (!ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) ctx = new AudioCtx();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
         }
         if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
         return ctx;
       }
-
-      function playTone(freq, duration, type = "sine", volume = 0.13, delay = 0) {
+      function tone(freq, dur, type = "sine", vol = 0.1, delay = 0) {
         try {
           const c = ensureCtx();
           if (!c) return;
           const osc = c.createOscillator();
-          const gain = c.createGain();
+          const g = c.createGain();
+          const t0 = c.currentTime + delay;
           osc.type = type;
-          osc.frequency.setValueAtTime(freq, c.currentTime + delay);
-          gain.gain.setValueAtTime(volume, c.currentTime + delay);
-          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + duration);
-          osc.connect(gain);
-          gain.connect(c.destination);
-          osc.start(c.currentTime + delay);
-          osc.stop(c.currentTime + delay + duration);
+          osc.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(vol, t0);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+          osc.connect(g);
+          g.connect(c.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur);
         } catch (e) {}
       }
-
       return {
-        toggle() {
-          enabled = !enabled;
-          return enabled;
-        },
-        pop() { playTone(590, 0.07, "triangle", 0.12); },
-        remove() { playTone(350, 0.075, "sine", 0.1); },
-        hint() {
-          playTone(660, 0.09, "sine", 0.12, 0);
-          playTone(880, 0.15, "sine", 0.12, 0.08);
-        },
-        coin() {
-          playTone(987.77, 0.09, "sine", 0.13, 0);
-          playTone(1318.51, 0.22, "sine", 0.13, 0.08);
-        },
-        buzz() {
-          playTone(210, 0.13, "sawtooth", 0.085, 0);
-          playTone(160, 0.2, "sawtooth", 0.085, 0.11);
-        },
-        chime() {
-          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) =>
-            playTone(n, 0.17, "triangle", 0.14, i * 0.08)
-          );
-        },
-        fanfare() {
-          [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((n, i) =>
-            playTone(n, 0.22, "triangle", 0.15, i * 0.095)
-          );
-        }
+        toggle() { enabled = !enabled; return enabled; },
+        click() { tone(540, 0.05, "triangle", 0.08); },
+        flip() { tone(680, 0.07, "sine", 0.09, 0); tone(920, 0.11, "sine", 0.08, 0.05); },
+        wrong() { tone(210, 0.11, "sawtooth", 0.08, 0); tone(160, 0.16, "sawtooth", 0.08, 0.09); },
+        correct() { [523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.15, "triangle", 0.11, i * 0.06)); },
+        fanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.2, "triangle", 0.12, i * 0.08)); }
       };
     })();
 
     /* =========================================
-       4. localStorage 持久化存檔
+       2. 動畫四宮格純圖視覺對照表 (SVG + Emoji)
        ========================================= */
-    const STORAGE_KEY = "tw_drama_emoji_2005_v3";
+    const CUSTOM_SVG = {
+      "95": `<svg viewBox="0 0 100 100"><rect x="6" y="16" width="88" height="68" rx="14" fill="#DC2626" stroke="#FEF08A" stroke-width="5"/><text x="50" y="64" text-anchor="middle" fill="#FDE047" font-size="44" font-weight="900" font-family="Arial,sans-serif" font-style="italic">95</text></svg>`,
+      "626": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#2563EB" stroke="#93C5FD" stroke-width="5"/><text x="50" y="62" text-anchor="middle" fill="#FFFFFF" font-size="32" font-weight="900" font-family="monospace">626</text></svg>`,
+      "Andy 文字": `<svg viewBox="0 0 100 100"><rect x="8" y="22" width="84" height="56" rx="12" fill="#D97706" stroke="#451A03" stroke-width="4"/><text x="50" y="60" text-anchor="middle" fill="#1F2937" font-size="28" font-weight="900" font-family="cursive,serif" transform="rotate(-6 50 50)">Andy</text></svg>`,
+      "S": `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="50" rx="42" ry="30" fill="#FACC15" stroke="#111827" stroke-width="6"/><text x="50" y="63" text-anchor="middle" fill="#111827" font-size="42" font-weight="900" font-family="Arial,sans-serif" font-style="italic">i</text></svg>`,
+      "綠色皮膚": `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="34" fill="#65A30D" stroke="#365314" stroke-width="4"/><polygon points="18,38 4,22 22,26" fill="#65A30D" stroke="#365314" stroke-width="3"/><polygon points="82,38 96,22 78,26" fill="#65A30D" stroke="#365314" stroke-width="3"/></svg>`,
+      "黑白": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#FFFFFF" stroke="#475569" stroke-width="4"/><path d="M50 10 A40 40 0 0 0 50 90 Z" fill="#111827"/></svg>`,
+      "紫色": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#9333EA" stroke="#E9D5FF" stroke-width="5"/></svg>`,
+      "鬼火": `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="34" fill="#38BDF8" opacity="0.28"/><path d="M50 14 C65 36, 78 48, 72 68 C67 83, 33 83, 28 68 C22 48, 35 36, 50 14Z" fill="#22D3EE"/><path d="M50 32 C58 46, 63 54, 60 66 C57 74, 43 74, 40 66 C37 54, 42 46, 50 32Z" fill="#E0F2FE"/></svg>`,
+      "紅髮": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#EA580C"/><circle cx="32" cy="36" r="18" fill="#DC2626"/><circle cx="68" cy="36" r="18" fill="#F97316"/><circle cx="34" cy="64" r="16" fill="#F97316"/><circle cx="66" cy="64" r="16" fill="#DC2626"/></svg>`,
+      "短版紅衣": `<svg viewBox="0 0 100 100"><path d="M26 24 L40 24 L50 34 L60 24 L74 24 L86 44 L72 52 L66 42 L66 72 L34 72 L34 42 L28 52 L14 44 Z" fill="#EF4444" stroke="#7F1D1D" stroke-width="4" stroke-linejoin="round"/></svg>`,
+      "藍水手服": `<svg viewBox="0 0 100 100"><path d="M22 24 L78 24 L86 42 L70 50 L66 42 L66 76 L34 76 L34 42 L30 50 L14 42 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="4"/><polygon points="50,48 36,40 36,56" fill="#EF4444"/><polygon points="50,48 64,40 64,56" fill="#EF4444"/></svg>`,
+      "綠高帽": `<svg viewBox="0 0 100 100"><path d="M26 68 L30 22 L70 28 L74 68 Z" fill="#16A34A" stroke="#14532D" stroke-width="4"/><ellipse cx="50" cy="70" rx="40" ry="12" fill="#15803D" stroke="#14532D" stroke-width="4"/><rect x="29" y="54" width="42" height="10" fill="#111827"/></svg>`,
+      "三隻眼睛": `<svg viewBox="0 0 100 100"><circle cx="24" cy="50" r="15" fill="#FFFFFF" stroke="#16A34A" stroke-width="4"/><circle cx="50" cy="40" r="15" fill="#FFFFFF" stroke="#16A34A" stroke-width="4"/><circle cx="76" cy="50" r="15" fill="#FFFFFF" stroke="#16A34A" stroke-width="4"/><circle cx="24" cy="50" r="6" fill="#111827"/><circle cx="50" cy="40" r="6" fill="#111827"/><circle cx="76" cy="50" r="6" fill="#111827"/></svg>`,
+      "綠色火焰": `<svg viewBox="0 0 100 100"><path d="M50 10 C68 32, 82 48, 76 72 C70 90, 30 90, 24 72 C18 48, 32 32, 50 10Z" fill="#22C55E"/><path d="M50 32 C60 46, 66 56, 62 72 C58 82, 42 82, 38 72 C34 56, 40 46, 50 32Z" fill="#BBF7D0"/></svg>`
+    };
 
+    const PROMPT_EMOJI_MAP = {
+      "門": "🚪", "雪橇": "🛷", "小動物": "🐿️", "蘋果": "🍎", "鏡子": "🪞",
+      "小矮人": "⛏️", "時鐘": "🕛", "南瓜": "🎃", "野獸": "🦁", "小比目魚": "🐠",
+      "龍蝦": "🦞", "交出聲音": "🗣️", "宮殿": "🕌", "鳥籠": "🪹", "沙漠": "🏜️",
+      "頭髮": "👱‍♀️", "蟋蟀": "🦗", "黑馬": "🐎", "軍盔": "🪖", "紡織機": "🧵",
+      "地毯": "🧶", "神燈": "🪔", "紅蘿蔔": "🥕", "夏天": "☀️", "蜂蜜": "🍯",
+      "小豬": "🐷", "小孩": "🧒", "船長勾": "🪝", "木頭": "🪵", "鼻子變長": "🤥",
+      "叢林": "🌳", "藤蔓": "🌿", "原始人": "🧔", "罰單": "🧾", "冰棒": "🍦",
+      "玩具": "🧸", "機器人": "🤖", "西班牙": "🇪🇸", "爪子": "🦾", "火箭": "🚀",
+      "外星人": "👽", "貓咪": "🐱", "大怪獸": "👹", "麥克風": "🎤", "珊瑚": "🪸",
+      "漁網": "🥅", "小丑魚": "🐠", "垃圾": "🗑️", "拐杖網球": "🎾", "房子": "🏠",
+      "氣球": "🎈", "巴黎鐵塔": "🗼", "廚師": "👨‍🍳", "保險單": "📄", "強壯": "💪",
+      "超人": "🦸", "王冠": "👑", "黑烏鴉": "🐦‍⬛", "荊棘": "🌿", "睡美人": "😴",
+      "魔法契約": "📜", "電鰻": "🐍", "八爪章魚": "🐙", "毛皮大衣": "🧥", "斑點狗": "🐶",
+      "垃圾車": "🚛", "保麗龍": "📦", "演員": "🎬", "閃電": "⚡", "狗": "🐕",
+      "沼澤": "🐸", "洋蔥": "🧅", "驢子": "🫏", "鬆餅": "🧇", "噴火龍": "🐉",
+      "羽毛帽": "🎩", "細劍": "🤺", "長靴": "👢", "貓": "🐈", "賽車": "🏎️",
+      "獎盃": "🏆", "街機遊戲": "🕹️", "磚頭": "🧱", "大拳頭": "👊", "獎牌": "🥇",
+      "棒棒糖": "🍭", "公主": "👸", "故障": "📺"
+    };
+
+    /* =========================================
+       3. 四大分類完整題庫（台劇 150 題 + 動畫四宮格 46 題）
+       ========================================= */
+    const CATEGORY_META = {
+      drama:  { icon: "📺", name: "偶像劇名稱", total: 50 },
+      male:   { icon: "🕺", name: "主要男角色", total: 50 },
+      female: { icon: "💃", name: "主要女角色", total: 50 },
+      anime4: { icon: "🎬", name: "動畫四宮格猜猜王", total: 46 }
+    };
+
+    const QUESTION_BANK = {
+      drama: [
+        { emoji: "😈💋", answer: "惡作劇之吻", meta: "2005 經典偶像劇", explain: "惡作劇＋之吻，江直樹與袁湘琴的校園戀愛傳奇！" },
+        { emoji: "🐸👑", answer: "王子變青蛙", meta: "2005 收視奇蹟", explain: "單均昊失憶變茼蒿，經典台劇霸總鼻祖。" },
+        { emoji: "😈🏠❤️", answer: "惡魔在身邊", meta: "2005 青春校園", explain: "江猛與齊悅的經典校園純愛劇。" },
+        { emoji: "🏫🥊1️⃣", answer: "終極一班", meta: "2005 奇幻校園", explain: "芭樂高中 KO 榜熱血傳說！" },
+        { emoji: "😊🍝", answer: "微笑PASTA", meta: "2006 甜寵喜劇", explain: "烏龜妹成曉詩與大明星何群的義大利麵奇緣。" },
+        { emoji: "🌸👦👧", answer: "花樣少年少女", meta: "2006 校園喜劇", explain: "盧瑞莃女扮男裝進入櫻開學院追左以泉。" },
+        { emoji: "🔄❤️", answer: "轉角遇到愛", meta: "2007 浪漫喜劇", explain: "蚵仔煎少年秦朗與落難千金俞心蕾。" },
+        { emoji: "🐑🌟", answer: "放羊的星星", meta: "2007 經典虐戀", explain: "仲天騏與夏之星的仲夏夜之星手鍊。" },
+        { emoji: "👑👸", answer: "公主小妹", meta: "2007 夢幻喜劇", explain: "平民少女小麥一夜變成首富孫女。" },
+        { emoji: "🎯❤️🫵", answer: "命中注定我愛你", meta: "2008 破紀錄神劇", explain: "便利貼女孩陳欣怡與紀存希的郵輪意外。" },
+        { emoji: "⚔️🍳", answer: "翻滾吧蛋炒飯", meta: "2008 美食戀愛", explain: "米麒麟與關小舒的蛋炒飯美食故事。" },
+        { emoji: "🏀🔥", answer: "籃球火", meta: "2008 浮誇熱血", explain: "亢龍有悔灌籃！東方翔與元大鷹的對決。" },
+        { emoji: "🐶👑", answer: "敗犬女王", meta: "2009 姊弟戀經典", explain: "單無雙與小 8 歲的打工達人盧卡斯。" },
+        { emoji: "🚌😊", answer: "下一站幸福", meta: "2009 催淚神劇", explain: "任光晞、梁慕橙與可愛的小樂！" },
+        { emoji: "🌊🍰", answer: "海派甜心", meta: "2009 爆笑純愛", explain: "香菇頭林達浪與霸氣陳寶珠。" },
+        { emoji: "🚓🖤🤍", answer: "痞子英雄", meta: "2009 警匪動作", explain: "吳英雄與陳在天的雙雄熱血辦案。" },
+        { emoji: "💸👑", answer: "就想賴著妳", meta: "2010 律政愛情", explain: "冷面律師項羽平與開朗保母楊果。" },
+        { emoji: "🫧☀️", answer: "泡沫之夏", meta: "2010 唯美虐戀", explain: "尹夏沫、歐辰與洛熙的三角戀。" },
+        { emoji: "🦏👩", answer: "犀利人妻", meta: "2010 話題神劇", explain: "「可是瑞凡，我們回不去了！」經典台詞誕生。" },
+        { emoji: "🍷❤️🫵", answer: "醉後決定愛上你", meta: "2011 契約婚姻", explain: "宋杰修與林曉如醉酒閃婚的爆笑日常。" },
+        { emoji: "💰👧🏃", answer: "小資女孩向前衝", meta: "2011 職場喜劇", explain: "京師百貨沈杏仁與秦子奇的存錢愛情。" },
+        { emoji: "🙅❤️🫵", answer: "我可能不會愛你", meta: "2011 金鐘大贏家", explain: "千年修得李大仁與程又青的初老故事。" },
+        { emoji: "🔩👰", answer: "螺絲小姐要出嫁", meta: "2012 職場愛情", explain: "羅思儀與高丞寬的辦公室戀曲。" },
+        { emoji: "❤️👦", answer: "兩個爸爸", meta: "2013 溫馨家庭", explain: "唐翔希與溫振華共同撫養可愛的溫蒂。" },
+        { emoji: "🔙1️⃣9️⃣8️⃣9️⃣", answer: "1989一念間", meta: "2016 穿越懸疑", explain: "陳澈意外穿越回 1989 年遇見年輕媽媽。" },
+        { emoji: "😈📏", answer: "惡魔的法則", meta: "2016 奇幻愛情", explain: "關於復仇與愛的宿命糾葛。" },
+        { emoji: "👻🔮", answer: "通靈少女", meta: "2017 奇幻青春", explain: "高中女生謝雅真白天上學、晚上當仙姑。" },
+        { emoji: "🌸👦", answer: "花甲男孩轉大人", meta: "2017 溫馨成長", explain: "鄭花甲回鄉守喪與一家人的笑淚故事。" },
+        { emoji: "😈📏📏", answer: "我們與惡的距離", meta: "2019 社會寫實神劇", explain: "探討無差別殺人案後受害者、加害者與媒體。" },
+        { emoji: "👥🙅❤️", answer: "我們不能是朋友", meta: "2019 都會情感", explain: "褚克桓與周惟惟的禁忌愛情拉扯。" },
+        { emoji: "👧👵", answer: "俗女養成記", meta: "2019 台南溫馨喜劇", explain: "陳嘉玲 40 歲回台南重新找回自己的人生。" },
+        { emoji: "💭👀🫵", answer: "想見你", meta: "2019 燒腦穿越神劇", explain: "聽伍佰〈Last Dance〉穿越時空找回彼此！" },
+        { emoji: "👷‍♂️🏗️", answer: "做工的人", meta: "2020 寫實笑淚", explain: "鐵工兄弟阿祈與噗嚨共夥伴的發財夢。" },
+        { emoji: "👩‍❤️‍👨🔥", answer: "我的婆婆怎麼那麼可愛", meta: "2020 國民家庭劇", explain: "彩香與小鷗拯救珍賀齋餅店的爆笑日常。" },
+        { emoji: "🚒🔥", answer: "火神的眼淚", meta: "2021 職人寫實", explain: "同安分隊消防員出生入死的動人故事。" },
+        { emoji: "🏮🌃", answer: "華燈初上", meta: "2021 復古懸疑", explain: "條通「光」酒店羅雨儂與蘇慶儀的紅鞋命案。" },
+        { emoji: "🍵🥇", answer: "茶金", meta: "2021 時代商戰", explain: "1950 年代新竹北埔茶業商戰與張薏心。" },
+        { emoji: "⚖️🌊", answer: "八尺門的辯護人", meta: "2023 律政神劇", explain: "公設辯護人佟寶駒追查海濱命案真相。" },
+        { emoji: "🌊🏄‍♂️", answer: "人選之人造浪者", meta: "2023 政治幕僚", explain: "「我們不要就這樣算了，好不好？」震撼全台。" },
+        { emoji: "👻🕵️", answer: "不良執念清除師", meta: "2023 奇幻喜劇", explain: "蒲一永用書法幫執念怪物完成心願。" },
+        { emoji: "❤️✨", answer: "此時此刻", meta: "2023 都會愛情", explain: "疫情下十段不同視角的台北戀愛故事。" },
+        { emoji: "🍽️❤️", answer: "有生之年", meta: "2023 家庭寫實", explain: "高嘉岳帶著遺憾回家，重新找回活著的溫度。" },
+        { emoji: "📉😇👫", answer: "不夠善良的我們", meta: "2024 話題神作", explain: "簡慶芬與張怡靜橫跨十二年的量子糾纏。" },
+        { emoji: "🎬👑", answer: "影后", meta: "2024 演藝圈寫實", explain: "周凡、薛亞之與史艾瑪揭開女演員的華麗與孤獨。" },
+        { emoji: "🧠🔍", answer: "誰是被害者", meta: "2020 懸疑刑偵", explain: "亞斯伯格症鑑識官透過遺物尋找女兒下落。" },
+        { emoji: "🌧️☀️", answer: "無神之地不下雨", meta: "2021 末日奇幻", explain: "雨之神與人類女孩在世界終結前的愛戀。" },
+        { emoji: "✈️❤️", answer: "我可能不會愛你", meta: "2011 經典重溫", explain: "程又青與李大仁的機場經典時刻。" },
+        { emoji: "🩺🏥", answer: "村裡來了個暴走女外科", meta: "2022 醫療喜劇", explain: "小劉醫師逃離大醫院來到偏鄉南南灣村。" },
+        { emoji: "💍🎭", answer: "媽別鬧了", meta: "2022 瘋狂家庭", explain: "六十歲媽媽勇敢跨國追愛讓兩個女兒崩潰。" },
+        { emoji: "🕯️🕵️", answer: "模仿犯", meta: "2023 懸疑犯罪", explain: "90 年代檢察官郭曉其對決操弄媒體的連續殺人犯。" }
+      ],
+      male: [
+        { emoji: "1️⃣⚖️☀️", answer: "江直樹", meta: "《惡作劇之吻》(2005)", explain: "IQ 200 的全能高冷學霸男神！" },
+        { emoji: "🐸💼", answer: "單均昊", meta: "《王子變青蛙》(2005)", explain: "Senwell 飯店集團霸道總經理。" },
+        { emoji: "😈🏍️", answer: "江猛", meta: "《惡魔在身邊》(2005)", explain: "阿猛！表面壞壞其實超深情的校園惡魔。" },
+        { emoji: "🔥🐉", answer: "汪大東", meta: "《終極一班》(2005)", explain: "KO.3 遇強則強的龍紋鏊老大！" },
+        { emoji: "🎤🍝", answer: "何群", meta: "《微笑PASTA》(2006)", explain: "當紅偶像歌手，總愛逗烏龜妹成曉詩。" },
+        { emoji: "🏃‍♂️🏅", answer: "左以泉", meta: "《花樣少年少女》(2006)", explain: "跳高天才少年，默默守護瑞莃的秘密。" },
+        { emoji: "🎨🦪", answer: "秦朗", meta: "《轉角遇到愛》(2007)", explain: "會畫畫又會煎蚵仔煎的溫柔大男孩。" },
+        { emoji: "🏎️💎", answer: "仲天騏", meta: "《放羊的星星》(2007)", explain: "珠寶集團二少爺兼賽車手！" },
+        { emoji: "👔💍", answer: "紀存希", meta: "《命中注定我愛你》(2008)", explain: "魔法靈企業第九代單傳社長。" },
+        { emoji: "🐻🏍️", answer: "盧卡斯", meta: "《敗犬女王》(2009)", explain: "暖男打工達人，深情守護單無雙。" },
+        { emoji: "💼💡☀️", answer: "任光晞", meta: "《下一站幸福》(2009)", explain: "聖德集團少爺，失憶後成為冷酷律師。" },
+        { emoji: "🍄🩷", answer: "林達浪", meta: "《海派甜心》(2009)", explain: "頂著香菇頭、愛跳粉紅頑皮豹舞的薛海！" },
+        { emoji: "🔫🚓", answer: "吳英雄", meta: "《痞子英雄》(2009)", explain: "正義感爆棚的南區分局熱血刑警。" },
+        { emoji: "☕🕶️", answer: "陳在天", meta: "《痞子英雄》(2009)", explain: "開跑車喝咖啡、其實心思細膩的痞子警探。" },
+        { emoji: "⚖️👓", answer: "項羽平", meta: "《就想賴著妳》(2010)", explain: "嘴硬心軟的冷面離婚律師。" },
+        { emoji: "💚🎀", answer: "歐辰", meta: "《泡沫之夏》(2010)", explain: "對綠蕾絲有執念的深情貴公子。" },
+        { emoji: "💔👔", answer: "溫瑞凡", meta: "《犀利人妻》(2010)", explain: "「可是瑞凡，我們回不去了」本人！" },
+        { emoji: "📐🏠", answer: "宋杰修", meta: "《醉後決定愛上你》(2011)", explain: "明星室內設計師，醉酒意外結婚。" },
+        { emoji: "🛍️👔", answer: "秦子奇", meta: "《小資女孩向前衝》(2011)", explain: "隱瞞總經理兒子身分的京師百貨菜鳥。" },
+        { emoji: "🧳🙌❤️", answer: "李大仁", meta: "《我可能不會愛你》(2011)", explain: "「千年修得李大仁」全台灣最經典暖男！" },
+        { emoji: "🔩💼", answer: "高丞寬", meta: "《螺絲小姐要出嫁》(2012)", explain: "光強企業空降副總。" },
+        { emoji: "👨‍👧⚖️", answer: "唐翔希", meta: "《兩個爸爸》(2013)", explain: "帥氣大律師兼溫蒂的「爹地」。" },
+        { emoji: "⏳📈", answer: "陳澈", meta: "《1989一念間》(2016)", explain: "從 2016 穿越回 1989 的金融天才。" },
+        { emoji: "🌸👦", answer: "鄭花甲", meta: "《花甲男孩轉大人》(2017)", explain: "大學延畢的魯蛇男孩，回鄉學會長大。" },
+        { emoji: "⚖️👓", answer: "王赦", meta: "《我們與惡的距離》(2019)", explain: "堅持為加害者辯護、尋找真相的人權律師。" },
+        { emoji: "🐷⚔️🏛️", answer: "褚克桓", meta: "《我們不能是朋友》(2019)", explain: "諧音「豬克桓」！王牌證券交易員。" },
+        { emoji: "📼🛵", answer: "李子維", meta: "《想見你》(2019)", explain: "開朗深情、穿越時空只為再見黃雨萱。" },
+        { emoji: "🏗️💭", answer: "林明祈", meta: "《做工的人》(2020)", explain: "滿腦子發財夢卻重情重義的鐵工阿祈。" },
+        { emoji: "🚒🔥", answer: "邱漢成", meta: "《火神的眼淚》(2021)", explain: "在家庭與救火使命間掙扎的暖心學長。" },
+        { emoji: "👮🔍", answer: "潘文成", meta: "《華燈初上》(2021)", explain: "抽絲剝繭追查「光」酒店命案的刑警成哥。" },
+        { emoji: "🚢🍵", answer: "劉坤凱", meta: "《茶金》(2021)", explain: "戰俘出身、默默守護張薏心的 KK。" },
+        { emoji: "⚖️🍺", answer: "佟寶駒", meta: "《八尺門的辯護人》(2023)", explain: "嘴賤心軟的阿美族公設辯護人「寶哥」。" },
+        { emoji: "🖌️👻", answer: "蒲一永", meta: "《不良執念清除師》(2023)", explain: "用毛筆書法化解怪物執念的熱血少年。" },
+        { emoji: "🌊🏠", answer: "高嘉岳", meta: "《有生之年》(2023)", explain: "一事無成返家卻帶來滿滿溫暖的大哥。" },
+        { emoji: "💍😓", answer: "何瑞之", meta: "《不夠善良的我們》(2024)", explain: "夾在簡慶芬與張怡靜之間的關鍵男主角。" },
+        { emoji: "📱❤️", answer: "于向立", meta: "《不夠善良的我們》(2024)", explain: "讓 Rebecca 心動卻又怕承諾的大男孩。" },
+        { emoji: "🎥🧢", answer: "流氓", meta: "《影后》(2024)", explain: "飯店櫃檯暖男，真誠融化大明星周凡的心。" },
+        { emoji: "🔬🧩", answer: "方毅任", meta: "《誰是被害者》(2020)", explain: "患有亞斯伯格症的天才鑑識官。" },
+        { emoji: "☔⚡", answer: "雨之神", meta: "《無神之地不下雨》(2021)", explain: "Orad，只為謝天娣撐傘的深情神明。" },
+        { emoji: "⚖️🎙️", answer: "郭曉其", meta: "《模仿犯》(2023)", explain: "誓死揪出連環殺手面具人的鐵血檢察官。" },
+        { emoji: "🎂👨‍🍳", answer: "發貴", meta: "《我的婆婆怎麼那麼可愛》(2020)", explain: "珍賀齋超忠心憨厚的老實師傅。" },
+        { emoji: "🏀🔥", answer: "元大鷹", meta: "《籃球火》(2008)", explain: "從鄉下走出的熱血籃球奇才。" },
+        { emoji: "🩺👓", answer: "阿山", meta: "《村裡來了個暴走女外科》(2022)", explain: "純樸溫柔的池王爺乩身廚師。" },
+        { emoji: "🎸😢", answer: "王詮勝", meta: "《想見你》(2019)", explain: "擁有溫柔微笑、背負秘密的深情男孩。" },
+        { emoji: "🏥💔", answer: "莊浩洋", meta: "《我們與惡的距離》(2019)", explain: "承受巨大壓力的媒體與家庭角色。" },
+        { emoji: "💍🤵", answer: "江瀚", meta: "《華燈初上》(2021)", explain: "讓兩位媽媽桑反目的才子編劇。" },
+        { emoji: "👔😈", answer: "何予恩", meta: "《華燈初上》(2021)", explain: "對蘇媽媽痴情到偏執的大學生。" },
+        { emoji: "🥋🏫", answer: "亞瑟王", meta: "《終極一班》(2005)", explain: "KO.3，愛唸莎士比亞名言的黑幫少爺。" },
+        { emoji: "🎹🧊", answer: "丁小雨", meta: "《終極一班》(2005)", explain: "KO.4，耐打王兼黃金右拳沉默酷哥。" },
+        { emoji: "🍳🔥", answer: "米麒麟", meta: "《翻滾吧蛋炒飯》(2008)", explain: "只會做超好吃蛋炒飯的熱血廚師。" }
+      ],
+      female: [
+        { emoji: "💌😊", answer: "袁湘琴", meta: "《惡作劇之吻》(2005)", explain: "勇敢遞出情書、一路追愛到底的可愛女孩！" },
+        { emoji: "🐸💰", answer: "葉天瑜", meta: "《王子變青蛙》(2005)", explain: "愛錢卻超重情義的觀美漁村女孩。" },
+        { emoji: "😈💌", answer: "齊悅", meta: "《惡魔在身邊》(2005)", explain: "不小心把情書遞給阿猛的單純女孩。" },
+        { emoji: "🐢🍝", answer: "成曉詩", meta: "《微笑PASTA》(2006)", explain: "戀情從沒超過三個月的樂觀烏龜妹。" },
+        { emoji: "✂️🏃‍♀️", answer: "盧瑞莃", meta: "《花樣少年少女》(2006)", explain: "剪短頭髮女扮男裝進入男校追星。" },
+        { emoji: "🎹🏠", answer: "俞心蕾", meta: "《轉角遇到愛》(2007)", explain: "從千金小姐學會獨立生活的堅強女孩。" },
+        { emoji: "💎🌟", answer: "夏之星", meta: "《放羊的星星》(2007)", explain: "鬼靈精怪又善良的天才珠寶設計師。" },
+        { emoji: "👑🍜", answer: "皇甫珊", meta: "《公主小妹》(2007)", explain: "食量超大、原本叫小麥的活潑女孩。" },
+        { emoji: "📝👧", answer: "陳欣怡", meta: "《命中注定我愛你》(2008)", explain: "永遠替人著想的「便利貼女孩」。" },
+        { emoji: "📰👠", answer: "單無雙", meta: "《敗犬女王》(2009)", explain: "33 歲工作超強卻渴望真愛的雜誌主編。" },
+        { emoji: "🌉😍🍊", answer: "梁慕橙", meta: "《下一站幸福》(2009)", explain: "諧音「良慕橙」！溫柔堅韌的單親媽媽。" },
+        { emoji: "👊🎀", answer: "陳寶珠", meta: "《海派甜心》(2009)", explain: "外剛內柔、超愛粉紅頑皮豹的寶珠姊。" },
+        { emoji: "🍽️👧", answer: "陳琳", meta: "《痞子英雄》(2009)", explain: "三聯會千金，外冷內熱的酷女孩。" },
+        { emoji: "🍎😊", answer: "楊果", meta: "《就想賴著妳》(2010)", explain: "樂觀開朗的保母，融化冷面律師。" },
+        { emoji: "🫧🎤", answer: "尹夏沫", meta: "《泡沫之夏》(2010)", explain: "有著海藻般長髮的冷靜系明星女孩。" },
+        { emoji: "🧺💪", answer: "謝安真", meta: "《犀利人妻》(2010)", explain: "從家庭主婦華麗蛻變成自信新女性！" },
+        { emoji: "🍷💍", answer: "林曉如", meta: "《醉後決定愛上你》(2011)", explain: "飯店領班，醉酒閃婚展開新人生。" },
+        { emoji: "⚓🌰", answer: "沈杏仁", meta: "《小資女孩向前衝》(2011)", explain: "諧音「沈杏仁」！省吃儉用存錢買房的小資女。" },
+        { emoji: "👠📅", answer: "程又青", meta: "《我可能不會愛你》(2011)", explain: "高傲率直、面對初老症狀的鞋業區長！" },
+        { emoji: "🔩👓", answer: "羅思儀", meta: "《螺絲小姐要出嫁》(2012)", explain: "默默撐起公司大小事的螺絲小姐。" },
+        { emoji: "🌸🏫", answer: "葉真真", meta: "《1989一念間》(2016)", explain: "1989 年最單純善良的證券營業員。" },
+        { emoji: "🔮🕯️", answer: "謝雅真", meta: "《通靈少女》(2017)", explain: "16 歲天生命帶靈異體質的宮廟仙姑。" },
+        { emoji: "📺💔", answer: "宋喬安", meta: "《我們與惡的距離》(2019)", explain: "失去兒子後用工作武裝自己的新聞台副總監。" },
+        { emoji: "📝⚖️", answer: "李大芝", meta: "《我們與惡的距離》(2019)", explain: "背負哥哥罪名、試圖重新生活的女孩。" },
+        { emoji: "💼❤️", answer: "周惟惟", meta: "《我們不能是朋友》(2019)", explain: "按照人生計畫過日子卻遇見褚克桓。" },
+        { emoji: "💃🏠", answer: "陳嘉玲", meta: "《俗女養成記》(2019)", explain: "沒房沒車沒老公，40 歲回台南找回快樂！" },
+        { emoji: "📼🌧️", answer: "黃雨萱", meta: "《想見你》(2019)", explain: "深愛王詮勝、穿越進陳韻如身體的女孩。" },
+        { emoji: "🌧️📓", answer: "陳韻如", meta: "《想見你》(2019)", explain: "內向敏感、渴望被理解的 1998 高中女生。" },
+        { emoji: "🥮👵", answer: "林彩香", meta: "《我的婆婆怎麼那麼可愛》(2020)", explain: "珍賀齋超有戲的可愛婆婆！" },
+        { emoji: "🍰👩", answer: "奚伊鷗", meta: "《我的婆婆怎麼那麼可愛》(2020)", explain: "鬼點子超多的「小鷗」，陪婆婆重振餅店。" },
+        { emoji: "🚒👩", answer: "徐子伶", meta: "《火神的眼淚》(2021)", explain: "在陽剛消防隊中努力證明的熱血女隊員。" },
+        { emoji: "🌹🏮", answer: "羅雨儂", meta: "《華燈初上》(2021)", explain: "「光」酒店豪爽講義氣的 Rose 媽媽！" },
+        { emoji: "🍸🔪", answer: "蘇慶儀", meta: "《華燈初上》(2021)", explain: "表面溫柔優雅、內心深不可測的蘇媽媽。" },
+        { emoji: "🍵👑", answer: "張薏心", meta: "《茶金》(2021)", explain: "日光茶業千金，扛起家族危機的商界女強人。" },
+        { emoji: "🗣️📢", answer: "翁文方", meta: "《人選之人造浪者》(2023)", explain: "公正黨文宣部副主任，勇敢對抗職場不公。" },
+        { emoji: "✂️🎉🌸", answer: "簡慶芬", meta: "《不夠善良的我們》(2024)", explain: "諧音「剪慶芬」！嫁給何瑞之卻仍羨慕情敵。" },
+        { emoji: "👗☕", answer: "張怡靜", meta: "《不夠善良的我們》(2024)", explain: "獨立堅強的 Rebecca，令人心疼的都會女性。" },
+        { emoji: "🎬🌟", answer: "周凡", meta: "《影后》(2024)", explain: "曾經紅極一時、住飯店擺爛的真性情影后。" },
+        { emoji: "🎬💼", answer: "薛亞之", meta: "《影后》(2024)", explain: "退居幕後當製作人的昔日金鐘視后。" },
+        { emoji: "🎭🔥", answer: "史艾瑪", meta: "《影后》(2024)", explain: "為了搶下女主角不擇手段的新人女演員。" },
+        { emoji: "🩺🍺", answer: "劉梓旭", meta: "《村裡來了個暴走女外科》(2022)", explain: "愛吃愛喝、醫術超強的小劉醫師！" },
+        { emoji: "☔👧", answer: "謝天娣", meta: "《無神之地不下雨》(2021)", explain: "與雨之神簽下命運牽絆的開朗導遊。" },
+        { emoji: "🔍📸", answer: "徐海茵", meta: "《誰是被害者》(2020)", explain: "為了獨家不顧一切卻保有良知的記者。" },
+        { emoji: "👩‍⚖️📁", answer: "林晉平", meta: "《八尺門的辯護人》(2023)", explain: "滿懷理想的菜鳥替代役與法界夥伴。" },
+        { emoji: "🌊🇮🇩", answer: "莉娜", meta: "《八尺門的辯護人》(2023)", explain: "用溫柔翻譯為同鄉發聲的印尼籍看護。" },
+        { emoji: "👮‍♀️🏍️", answer: "陳楮英", meta: "《不良執念清除師》(2023)", explain: "正義感十足的菜鳥女警，聯手蒲一永辦案。" },
+        { emoji: "🎤💃", answer: "潘茵茵", meta: "《影后》(2024)", explain: "「不要叫我演媽媽！」傲嬌可愛的資深女神。" },
+        { emoji: "👠😭", answer: "柯麗芬", meta: "《影后》(2024)", explain: "為了養家什麼八點檔都接的敬業好媽媽。" },
+        { emoji: "🏠❤️", answer: "陳玫如", meta: "《媽別鬧了》(2022)", explain: "勇敢追愛讓全家雞飛狗跳的王玫玫。" },
+        { emoji: "🍰💍", answer: "林真熙", meta: "《想見你》(2019)", explain: "串起跨越時空與命運的青春印記。" }
+      ],
+      anime4: [
+        { id: 1,  cat: "公主王子", fullAnswer: "艾莎（Elsa）", clues: [{ emoji: "🧤", prompt: "" }, { emoji: "🏰", prompt: "" }, { emoji: "❄️", prompt: "" }, { emoji: "🎤", prompt: "" }] },
+        { id: 2,  cat: "公主王子", fullAnswer: "安娜（Anna）", clues: [{ emoji: "🍫", prompt: "" }, { emoji: "🤍", prompt: "門" }, { emoji: "☃️", prompt: "" }, { emoji: "👭", prompt: "雪橇" }] },
+        { id: 3,  cat: "公主王子", fullAnswer: "白雪公主", clues: [{ emoji: "🪞", prompt: "小動物" }, { emoji: "🏠", prompt: "蘋果" }, { emoji: "🍎", prompt: "鏡子" }, { emoji: "👑", prompt: "小矮人" }] },
+        { id: 4,  cat: "公主王子", fullAnswer: "灰姑娘（仙度瑞拉）", clues: [{ emoji: "🧹", prompt: "" }, { emoji: "🎃", prompt: "時鐘" }, { emoji: "🕛", prompt: "南瓜" }, { emoji: "👠", prompt: "" }] },
+        { id: 5,  cat: "公主王子", fullAnswer: "貝兒（美女與野獸）", clues: [{ emoji: "📚", prompt: "" }, { emoji: "🌹", prompt: "" }, { emoji: "🫖", prompt: "" }, { emoji: "💛", prompt: "野獸" }] },
+        { id: 6,  cat: "公主王子", fullAnswer: "愛麗兒（小美人魚）", clues: [{ emoji: "🍴", prompt: "" }, { emoji: "🦀", prompt: "小比目魚" }, { emoji: "🗣️", prompt: "龍蝦" }, { emoji: "🧜‍♀️", prompt: "交出聲音" }] },
+        { id: 7,  cat: "公主王子", fullAnswer: "茉莉公主", clues: [{ emoji: "🐅", prompt: "" }, { emoji: "🧞", prompt: "宮殿" }, { emoji: "🪔", prompt: "鳥籠" }, { emoji: "🧶", prompt: "沙漠" }] },
+        { id: 8,  cat: "公主王子", fullAnswer: "樂佩（魔髮奇緣）", clues: [{ emoji: "🍳", prompt: "" }, { emoji: "🦎", prompt: "" }, { emoji: "🏮", prompt: "" }, { emoji: "👱‍♀️", prompt: "頭髮" }] },
+        { id: 9,  cat: "公主王子", fullAnswer: "花木蘭", clues: [{ emoji: "✂️", prompt: "蟋蟀" }, { emoji: "🐉", prompt: "" }, { emoji: "🪖", prompt: "黑馬" }, { emoji: "⚔️", prompt: "軍盔" }] },
+        { id: 10, cat: "公主王子", fullAnswer: "睡美人（奧蘿拉）", clues: [{ emoji: "🧚", prompt: "" }, { emoji: "🧶", prompt: "紡織機" }, { emoji: "😴", prompt: "" }, { emoji: "💋", prompt: "" }] },
+        { id: 13, cat: "公主王子", fullAnswer: "梅莉達", clues: [{ emoji: "🐻", prompt: "" }, { emoji: "👩‍🦰", prompt: "鬼火" }, { emoji: "🏹", prompt: "" }, { emoji: "🏴󠁧󠁢󠁳󠁣󠁴󠁿", prompt: "紅髮" }] },
+        { id: 15, cat: "公主王子", fullAnswer: "阿拉丁", clues: [{ emoji: "🐒", prompt: "" }, { emoji: "🥖", prompt: "" }, { emoji: "🧞", prompt: "地毯" }, { emoji: "💨", prompt: "神燈" }] },
+        { id: 16, cat: "公主王子", fullAnswer: "雪寶（Olaf）", clues: [{ emoji: "☀️", prompt: "紅蘿蔔" }, { emoji: "🥕", prompt: "夏天" }, { emoji: "❄️", prompt: "" }, { emoji: "☃️", prompt: "" }] },
+        { id: 18, cat: "經典動畫", fullAnswer: "唐老鴨", clues: [{ emoji: "🤬", prompt: "" }, { emoji: "⚓", prompt: "藍水手服" }, { emoji: "🎀", prompt: "" }, { emoji: "🦆", prompt: "" }] },
+        { id: 19, cat: "經典動畫", fullAnswer: "高飛（Goofy）", clues: [{ emoji: "🎣", prompt: "" }, { emoji: "🤪", prompt: "" }, { emoji: "🧢", prompt: "綠高帽" }, { emoji: "🐶", prompt: "" }] },
+        { id: 20, cat: "經典動畫", fullAnswer: "小熊維尼", clues: [{ emoji: "🎈", prompt: "短版紅衣" }, { emoji: "👕", prompt: "蜂蜜" }, { emoji: "🍯", prompt: "小豬" }, { emoji: "🐻", prompt: "" }] },
+        { id: 21, cat: "經典動畫", fullAnswer: "史迪奇（Stitch）", clues: [{ emoji: "🔢", prompt: "626" }, { emoji: "🎸", prompt: "" }, { emoji: "🌺", prompt: "" }, { emoji: "👽", prompt: "" }] },
+        { id: 25, cat: "經典動畫", fullAnswer: "彼得潘", clues: [{ emoji: "⏰", prompt: "小孩" }, { emoji: "🧚", prompt: "" }, { emoji: "🏝️", prompt: "" }, { emoji: "🧒", prompt: "船長勾" }] },
+        { id: 26, cat: "經典動畫", fullAnswer: "小木偶（皮諾丘）", clues: [{ emoji: "🐳", prompt: "" }, { emoji: "🦗", prompt: "" }, { emoji: "🤥", prompt: "木頭" }, { emoji: "🪵", prompt: "鼻子變長" }] },
+        { id: 27, cat: "經典動畫", fullAnswer: "愛麗絲", clues: [{ emoji: "🐇", prompt: "" }, { emoji: "🍵", prompt: "" }, { emoji: "🐱", prompt: "" }, { emoji: "🕳️", prompt: "" }] },
+        { id: 28, cat: "經典動畫", fullAnswer: "泰山", clues: [{ emoji: "🦍", prompt: "" }, { emoji: "🌿", prompt: "叢林" }, { emoji: "🩲", prompt: "藤蔓" }, { emoji: "🌴", prompt: "原始人" }] },
+        { id: 32, cat: "經典動畫", fullAnswer: "茱蒂（動物方城市）", clues: [{ emoji: "🥕", prompt: "" }, { emoji: "🐰", prompt: "" }, { emoji: "🅿️", prompt: "罰單" }, { emoji: "👮", prompt: "" }] },
+        { id: 33, cat: "經典動畫", fullAnswer: "尼克（動物方城市）", clues: [{ emoji: "🍦", prompt: "冰棒" }, { emoji: "👔", prompt: "" }, { emoji: "🦊", prompt: "" }, { emoji: "👮", prompt: "" }] },
+        { id: 35, cat: "皮克斯", fullAnswer: "胡迪（Woody）", clues: [{ emoji: "🥾", prompt: "" }, { emoji: "🪢", prompt: "玩具" }, { emoji: "🤠", prompt: "" }, { emoji: "🧸", prompt: "Andy 文字" }] },
+        { id: 36, cat: "皮克斯", fullAnswer: "巴斯光年", clues: [{ emoji: "🚫", prompt: "機器人" }, { emoji: "🪽", prompt: "西班牙" }, { emoji: "🌌", prompt: "" }, { emoji: "👨‍🚀", prompt: "" }] },
+        { id: 37, cat: "皮克斯", fullAnswer: "三眼怪", clues: [{ emoji: "🕹️", prompt: "爪子" }, { emoji: "👁️", prompt: "火箭" }, { emoji: "🟢", prompt: "外星人" }, { emoji: "🙌", prompt: "三隻眼睛" }] },
+        { id: 38, cat: "皮克斯", fullAnswer: "毛怪（薩利）", clues: [{ emoji: "👧", prompt: "貓咪" }, { emoji: "⚡", prompt: "" }, { emoji: "🚪", prompt: "" }, { emoji: "💙", prompt: "大怪獸" }] },
+        { id: 39, cat: "皮克斯", fullAnswer: "大眼仔（麥克）", clues: [{ emoji: "📺", prompt: "麥克風" }, { emoji: "🧢", prompt: "" }, { emoji: "👁️", prompt: "" }, { emoji: "🟢", prompt: "" }] },
+        { id: 41, cat: "皮克斯", fullAnswer: "尼莫（Nemo）", clues: [{ emoji: "🦷", prompt: "" }, { emoji: "🏊", prompt: "珊瑚" }, { emoji: "🌊", prompt: "漁網" }, { emoji: "🐠", prompt: "小丑魚" }] },
+        { id: 43, cat: "皮克斯", fullAnswer: "瓦力（WALL-E）", clues: [{ emoji: "🪳", prompt: "" }, { emoji: "🌱", prompt: "" }, { emoji: "🧱", prompt: "垃圾" }, { emoji: "🤖", prompt: "機器人" }] },
+        { id: 44, cat: "皮克斯", fullAnswer: "卡爾爺爺", clues: [{ emoji: "👓", prompt: "" }, { emoji: "🦯", prompt: "拐杖網球" }, { emoji: "🎈", prompt: "房子" }, { emoji: "🏠", prompt: "氣球" }] },
+        { id: 48, cat: "皮克斯", fullAnswer: "小米（料理鼠王）", clues: [{ emoji: "🗼", prompt: "巴黎鐵塔" }, { emoji: "👨‍🍳", prompt: "頭髮" }, { emoji: "🍲", prompt: "廚師" }, { emoji: "🐭", prompt: "" }] },
+        { id: 50, cat: "皮克斯", fullAnswer: "超能先生", clues: [{ emoji: "🏢", prompt: "保險單" }, { emoji: "🚗", prompt: "強壯" }, { emoji: "🦸", prompt: "S" }, { emoji: "💪", prompt: "超人" }] },
+        { id: 51, cat: "反派人氣", fullAnswer: "壞皇后（白雪公主）", clues: [{ emoji: "🖤", prompt: "王冠" }, { emoji: "🪞", prompt: "" }, { emoji: "🧪", prompt: "" }, { emoji: "🍎", prompt: "" }] },
+        { id: 52, cat: "反派人氣", fullAnswer: "黑魔女（梅菲瑟）", clues: [{ emoji: "🐦", prompt: "黑烏鴉" }, { emoji: "🔥", prompt: "綠色火焰" }, { emoji: "😈", prompt: "荊棘" }, { emoji: "😴", prompt: "睡美人" }] },
+        { id: 53, cat: "反派人氣", fullAnswer: "烏蘇拉（小美人魚）", clues: [{ emoji: "🐚", prompt: "魔法契約" }, { emoji: "✍️", prompt: "電鰻" }, { emoji: "🐙", prompt: "紫色" }, { emoji: "🟣", prompt: "八爪章魚" }] },
+        { id: 56, cat: "反派人氣", fullAnswer: "虎克船長", clues: [{ emoji: "⏰", prompt: "" }, { emoji: "🐊", prompt: "" }, { emoji: "🪝", prompt: "" }, { emoji: "🏴‍☠️", prompt: "" }] },
+        { id: 57, cat: "反派人氣", fullAnswer: "庫伊拉", clues: [{ emoji: "🚬", prompt: "" }, { emoji: "🖤", prompt: "黑白" }, { emoji: "🧥", prompt: "毛皮大衣" }, { emoji: "🐾", prompt: "斑點狗" }] },
+        { id: 59, cat: "反派人氣", fullAnswer: "熊抱哥（玩具總動員3）", clues: [{ emoji: "🍓", prompt: "" }, { emoji: "🦯", prompt: "" }, { emoji: "🎀", prompt: "垃圾車" }, { emoji: "🧸", prompt: "" }] },
+        { id: 60, cat: "經典動畫", fullAnswer: "波特", clues: [{ emoji: "1️⃣", prompt: "保麗龍" }, { emoji: "2️⃣", prompt: "演員" }, { emoji: "3️⃣", prompt: "閃電" }, { emoji: "4️⃣", prompt: "狗" }] },
+        { id: 61, cat: "經典動畫", fullAnswer: "史瑞克", clues: [{ emoji: "1️⃣", prompt: "沼澤" }, { emoji: "2️⃣", prompt: "洋蔥" }, { emoji: "3️⃣", prompt: "驢子" }, { emoji: "4️⃣", prompt: "綠色皮膚" }] },
+        { id: 62, cat: "經典動畫", fullAnswer: "驢子", clues: [{ emoji: "1️⃣", prompt: "鬆餅" }, { emoji: "2️⃣", prompt: "噴火龍" }, { emoji: "3️⃣", prompt: "沼澤" }, { emoji: "4️⃣", prompt: "驢子" }] },
+        { id: 63, cat: "經典動畫", fullAnswer: "鞋貓", clues: [{ emoji: "1️⃣", prompt: "羽毛帽" }, { emoji: "2️⃣", prompt: "細劍" }, { emoji: "3️⃣", prompt: "長靴" }, { emoji: "4️⃣", prompt: "貓" }] },
+        { id: 64, cat: "經典動畫", fullAnswer: "閃電麥坤", clues: [{ emoji: "1️⃣", prompt: "95" }, { emoji: "2️⃣", prompt: "閃電" }, { emoji: "3️⃣", prompt: "賽車" }, { emoji: "4️⃣", prompt: "獎盃" }] },
+        { id: 65, cat: "經典動畫", fullAnswer: "無敵破壞王", clues: [{ emoji: "1️⃣", prompt: "街機遊戲" }, { emoji: "2️⃣", prompt: "磚頭" }, { emoji: "3️⃣", prompt: "大拳頭" }, { emoji: "4️⃣", prompt: "獎牌" }] },
+        { id: 66, cat: "經典動畫", fullAnswer: "雲霓路", clues: [{ emoji: "1️⃣", prompt: "棒棒糖" }, { emoji: "2️⃣", prompt: "公主" }, { emoji: "3️⃣", prompt: "故障" }, { emoji: "4️⃣", prompt: "賽車" }] }
+      ].map((item) => ({
+        ...item,
+        answer: item.fullAnswer.replace(/[（(][^）)]*[）)]/g, "").trim(),
+        meta: `🎬 ${item.cat}`,
+        explain: `完整名稱：${item.fullAnswer}（分類：${item.cat}）`
+      }))
+    };
+
+    const DISTRACTOR_POOL = {
+      drama:  "愛戀情緣幸福天星公主王子惡魔微笑花樣命中注定下一站海派甜心敗犬女王犀利人妻小資女孩可能不想見你華燈初上茶金影后善良我們",
+      male:   "江直樹單均昊猛汪大東何群左以泉秦朗仲天騏紀存希盧卡斯任光晞林達浪吳英雄陳在天項羽平歐辰溫瑞凡宋杰修子奇李大仁丞寬澈花甲克桓子維",
+      female: "袁湘琴葉天瑜齊悅成曉詩盧瑞莃俞心蕾夏之星皇甫珊陳欣怡單無雙梁慕橙陳寶珠陳琳楊果尹夏沫謝安真林曉如沈杏仁程又青羅思儀葉真真雨萱慶芬周凡",
+      anime4: "艾莎安娜白雪公主灰姑娘貝兒愛麗兒茉莉樂佩花木蘭睡美人梅莉達阿拉丁雪寶唐老鴨高飛小熊維尼史迪奇彼得潘木偶愛麗絲泰山茱蒂尼克胡迪巴斯光年三眼怪毛大眼仔莫瓦力卡爾爺小米超能先生壞皇后黑魔女烏蘇拉虎克船長庫伊拉熊抱哥波特史瑞克驢子鞋貓閃電麥坤無敵破壞王雲霓路"
+    };
+
+    /* =========================================
+       4. 本機存檔管理
+       ========================================= */
+    const STORAGE_KEY = "idol_drama_quiz_v4";
     function loadSave() {
-      const defaults = {
-        coins: 100,
-        progress: { drama: 0, male: 0, female: 0 },
+      const def = {
         lastNickname: "台劇達人",
-        leaderboard: { drama: [], male: [], female: [] }
+        progress: { drama: 0, male: 0, female: 0, anime4: 0 },
+        bestRandom: { drama: null, male: null, female: null, anime4: null },
+        localLeaderboard: { drama: [], male: [], female: [], anime4: [] }
       };
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaults;
+        if (!raw) return def;
         const p = JSON.parse(raw);
         return {
-          coins: typeof p.coins === "number" ? p.coins : 100,
-          progress: {
-            drama: Math.min(QUESTION_BANK.drama.length, Math.max(0, p.progress?.drama || 0)),
-            male: Math.min(QUESTION_BANK.male.length, Math.max(0, p.progress?.male || 0)),
-            female: Math.min(QUESTION_BANK.female.length, Math.max(0, p.progress?.female || 0))
-          },
           lastNickname: typeof p.lastNickname === "string" && p.lastNickname.trim() ? p.lastNickname : "台劇達人",
-          leaderboard: {
-            drama: Array.isArray(p.leaderboard?.drama) ? p.leaderboard.drama : [],
-            male: Array.isArray(p.leaderboard?.male) ? p.leaderboard.male : [],
-            female: Array.isArray(p.leaderboard?.female) ? p.leaderboard.female : []
-          }
+          progress: { ...def.progress, ...(p.progress || {}) },
+          bestRandom: { ...def.bestRandom, ...(p.bestRandom || {}) },
+          localLeaderboard: { ...def.localLeaderboard, ...(p.localLeaderboard || {}) }
         };
-      } catch (e) {
-        return defaults;
-      }
+      } catch (e) { return def; }
     }
-
     const save = loadSave();
-
     function persistSave() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (e) {}
     }
 
     /* =========================================
-       5. 遊戲狀態與 DOM 參照
+       5. DOM 參照與狀態
        ========================================= */
-    const state = {
-      selectedCategory: "drama",
-      playMode: "level",
-      levelIndex: 0,
-      slots: [],
-      pool: [],
-      isChecking: false,
-      randomQuestions: [],
-      randomIndex: 0,
-      randomCorrect: 0,
-      randomHistory: [],
-      timerElapsedMs: 0,
-      timerStartPerf: null,
-      timerInterval: null,
-      lastSavedRecordId: null,
-      currentLbCategory: "drama"
-    };
-
     const els = {
       appShell: document.getElementById("appShell"),
       confettiCanvas: document.getElementById("confettiCanvas"),
       toast: document.getElementById("toast"),
       menuScreen: document.getElementById("menuScreen"),
       gameScreen: document.getElementById("gameScreen"),
-      menuTotalCleared: document.getElementById("menuTotalCleared"),
-      menuCoinBadge: document.getElementById("menuCoinBadge"),
-      menuCoinCount: document.getElementById("menuCoinCount"),
-      openLeaderboardBtn: document.getElementById("openLeaderboardBtn"),
+      openLbBtn: document.getElementById("openLbBtn"),
+      backMenuBtn: document.getElementById("backMenuBtn"),
+      gameProgressPill: document.getElementById("gameProgressPill"),
+      randomTimerPill: document.getElementById("randomTimerPill"),
 
-      backToMenuBtn: document.getElementById("backToMenuBtn"),
-      gameProgressBadge: document.getElementById("gameProgressBadge"),
-      gameCoinBadge: document.getElementById("gameCoinBadge"),
-      gameCoinCount: document.getElementById("gameCoinCount"),
-      randomTimerBadge: document.getElementById("randomTimerBadge"),
-      randomCorrectBadge: document.getElementById("randomCorrectBadge"),
-
-      categoryPill: document.getElementById("categoryPill"),
-      dramaMetaPill: document.getElementById("dramaMetaPill"),
+      emojiClueBox: document.getElementById("emojiClueBox"),
+      clueTagText: document.getElementById("clueTagText"),
       emojiDisplay: document.getElementById("emojiDisplay"),
-      clueSubnote: document.getElementById("clueSubnote"),
-      answerRow: document.getElementById("answerRow"),
-      poolGrid: document.getElementById("poolGrid"),
-      levelToolsRow: document.getElementById("levelToolsRow"),
-      randomToolsRow: document.getElementById("randomToolsRow"),
-      hintBtn: document.getElementById("hintBtn"),
-      levelClearBtn: document.getElementById("levelClearBtn"),
-      randomClearBtn: document.getElementById("randomClearBtn"),
-      randomSkipBtn: document.getElementById("randomSkipBtn"),
+      clueSubText: document.getElementById("clueSubText"),
 
-      modeSelectModal: document.getElementById("modeSelectModal"),
-      msEmoji: document.getElementById("msEmoji"),
-      msTitle: document.getElementById("msTitle"),
-      msLevelProgressTag: document.getElementById("msLevelProgressTag"),
-      chooseLevelModeBtn: document.getElementById("chooseLevelModeBtn"),
-      chooseRandomModeBtn: document.getElementById("chooseRandomModeBtn"),
-      msOpenLeaderboardBtn: document.getElementById("msOpenLeaderboardBtn"),
-      msResetLevelBtn: document.getElementById("msResetLevelBtn"),
-      closeModeSelectBtn: document.getElementById("closeModeSelectBtn"),
+      anime4Panel: document.getElementById("anime4Panel"),
+      anime4Title: document.getElementById("anime4Title"),
+      peekTileBtn: document.getElementById("peekTileBtn"),
+      anime4Grid: document.getElementById("anime4Grid"),
+
+      slotsRow: document.getElementById("slotsRow"),
+      hintCharBtn: document.getElementById("hintCharBtn"),
+      clearSlotsBtn: document.getElementById("clearSlotsBtn"),
+      skipBtn: document.getElementById("skipBtn"),
+      bankGrid: document.getElementById("bankGrid"),
+
+      modeModal: document.getElementById("modeModal"),
+      modeModalIcon: document.getElementById("modeModalIcon"),
+      modeModalTitle: document.getElementById("modeModalTitle"),
+      modeModalDesc: document.getElementById("modeModalDesc"),
+      startLevelBtn: document.getElementById("startLevelBtn"),
+      startLevelTitle: document.getElementById("startLevelTitle"),
+      startLevelSub: document.getElementById("startLevelSub"),
+      startRandomBtn: document.getElementById("startRandomBtn"),
+      startRandomSub: document.getElementById("startRandomSub"),
+      closeModeBtn: document.getElementById("closeModeBtn"),
 
       feedbackModal: document.getElementById("feedbackModal"),
       fbEmoji: document.getElementById("fbEmoji"),
-      fbTitle: document.getElementById("fbTitle"),
+      fbStatusText: document.getElementById("fbStatusText"),
       fbAnswerText: document.getElementById("fbAnswerText"),
       fbMetaSub: document.getElementById("fbMetaSub"),
       fbExplainBox: document.getElementById("fbExplainBox"),
-      fbCoinPill: document.getElementById("fbCoinPill"),
-      modalAdWrap: document.getElementById("modalAdWrap"),
-      modalAdSlot: document.getElementById("modalAdSlot"),
+      fbAdWrap: document.getElementById("fbAdWrap"),
+      fbAdSlot: document.getElementById("fbAdSlot"),
       fbNextBtn: document.getElementById("fbNextBtn"),
 
-      categoryWinModal: document.getElementById("categoryWinModal"),
-      catWinTitle: document.getElementById("catWinTitle"),
-      catWinDesc: document.getElementById("catWinDesc"),
-      catWinCoins: document.getElementById("catWinCoins"),
-      catWinMenuBtn: document.getElementById("catWinMenuBtn"),
-      catWinReplayBtn: document.getElementById("catWinReplayBtn"),
-
       randomResultModal: document.getElementById("randomResultModal"),
-      rrEmoji: document.getElementById("rrEmoji"),
-      rrTitle: document.getElementById("rrTitle"),
-      rrScore: document.getElementById("rrScore"),
-      rrTime: document.getElementById("rrTime"),
-      rrAcc: document.getElementById("rrAcc"),
-      rrReviewList: document.getElementById("rrReviewList"),
-      rrNicknameInput: document.getElementById("rrNicknameInput"),
-      rrSaveRankBtn: document.getElementById("rrSaveRankBtn"),
+      rrCatLabel: document.getElementById("rrCatLabel"),
+      rrScoreVal: document.getElementById("rrScoreVal"),
+      rrTimeVal: document.getElementById("rrTimeVal"),
+      rrAccVal: document.getElementById("rrAccVal"),
+      rrPenaltyNote: document.getElementById("rrPenaltyNote"),
+      rrAdWrap: document.getElementById("rrAdWrap"),
+      rrAdSlot: document.getElementById("rrAdSlot"),
+      rrNickInput: document.getElementById("rrNickInput"),
+      rrSaveBtn: document.getElementById("rrSaveBtn"),
       rrReplayBtn: document.getElementById("rrReplayBtn"),
-      rrViewLbBtn: document.getElementById("rrViewLbBtn"),
       rrHomeBtn: document.getElementById("rrHomeBtn"),
 
-      leaderboardModal: document.getElementById("leaderboardModal"),
-      lbSourceBadge: document.getElementById("lbSourceBadge"),
-      lbRefreshBtn: document.getElementById("lbRefreshBtn"),
-      lbStatRuns: document.getElementById("lbStatRuns"),
-      lbStatBestScore: document.getElementById("lbStatBestScore"),
-      lbStatBestTime: document.getElementById("lbStatBestTime"),
-      lbStatAvgAcc: document.getElementById("lbStatAvgAcc"),
+      lbModal: document.getElementById("lbModal"),
+      lbStatusText: document.getElementById("lbStatusText"),
       lbTableWrap: document.getElementById("lbTableWrap"),
-      lbClearCatBtn: document.getElementById("lbClearCatBtn"),
-      closeLbBtn: document.getElementById("closeLbBtn"),
-
-      confirmModal: document.getElementById("confirmModal"),
-      confirmTitle: document.getElementById("confirmTitle"),
-      confirmDesc: document.getElementById("confirmDesc"),
-      confirmOkBtn: document.getElementById("confirmOkBtn"),
-      confirmCancelBtn: document.getElementById("confirmCancelBtn")
+      closeLbBtn: document.getElementById("closeLbBtn")
     };
 
-    /* =========================================
-       6. 共用工具與計時器
-       ========================================= */
-    function shuffle(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function formatTime(ms) {
-      const totalTenths = Math.floor(ms / 100);
-      const tenths = totalTenths % 10;
-      const totalSec = Math.floor(totalTenths / 10);
-      const sec = totalSec % 60;
-      const min = Math.floor(totalSec / 60);
-      return `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}.${tenths}`;
-    }
-
-    function formatShortTime(ms) {
-      const totalSec = Math.floor(ms / 1000);
-      const sec = totalSec % 60;
-      const min = Math.floor(totalSec / 60);
-      return `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
-    }
-
-    function sortLeaderboard(records) {
-      return [...records].sort((a, b) => {
-        if (b.correct !== a.correct) return b.correct - a.correct;
-        return a.timeMs - b.timeMs;
-      });
-    }
+    const state = {
+      pendingCat: "drama",
+      category: "drama",
+      playMode: "level", // 'level' | 'random'
+      levelIndex: 0,
+      randomDeck: [],
+      randomIndex: 0,
+      randomCorrect: 0,
+      randomStartPerf: 0,
+      randomPenaltySec: 0,
+      randomExtraCluesOpened: 0,
+      randomElapsedSec: 0,
+      randomTimerId: null,
+      currentQuestion: null,
+      slots: [],      // { char, bankIdx, locked }
+      bankChars: [],  // { char, used }
+      anime4Revealed: 1,
+      lockedInput: false,
+      currentLbTab: "drama"
+    };
 
     let toastTimer = null;
     function showToast(msg) {
@@ -1970,663 +1688,559 @@
       toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2200);
     }
 
-    let confirmCallback = null;
-    function openConfirm(title, desc, onOk) {
-      els.confirmTitle.textContent = title;
-      els.confirmDesc.textContent = desc;
-      confirmCallback = onOk;
-      els.confirmModal.classList.add("active");
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
-    function syncCoinsUI(bump = false) {
-      els.menuCoinCount.textContent = save.coins;
-      els.gameCoinCount.textContent = save.coins;
-      if (bump) {
-        [els.menuCoinBadge, els.gameCoinBadge].forEach((b) => {
-          b.classList.remove("bump");
-          void b.offsetWidth;
-          b.classList.add("bump");
-          setTimeout(() => b.classList.remove("bump"), 220);
-        });
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
       }
+      return a;
     }
 
-    function updateCoins(delta) {
-      save.coins = Math.max(0, save.coins + delta);
-      persistSave();
-      syncCoinsUI(true);
+    function getLiveRandomSec() {
+      const base = (performance.now() - state.randomStartPerf) / 1000;
+      return Math.max(0.1, Math.round((base + state.randomPenaltySec) * 10) / 10);
     }
 
-    function resetTimer() {
-      pauseTimer();
-      state.timerElapsedMs = 0;
-      els.randomTimerBadge.textContent = `⏱️ ${formatTime(0)}`;
-    }
-
-    function startTimer() {
-      if (state.timerStartPerf !== null) return;
-      state.timerStartPerf = performance.now();
-      state.timerInterval = setInterval(() => {
-        const currentMs = state.timerElapsedMs + (performance.now() - state.timerStartPerf);
-        els.randomTimerBadge.textContent = `⏱️ ${formatTime(currentMs)}`;
-      }, 60);
-    }
-
-    function pauseTimer() {
-      if (state.timerStartPerf !== null) {
-        state.timerElapsedMs += performance.now() - state.timerStartPerf;
-        state.timerStartPerf = null;
-      }
-      if (state.timerInterval) {
-        clearInterval(state.timerInterval);
-        state.timerInterval = null;
-      }
-      els.randomTimerBadge.textContent = `⏱️ ${formatTime(state.timerElapsedMs)}`;
+    function addAnime4TimePenalty() {
+      if (state.category !== "anime4" || state.playMode !== "random") return false;
+      state.randomPenaltySec += ANIME4_CLUE_PENALTY_SEC;
+      state.randomExtraCluesOpened += 1;
+      state.randomElapsedSec = getLiveRandomSec();
+      els.randomTimerPill.textContent = `⏱️ ${state.randomElapsedSec.toFixed(1)}s`;
+      els.randomTimerPill.classList.add("penalty-flash");
+      setTimeout(() => els.randomTimerPill.classList.remove("penalty-flash"), 420);
+      return true;
     }
 
     /* =========================================
-       7. 主選單與模式切換
+       6. 主選單與模式選擇
        ========================================= */
     function renderMenu() {
-      const totalCleared = save.progress.drama + save.progress.male + save.progress.female;
-      els.menuTotalCleared.textContent = `🗺️ ${totalCleared} / ${TOTAL_ALL_LEVELS}`;
-      syncCoinsUI(false);
-
-      ["drama", "male", "female"].forEach((cat) => {
-        const cleared = save.progress[cat];
+      ["drama", "male", "female", "anime4"].forEach((cat) => {
         const total = QUESTION_BANK[cat].length;
-        const countEl = document.getElementById(`count-${cat}`);
-        const barEl = document.getElementById(`bar-${cat}`);
+        const done = Math.min(total, Number(save.progress[cat] || 0));
+        const progEl = document.getElementById(`prog-${cat}`);
+        const metaEl = document.getElementById(`meta-${cat}`);
         const bestEl = document.getElementById(`best-${cat}`);
-
-        countEl.textContent = cleared >= total ? `✓ 已全破 (${total}/${total})` : `${cleared} / ${total} 關`;
-        countEl.classList.toggle("done", cleared >= total);
-        barEl.style.width = `${(cleared / total) * 100}%`;
-
-        const sorted = sortLeaderboard(save.leaderboard[cat]);
-        if (sorted.length > 0) {
-          const top = sorted[0];
-          bestEl.textContent = `${top.correct}/10 · ${formatShortTime(top.timeMs)}`;
-        } else {
-          bestEl.textContent = "尚未挑戰";
+        if (progEl) progEl.style.width = `${Math.round((done / total) * 100)}%`;
+        if (metaEl) metaEl.textContent = `闖關：${done} / ${total}`;
+        const best = save.bestRandom[cat];
+        if (bestEl) {
+          bestEl.textContent = best ? `10題最佳：${best.score}/10 (${best.time}s)` : "10題最佳：尚未挑戰";
         }
       });
     }
 
+    function stopRandomTimer() {
+      if (state.randomTimerId) {
+        clearInterval(state.randomTimerId);
+        state.randomTimerId = null;
+      }
+    }
+
     function showMenu() {
-      pauseTimer();
-      clearModalAd();
+      stopRandomTimer();
+      clearFbAd();
+      clearRrAd();
+      els.modeModal.classList.remove("active");
+      els.feedbackModal.classList.remove("active");
+      els.randomResultModal.classList.remove("active");
       els.gameScreen.classList.remove("active");
       els.menuScreen.classList.add("active");
       renderMenu();
     }
 
-    function openModeSelect(cat) {
-      state.selectedCategory = cat;
+    function openModeModal(cat) {
+      state.pendingCat = cat;
       const meta = CATEGORY_META[cat];
       const total = QUESTION_BANK[cat].length;
-      const cleared = save.progress[cat];
-
-      els.msEmoji.textContent = meta.icon;
-      els.msTitle.textContent = meta.short;
-      els.msLevelProgressTag.textContent = cleared >= total ? `已全破 (${total}/${total})` : `${cleared} / ${total} 關`;
-      els.modeSelectModal.classList.add("active");
+      const done = Math.min(total, Number(save.progress[cat] || 0));
+      els.modeModalIcon.textContent = meta.icon;
+      els.modeModalTitle.textContent = meta.name;
+      els.modeModalDesc.textContent = cat === "anime4"
+        ? "2×2 純圖無文字翻牌＋拼字作答，越少開提示越快！"
+        : `共 ${total} 題精選台劇題庫，選擇你的玩法！`;
+      els.startLevelTitle.textContent = `📖 經典闖關模式（共 ${total} 關）`;
+      els.startLevelSub.textContent = done >= total
+        ? "已全部破關！點擊重新從第 1 關挑戰"
+        : `目前進度：第 ${done + 1} / ${total} 關`;
+      els.startRandomSub.textContent = cat === "anime4"
+        ? `隨機抽 10 題計時衝刺（每多開 1 格圖片提示 +${ANIME4_CLUE_PENALTY_SEC} 秒），可上傳全服榜！`
+        : "隨機抽 10 題計時衝刺，可上傳全服排行榜！";
+      els.modeModal.classList.add("active");
     }
 
-    function startLevelMode(cat, forceZero = false) {
-      state.selectedCategory = cat;
-      state.playMode = "level";
-      const total = QUESTION_BANK[cat].length;
-      const savedIdx = save.progress[cat];
-      state.levelIndex = forceZero || savedIdx >= total ? 0 : savedIdx;
-
-      els.gameCoinBadge.classList.remove("hidden");
-      els.randomTimerBadge.classList.add("hidden");
-      els.randomCorrectBadge.classList.add("hidden");
-      els.levelToolsRow.classList.remove("hidden");
-      els.randomToolsRow.classList.add("hidden");
-
-      els.modeSelectModal.classList.remove("active");
-      els.menuScreen.classList.remove("active");
-      els.gameScreen.classList.add("active");
-
-      loadCurrentQuestion();
-    }
-
-    function startRandomMode(cat) {
-      state.selectedCategory = cat;
-      state.playMode = "random";
-      state.randomQuestions = shuffle(QUESTION_BANK[cat]).slice(0, 10);
-      state.randomIndex = 0;
-      state.randomCorrect = 0;
-      state.randomHistory = [];
-      state.lastSavedRecordId = null;
-
-      els.gameCoinBadge.classList.add("hidden");
-      els.randomTimerBadge.classList.remove("hidden");
-      els.randomCorrectBadge.classList.remove("hidden");
-      els.levelToolsRow.classList.add("hidden");
-      els.randomToolsRow.classList.remove("hidden");
-
-      els.randomCorrectBadge.textContent = "✅ 0";
-      resetTimer();
-
-      els.modeSelectModal.classList.remove("active");
+    function startPlay(playMode) {
+      stopRandomTimer();
+      clearFbAd();
+      clearRrAd();
+      els.modeModal.classList.remove("active");
+      els.feedbackModal.classList.remove("active");
       els.randomResultModal.classList.remove("active");
+
+      state.category = state.pendingCat;
+      state.playMode = playMode;
+
+      const bank = QUESTION_BANK[state.category];
+      if (playMode === "level") {
+        let idx = Number(save.progress[state.category] || 0);
+        if (idx >= bank.length) idx = 0;
+        state.levelIndex = idx;
+        state.randomPenaltySec = 0;
+        state.randomExtraCluesOpened = 0;
+        els.randomTimerPill.classList.add("hidden");
+      } else {
+        state.randomDeck = shuffle(bank).slice(0, 10);
+        state.randomIndex = 0;
+        state.randomCorrect = 0;
+        state.randomStartPerf = performance.now();
+        state.randomPenaltySec = 0;
+        state.randomExtraCluesOpened = 0;
+        state.randomElapsedSec = 0;
+        els.randomTimerPill.classList.remove("hidden");
+        els.randomTimerPill.textContent = "⏱️ 0.0s";
+        state.randomTimerId = setInterval(() => {
+          state.randomElapsedSec = getLiveRandomSec();
+          els.randomTimerPill.textContent = `⏱️ ${state.randomElapsedSec.toFixed(1)}s`;
+        }, 100);
+      }
+
       els.menuScreen.classList.remove("active");
       els.gameScreen.classList.add("active");
-
       loadCurrentQuestion();
-      startTimer();
     }
 
     /* =========================================
-       8. 題目載入與字庫渲染
+       7. 題目載入、純圖四宮格與拼字字庫
        ========================================= */
-    function getCurrentItem() {
-      if (state.playMode === "level") {
-        return QUESTION_BANK[state.selectedCategory][state.levelIndex];
-      }
-      return state.randomQuestions[state.randomIndex];
+    function renderAnime4Visual(clue) {
+      const p = (clue.prompt || "").trim();
+      if (p && CUSTOM_SVG[p]) return `<div class="tile-svg">${CUSTOM_SVG[p]}</div>`;
+      if (p && PROMPT_EMOJI_MAP[p]) return `<div class="tile-emoji">${PROMPT_EMOJI_MAP[p]}</div>`;
+      return `<div class="tile-emoji">${clue.emoji || "🖼️"}</div>`;
     }
 
-    function buildTilePool(answerChars, category) {
-      const answerSet = new Set(answerChars);
-      const targetSize = answerChars.length >= 6 ? 16 : 12;
-      const needed = Math.max(0, targetSize - answerChars.length);
-      const candidates = shuffle(DISTRACTOR_POOLS[category].filter((ch) => !answerSet.has(ch)));
-      const distractors = candidates.slice(0, needed);
+    function renderAnime4Grid() {
+      const q = state.currentQuestion;
+      if (!q || state.category !== "anime4") return;
+      const isRandom = state.playMode === "random";
+      els.anime4Title.textContent = `🎬 動畫四宮格（已翻開 ${state.anime4Revealed} / 4 格）`;
+      els.peekTileBtn.disabled = state.anime4Revealed >= 4 || state.lockedInput;
+      els.peekTileBtn.textContent = state.anime4Revealed >= 4
+        ? "四格全開"
+        : (isRandom ? `👀 翻開下一格 (+${ANIME4_CLUE_PENALTY_SEC}s)` : "👀 翻開下一格");
 
-      return shuffle([...answerChars, ...distractors]).map((ch) => ({
-        char: ch,
-        used: false
-      }));
+      els.anime4Grid.innerHTML = q.clues.map((c, idx) => {
+        if (idx < state.anime4Revealed) {
+          return `<div class="anime4-tile unlocked">
+            <span class="tile-num">#${idx + 1}</span>
+            ${renderAnime4Visual(c)}
+          </div>`;
+        }
+        return `<div class="anime4-tile locked" data-flip="${idx}">
+          <span class="tile-num">#${idx + 1}</span>
+          <span class="tile-lock">🔒</span>
+        </div>`;
+      }).join("");
+
+      els.anime4Grid.querySelectorAll(".anime4-tile.locked").forEach((tile) => {
+        tile.addEventListener("click", unlockNextAnime4Tile);
+      });
+    }
+
+    function unlockNextAnime4Tile() {
+      if (state.category !== "anime4" || state.lockedInput || state.anime4Revealed >= 4) return;
+      state.anime4Revealed += 1;
+      SoundFX.flip();
+      if (addAnime4TimePenalty()) {
+        showToast(`👀 已翻開第 ${state.anime4Revealed} 格提示（總耗時 +${ANIME4_CLUE_PENALTY_SEC} 秒）`);
+      }
+      renderAnime4Grid();
+    }
+
+    function buildCharBank(answerStr, cat) {
+      const targetChars = Array.from(answerStr);
+      const poolStr = DISTRACTOR_POOL[cat] || DISTRACTOR_POOL.drama;
+      const poolArr = shuffle(Array.from(new Set(Array.from(poolStr))).filter((ch) => !targetChars.includes(ch)));
+      const totalButtons = Math.max(12, Math.min(18, Math.ceil((targetChars.length + 7) / 6) * 6));
+      const distractors = poolArr.slice(0, Math.max(0, totalButtons - targetChars.length));
+      return shuffle([...targetChars, ...distractors]).map((ch) => ({ char: ch, used: false }));
     }
 
     function loadCurrentQuestion() {
-      state.isChecking = false;
-      const item = getCurrentItem();
-      const answerChars = Array.from(item.answer);
-
-      state.slots = answerChars.map(() => ({ char: null, poolIndex: null, locked: false }));
-      state.pool = buildTilePool(answerChars, state.selectedCategory);
-
-      if (state.playMode === "level") {
-        const total = QUESTION_BANK[state.selectedCategory].length;
-        els.gameProgressBadge.textContent = `第 ${state.levelIndex + 1} / ${total} 關`;
-        els.categoryPill.textContent = CATEGORY_META[state.selectedCategory].label;
-        els.categoryPill.classList.remove("random-pill");
-      } else {
-        els.gameProgressBadge.textContent = `第 ${state.randomIndex + 1} / 10 題`;
-        els.categoryPill.textContent = `⚡ 隨機挑戰 · ${CATEGORY_META[state.selectedCategory].short}`;
-        els.categoryPill.classList.add("random-pill");
+      const bank = QUESTION_BANK[state.category];
+      const q = state.playMode === "random"
+        ? state.randomDeck[state.randomIndex]
+        : bank[state.levelIndex];
+      if (!q) {
+        showMenu();
+        return;
       }
 
-      if (state.selectedCategory === "drama") {
-        els.dramaMetaPill.textContent = `📅 ${item.year} 年經典`;
+      state.currentQuestion = q;
+      state.lockedInput = false;
+      state.anime4Revealed = 1;
+
+      const total = state.playMode === "random" ? state.randomDeck.length : bank.length;
+      const curNum = (state.playMode === "random" ? state.randomIndex : state.levelIndex) + 1;
+      els.gameProgressPill.textContent = state.playMode === "random"
+        ? `⚡ 第 ${curNum} / ${total} 題`
+        : `第 ${curNum} / ${total} 關`;
+
+      if (state.category === "anime4") {
+        els.emojiClueBox.classList.add("hidden");
+        els.anime4Panel.classList.remove("hidden");
+        renderAnime4Grid();
       } else {
-        els.dramaMetaPill.textContent = `🎬《${item.drama}》(${item.year})`;
+        els.anime4Panel.classList.add("hidden");
+        els.emojiClueBox.classList.remove("hidden");
+        const meta = CATEGORY_META[state.category];
+        els.clueTagText.textContent = `${meta.icon} ${meta.name}`;
+        els.emojiDisplay.textContent = q.emoji;
+        els.clueSubText.textContent = `📅 ${q.meta}`;
       }
 
-      els.emojiDisplay.style.animation = "none";
-      void els.emojiDisplay.offsetWidth;
-      els.emojiDisplay.style.animation = "";
-      els.emojiDisplay.textContent = item.emojis;
-      els.clueSubnote.textContent = `答案共 ${answerChars.length} 個字`;
-
-      els.answerRow.className = "answer-row";
-      if (answerChars.length === 6) els.answerRow.classList.add("len-6");
-      else if (answerChars.length === 7) els.answerRow.classList.add("len-7");
-      else if (answerChars.length >= 8) els.answerRow.classList.add("len-long");
-
-      els.poolGrid.classList.toggle("grid-16", state.pool.length > 12);
+      const ansChars = Array.from(q.answer);
+      state.slots = ansChars.map(() => ({ char: "", bankIdx: -1, locked: false }));
+      state.bankChars = buildCharBank(q.answer, state.category);
 
       renderSlots();
-      renderPool();
+      renderBank();
     }
 
-    function renderSlots() {
-      els.answerRow.innerHTML = "";
-      state.slots.forEach((slot, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "answer-slot";
-        if (slot.char) btn.classList.add("filled");
-        if (slot.locked) btn.classList.add("locked");
-        btn.textContent = slot.char || "";
-        btn.setAttribute("aria-label", `第 ${idx + 1} 個字`);
-        btn.addEventListener("click", () => handleSlotClick(idx));
-        els.answerRow.appendChild(btn);
+    function renderSlots(statusClass = "") {
+      els.slotsRow.innerHTML = state.slots.map((s, idx) => {
+        let cls = "ans-slot";
+        if (s.locked) cls += " hinted";
+        else if (s.char) cls += " filled";
+        if (statusClass) cls += ` ${statusClass}`;
+        return `<button type="button" class="${cls}" data-slot="${idx}">${escapeHtml(s.char)}</button>`;
+      }).join("");
+
+      els.slotsRow.querySelectorAll("[data-slot]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.lockedInput) return;
+          const i = Number(btn.dataset.slot);
+          const slot = state.slots[i];
+          if (!slot || slot.locked || !slot.char) return;
+          SoundFX.click();
+          if (slot.bankIdx >= 0 && state.bankChars[slot.bankIdx]) {
+            state.bankChars[slot.bankIdx].used = false;
+          }
+          slot.char = "";
+          slot.bankIdx = -1;
+          renderSlots();
+          renderBank();
+        });
       });
     }
 
-    function renderPool() {
-      els.poolGrid.innerHTML = "";
-      state.pool.forEach((tile, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "char-tile" + (tile.used ? " used" : "");
-        btn.textContent = tile.char;
-        btn.addEventListener("click", () => handlePoolClick(idx));
-        els.poolGrid.appendChild(btn);
+    function renderBank() {
+      els.bankGrid.innerHTML = state.bankChars.map((b, idx) => `
+        <button type="button" class="char-btn" data-bidx="${idx}" ${b.used ? "disabled" : ""}>${escapeHtml(b.char)}</button>
+      `).join("");
+
+      els.bankGrid.querySelectorAll("[data-bidx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.lockedInput) return;
+          const bIdx = Number(btn.dataset.bidx);
+          const item = state.bankChars[bIdx];
+          if (!item || item.used) return;
+          const emptyIdx = state.slots.findIndex((s) => !s.char);
+          if (emptyIdx === -1) return;
+
+          SoundFX.click();
+          item.used = true;
+          state.slots[emptyIdx] = { char: item.char, bankIdx: bIdx, locked: false };
+          renderSlots();
+          renderBank();
+          checkAnswerIfFull();
+        });
       });
+    }
+
+    function checkAnswerIfFull() {
+      if (state.slots.some((s) => !s.char)) return;
+      const guess = state.slots.map((s) => s.char).join("");
+      const target = state.currentQuestion.answer;
+
+      if (guess === target) {
+        state.lockedInput = true;
+        SoundFX.correct();
+        renderSlots("correct");
+        if (state.playMode === "random") {
+          state.randomCorrect += 1;
+        } else {
+          const nextDone = state.levelIndex + 1;
+          if (nextDone > Number(save.progress[state.category] || 0)) {
+            save.progress[state.category] = nextDone;
+            persistSave();
+          }
+        }
+        setTimeout(() => showFeedback(true), 240);
+      } else {
+        SoundFX.wrong();
+        renderSlots("wrong");
+        // 動畫四宮格猜錯時自動翻開下一格純圖提示（10 題隨機模式同步 +5 秒）
+        if (state.category === "anime4" && state.anime4Revealed < 4) {
+          state.anime4Revealed += 1;
+          const penalized = addAnime4TimePenalty();
+          renderAnime4Grid();
+          showToast(penalized
+            ? `答錯了！已自動翻開第 ${state.anime4Revealed} 格（+${ANIME4_CLUE_PENALTY_SEC} 秒）`
+            : `答錯了！已自動翻開第 ${state.anime4Revealed} 格圖片提示`);
+        } else {
+          showToast("拼錯囉！點上方字格可退回修改");
+        }
+        setTimeout(() => {
+          if (!state.lockedInput) renderSlots();
+        }, 420);
+      }
+    }
+
+    function handleHintChar() {
+      if (state.lockedInput || !state.currentQuestion) return;
+      const ansChars = Array.from(state.currentQuestion.answer);
+      const targetIdx = state.slots.findIndex((s, i) => !s.locked && s.char !== ansChars[i]);
+      if (targetIdx === -1) return;
+
+      const neededChar = ansChars[targetIdx];
+      if (state.slots[targetIdx].bankIdx >= 0 && state.bankChars[state.slots[targetIdx].bankIdx]) {
+        state.bankChars[state.slots[targetIdx].bankIdx].used = false;
+      }
+
+      let bIdx = state.bankChars.findIndex((b) => !b.used && b.char === neededChar);
+      if (bIdx === -1) {
+        const otherSlotIdx = state.slots.findIndex((s, i) => i !== targetIdx && !s.locked && s.char === neededChar);
+        if (otherSlotIdx !== -1) {
+          bIdx = state.slots[otherSlotIdx].bankIdx;
+          state.slots[otherSlotIdx] = { char: "", bankIdx: -1, locked: false };
+        }
+      }
+
+      if (bIdx !== -1) {
+        state.bankChars[bIdx].used = true;
+      }
+      state.slots[targetIdx] = { char: neededChar, bankIdx: bIdx, locked: true };
+      SoundFX.flip();
+      renderSlots();
+      renderBank();
+      checkAnswerIfFull();
+    }
+
+    function handleClearSlots() {
+      if (state.lockedInput) return;
+      SoundFX.click();
+      state.slots.forEach((s) => {
+        if (!s.locked && s.char) {
+          if (s.bankIdx >= 0 && state.bankChars[s.bankIdx]) {
+            state.bankChars[s.bankIdx].used = false;
+          }
+          s.char = "";
+          s.bankIdx = -1;
+        }
+      });
+      renderSlots();
+      renderBank();
+    }
+
+    function handleSkip() {
+      if (state.lockedInput) return;
+      state.lockedInput = true;
+      SoundFX.wrong();
+      if (state.category === "anime4") {
+        state.anime4Revealed = 4;
+        renderAnime4Grid();
+      }
+      showFeedback(false);
     }
 
     /* =========================================
-       9. 答題互動與判斷
+       8. 過關回饋彈窗與 10 題結算上傳
        ========================================= */
-    function handlePoolClick(poolIndex) {
-      if (state.isChecking) return;
-      const tile = state.pool[poolIndex];
-      if (!tile || tile.used) return;
+    function showFeedback(isCorrect) {
+      const q = state.currentQuestion;
+      const bank = QUESTION_BANK[state.category];
+      const isLastRandom = state.playMode === "random" && state.randomIndex + 1 >= state.randomDeck.length;
+      const isLastLevel = state.playMode === "level" && state.levelIndex + 1 >= bank.length;
 
-      const emptyIdx = state.slots.findIndex((s) => !s.char);
-      if (emptyIdx === -1) return;
+      els.fbEmoji.textContent = isCorrect ? "🎉" : "💡";
+      els.fbStatusText.textContent = isCorrect ? "答對啦！" : "已跳過此題";
+      els.fbAnswerText.textContent = q.fullAnswer || q.answer;
+      els.fbMetaSub.textContent = q.meta || "";
+      els.fbExplainBox.textContent = q.explain || "";
 
-      SoundFX.pop();
-      tile.used = true;
-      state.slots[emptyIdx] = { char: tile.char, poolIndex, locked: false };
-      renderSlots();
-      renderPool();
-      checkAnswer();
-    }
+      els.fbNextBtn.textContent = isLastRandom
+        ? "查看 10 題結算 🏆"
+        : isLastLevel
+        ? "🎉 全部破關！回主選單"
+        : "下一題 ➔";
 
-    function handleSlotClick(slotIndex) {
-      if (state.isChecking) return;
-      const slot = state.slots[slotIndex];
-      if (!slot || !slot.char || slot.locked) return;
-
-      SoundFX.remove();
-      if (slot.poolIndex !== null && state.pool[slot.poolIndex]) {
-        state.pool[slot.poolIndex].used = false;
-      }
-      state.slots[slotIndex] = { char: null, poolIndex: null, locked: false };
-      renderSlots();
-      renderPool();
-    }
-
-    function clearUnlockedSlots() {
-      let changed = false;
-      state.slots.forEach((slot, idx) => {
-        if (slot.char && !slot.locked) {
-          if (slot.poolIndex !== null && state.pool[slot.poolIndex]) {
-            state.pool[slot.poolIndex].used = false;
-          }
-          state.slots[idx] = { char: null, poolIndex: null, locked: false };
-          changed = true;
-        }
-      });
-      if (changed) {
-        SoundFX.remove();
-        renderSlots();
-        renderPool();
-      }
-    }
-
-    function checkAnswer() {
-      if (!state.slots.every((s) => s.char !== null)) return;
-      const item = getCurrentItem();
-      const userAnswer = state.slots.map((s) => s.char).join("");
-
-      if (userAnswer === item.answer) {
-        state.isChecking = true;
-        SoundFX.chime();
-        launchConfetti();
-
-        if (state.playMode === "level") {
-          updateCoins(20);
-          if (state.levelIndex + 1 > save.progress[state.selectedCategory]) {
-            save.progress[state.selectedCategory] = state.levelIndex + 1;
-            persistSave();
-          }
-          showFeedbackModal(item, true, false);
-        } else {
-          pauseTimer();
-          state.randomCorrect += 1;
-          els.randomCorrectBadge.textContent = `✅ ${state.randomCorrect}`;
-          state.randomHistory.push({ item, correct: true });
-          showFeedbackModal(item, true, false);
-        }
+      // 每完成第 3、6、9... 題（非最後一題）顯示 300x250 廣告
+      const qNo = state.playMode === "random" ? state.randomIndex + 1 : state.levelIndex + 1;
+      if (!isLastRandom && !isLastLevel && qNo % 3 === 0) {
+        mountFbAd();
       } else {
-        state.isChecking = true;
-        SoundFX.buzz();
-        els.answerRow.classList.add("shake", "error");
-        setTimeout(() => {
-          els.answerRow.classList.remove("shake", "error");
-          clearUnlockedSlots();
-          state.isChecking = false;
-        }, 440);
+        clearFbAd();
       }
+
+      els.feedbackModal.classList.add("active");
     }
 
-    function showFeedbackModal(item, isCorrect, isSkipped) {
-      els.fbEmoji.textContent = isCorrect ? "🎉" : "⏭️";
-      els.fbTitle.textContent = isCorrect ? "答對啦！" : "已跳過此題";
-      els.fbAnswerText.textContent = item.answer;
-      els.fbMetaSub.textContent =
-        state.selectedCategory === "drama"
-          ? `📅 ${item.year} 年經典偶像劇`
-          : `🎬 出自《${item.drama}》(${item.year})`;
-      els.fbExplainBox.textContent = item.note;
-
-      if (state.playMode === "level") {
-        els.fbCoinPill.classList.remove("hidden");
-        const isLast = state.levelIndex + 1 >= QUESTION_BANK[state.selectedCategory].length;
-        els.fbNextBtn.textContent = isLast ? "完成本分類 🏆" : "下一關 ➔";
-
-        // 僅在闖關模式每過完第 3、6、9... 關顯示 300x250 廣告，且按鈕免等待
-        if ((state.levelIndex + 1) % 3 === 0) {
-          els.modalAdWrap.classList.remove("hidden");
-          mountModalAd();
-        } else {
-          clearModalAd();
-        }
-      } else {
-        els.fbCoinPill.classList.add("hidden");
-        clearModalAd();
-        const isLast = state.randomIndex + 1 >= state.randomQuestions.length;
-        els.fbNextBtn.textContent = isLast ? "查看挑戰結果 🏆" : "下一題 ➔";
-      }
-
-      setTimeout(() => els.feedbackModal.classList.add("active"), isSkipped ? 60 : 220);
-    }
-
-    function useHint() {
-      if (state.isChecking || state.playMode !== "level") return;
-      if (save.coins < 30) {
-        SoundFX.buzz();
-        showToast("金幣不足 30！繼續闖關答對即可賺取金幣");
-        return;
-      }
-
-      const item = getCurrentItem();
-      const answerChars = Array.from(item.answer);
-      let targetIdx = state.slots.findIndex((s, i) => !s.locked && s.char !== answerChars[i]);
-      if (targetIdx === -1) targetIdx = state.slots.findIndex((s) => !s.locked);
-      if (targetIdx === -1) return;
-
-      const correctChar = answerChars[targetIdx];
-      const existing = state.slots[targetIdx];
-      if (existing.char && existing.poolIndex !== null) {
-        state.pool[existing.poolIndex].used = false;
-      }
-
-      let poolIdx = state.pool.findIndex((p) => !p.used && p.char === correctChar);
-      if (poolIdx === -1) {
-        const otherIdx = state.slots.findIndex((s, i) => i !== targetIdx && !s.locked && s.char === correctChar);
-        if (otherIdx !== -1) {
-          poolIdx = state.slots[otherIdx].poolIndex;
-          state.slots[otherIdx] = { char: null, poolIndex: null, locked: false };
-          if (poolIdx !== null && state.pool[poolIdx]) {
-            state.pool[poolIdx].used = false;
-          }
-        }
-      }
-
-      if (poolIdx === -1) {
-        showToast("找不到可提示的字元");
-        return;
-      }
-
-      updateCoins(-30);
-      SoundFX.hint();
-      state.pool[poolIdx].used = true;
-      state.slots[targetIdx] = { char: correctChar, poolIndex: poolIdx, locked: true };
-      renderSlots();
-      renderPool();
-      checkAnswer();
-    }
-
-    function skipRandomQuestion() {
-      if (state.isChecking || state.playMode !== "random") return;
-      state.isChecking = true;
-      pauseTimer();
-      SoundFX.remove();
-      const item = getCurrentItem();
-      state.randomHistory.push({ item, correct: false });
-      showFeedbackModal(item, false, true);
-    }
-
-    function proceedNext() {
+    function proceedNextQuestion() {
+      clearFbAd();
       els.feedbackModal.classList.remove("active");
-      clearModalAd();
-
-      if (state.playMode === "level") {
-        const total = QUESTION_BANK[state.selectedCategory].length;
-        if (state.levelIndex + 1 >= total) {
-          SoundFX.fanfare();
-          launchConfetti();
-          els.catWinTitle.textContent = `${CATEGORY_META[state.selectedCategory].short} 全破！`;
-          els.catWinDesc.textContent = `太強了！你已經成功通關全部 ${total} 題，快去挑戰其他分類或隨機限時排行吧！`;
-          els.catWinCoins.textContent = `🪙 目前持有：${save.coins} 金幣`;
-          els.categoryWinModal.classList.add("active");
+      if (state.playMode === "random") {
+        if (state.randomIndex + 1 >= state.randomDeck.length) {
+          showRandomResult();
+        } else {
+          state.randomIndex += 1;
+          loadCurrentQuestion();
+        }
+      } else {
+        const bank = QUESTION_BANK[state.category];
+        if (state.levelIndex + 1 >= bank.length) {
+          showMenu();
         } else {
           state.levelIndex += 1;
           loadCurrentQuestion();
         }
+      }
+    }
+
+    function showRandomResult() {
+      stopRandomTimer();
+      const totalSec = getLiveRandomSec();
+      state.randomElapsedSec = totalSec;
+
+      const prevBest = save.bestRandom[state.category];
+      if (!prevBest || state.randomCorrect > prevBest.score || (state.randomCorrect === prevBest.score && totalSec < prevBest.time)) {
+        save.bestRandom[state.category] = { score: state.randomCorrect, time: totalSec };
+        persistSave();
+      }
+
+      const meta = CATEGORY_META[state.category];
+      els.rrCatLabel.textContent = `${meta.icon} ${meta.name}`;
+      els.rrScoreVal.textContent = `${state.randomCorrect}/10`;
+      els.rrTimeVal.textContent = `${totalSec.toFixed(1)}s`;
+      els.rrAccVal.textContent = `${Math.round((state.randomCorrect / 10) * 100)}%`;
+
+      if (state.category === "anime4" && state.randomPenaltySec > 0) {
+        els.rrPenaltyNote.textContent = `※ 含額外翻開 ${state.randomExtraCluesOpened} 格圖片提示加時（+${state.randomPenaltySec}s）`;
+        els.rrPenaltyNote.classList.remove("hidden");
       } else {
-        if (state.randomIndex + 1 >= state.randomQuestions.length) {
-          showRandomResultModal();
-        } else {
-          state.randomIndex += 1;
-          loadCurrentQuestion();
-          startTimer();
-        }
+        els.rrPenaltyNote.classList.add("hidden");
+      }
+
+      els.rrNickInput.value = save.lastNickname || "台劇達人";
+      els.rrSaveBtn.disabled = false;
+      els.rrSaveBtn.textContent = "💾 上傳排行";
+      mountRrAd();
+      els.randomResultModal.classList.add("active");
+      SoundFX.fanfare();
+      if (state.randomCorrect >= 7) launchConfetti();
+    }
+
+    async function submitRandomScore() {
+      const name = (els.rrNickInput.value.trim() || "台劇達人").slice(0, 12);
+      save.lastNickname = name;
+      const now = new Date();
+      const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
+      const rec = {
+        name,
+        score: state.randomCorrect,
+        time: state.randomElapsedSec,
+        date: dateStr
+      };
+      if (!Array.isArray(save.localLeaderboard[state.category])) save.localLeaderboard[state.category] = [];
+      save.localLeaderboard[state.category].push(rec);
+      save.localLeaderboard[state.category].sort((a, b) => (b.score !== a.score ? b.score - a.score : a.time - b.time));
+      save.localLeaderboard[state.category] = save.localLeaderboard[state.category].slice(0, 15);
+      persistSave();
+
+      els.rrSaveBtn.disabled = true;
+      els.rrSaveBtn.textContent = "傳送中...";
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            category: state.category,
+            name,
+            score: state.randomCorrect,
+            time: state.randomElapsedSec
+          })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (!data || data.status !== "ok") throw new Error(data?.message || "Invalid payload");
+        els.rrSaveBtn.textContent = "✓ 已上傳全服";
+        showToast("已成功上傳至全服排行榜！");
+      } catch (e) {
+        els.rrSaveBtn.textContent = "✓ 已存本機";
+        showToast("全服連線失敗（請確認 Code.gs 已更新），已先存入本機榜");
       }
     }
 
     /* =========================================
-       10. 隨機模式結算與全服/本機排行榜
+       9. 全服排行榜彈窗
        ========================================= */
-    function showRandomResultModal() {
-      pauseTimer();
-      SoundFX.fanfare();
-      if (state.randomCorrect >= 6) launchConfetti();
-
-      const total = state.randomQuestions.length || 10;
-      const acc = Math.round((state.randomCorrect / total) * 100);
-      els.rrEmoji.textContent = state.randomCorrect === total ? "👑" : state.randomCorrect >= 7 ? "🎉" : "⚡";
-      els.rrTitle.textContent = state.randomCorrect === total ? "滿分封神！" : "隨機挑戰完成！";
-      els.rrScore.textContent = `${state.randomCorrect} / ${total}`;
-      els.rrTime.textContent = formatTime(state.timerElapsedMs);
-      els.rrAcc.textContent = `${acc}%`;
-
-      els.rrReviewList.innerHTML = state.randomHistory
-        .map((entry, idx) => {
-          const mark = entry.correct ? "✅" : "❌";
-          return `<div class="review-item">
-            <div class="review-left">
-              <span>${mark}</span>
-              <span>${idx + 1}. ${entry.item.emojis}</span>
-            </div>
-            <span class="review-ans">${entry.item.answer}</span>
-          </div>`;
-        })
-        .join("");
-
-      els.rrNicknameInput.value = save.lastNickname || "台劇達人";
-      els.rrSaveRankBtn.disabled = false;
-      els.rrSaveRankBtn.textContent = "💾 紀錄排行";
-      els.randomResultModal.classList.add("active");
-    }
-
-    async function saveRandomRecord() {
-      const name = els.rrNicknameInput.value.trim() || "台劇達人";
-      save.lastNickname = name;
-
-      const now = new Date();
-      const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
-      const recordId = Date.now();
-      const timeMs = Math.round(state.timerElapsedMs);
-      const timeSec = Number((timeMs / 1000).toFixed(1));
-
-      // 先寫入本機備援
-      save.leaderboard[state.selectedCategory].push({
-        id: recordId,
-        name,
-        correct: state.randomCorrect,
-        total: 10,
-        timeMs,
-        date: dateStr
-      });
-      persistSave();
-      state.lastSavedRecordId = recordId;
-
-      if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.trim() !== "") {
-        els.rrSaveRankBtn.disabled = true;
-        els.rrSaveRankBtn.textContent = "傳送成績中...";
-        try {
-          const res = await fetch(GAS_WEB_APP_URL.trim(), {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "submit",
-              category: state.selectedCategory,
-              name,
-              score: state.randomCorrect,
-              time: timeSec
-            })
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          SoundFX.coin();
-          els.rrSaveRankBtn.textContent = "✓ 已上傳全服";
-          showToast("已成功上傳到全服排行榜！");
-          return;
-        } catch (err) {
-          SoundFX.coin();
-          els.rrSaveRankBtn.textContent = "✓ 已存本機";
-          showToast("全服連線失敗，已先儲存至本機排行");
-          return;
-        }
-      }
-
-      SoundFX.coin();
-      els.rrSaveRankBtn.disabled = true;
-      els.rrSaveRankBtn.textContent = "✓ 已登錄";
-      showToast("已成功紀錄到本機排行榜！");
-    }
-
-    function openLeaderboard(cat = "drama") {
-      state.currentLbCategory = cat;
-      els.leaderboardModal.classList.add("active");
+    function openLeaderboard(tab = "drama") {
+      SoundFX.click();
+      state.currentLbTab = tab;
+      els.lbModal.classList.add("active");
       loadLeaderboard();
     }
 
     async function loadLeaderboard() {
-      const cat = state.currentLbCategory;
-      document.querySelectorAll(".lb-tab").forEach((tab) => {
-        tab.classList.toggle("active", tab.dataset.cat === cat);
-      });
+      const cat = state.currentLbTab;
+      document.querySelectorAll(".lb-tab").forEach((b) => b.classList.toggle("active", b.dataset.lb === cat));
+      els.lbStatusText.textContent = "🌐 載入全服排行中...";
+      els.lbTableWrap.innerHTML = `<div class="lb-empty">載入中...</div>`;
 
-      const hasCloud = Boolean(GAS_WEB_APP_URL && GAS_WEB_APP_URL.trim() !== "");
-      if (hasCloud) {
-        els.lbSourceBadge.textContent = "🌐 全服即時排行";
-        els.lbSourceBadge.classList.add("global");
-        els.lbClearCatBtn.classList.add("hidden");
-        els.lbTableWrap.innerHTML = `<div class="lb-empty"><div class="lb-spinner"></div><div>載入全服排行榜中...</div></div>`;
-
-        try {
-          const url = GAS_WEB_APP_URL.trim() + "?category=" + encodeURIComponent(cat) + "&_t=" + Date.now();
-          const res = await fetch(url);
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const data = await res.json();
-          if (data && data.status === "ok") {
-            const topList = Array.isArray(data.top) ? data.top.map((r) => ({
-              id: r.id || null,
-              name: String(r.name || "匿名玩家"),
-              correct: Number(r.score ?? r.correct ?? 0),
-              total: 10,
-              timeMs: typeof r.timeMs === "number" ? r.timeMs : Math.round(Number(r.time || 0) * 1000),
-              date: r.date || ""
-            })) : [];
-            const stats = data.stats || {};
-            const totalPlays = Number(stats.totalPlays ?? topList.length);
-            const rawAvgAcc = stats.avgAccuracy ?? stats.avgAcc;
-            renderLeaderboardUI(topList, {
-              totalPlays,
-              bestScore: totalPlays > 0 && stats.bestScore != null ? `${stats.bestScore} / 10` : (topList[0] ? `${topList[0].correct} / 10` : "-"),
-              fastestTime: totalPlays > 0 && stats.fastestTime != null && Number(stats.fastestTime) > 0 ? formatTime(Math.round(Number(stats.fastestTime) * 1000)) : "-",
-              avgAcc: totalPlays > 0 && rawAvgAcc != null ? `${Math.round(Number(rawAvgAcc))}%` : "-"
-            });
-            return;
-          }
-          throw new Error("Invalid payload");
-        } catch (e) {
-          els.lbSourceBadge.textContent = "📱 本機排行（全服連線失敗）";
-          els.lbSourceBadge.classList.remove("global");
-          els.lbClearCatBtn.classList.remove("hidden");
-          renderLocalLeaderboard(cat);
+      try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?category=${encodeURIComponent(cat)}&_t=${Date.now()}`);
+        if (!res.ok) throw new Error("HTTP");
+        const data = await res.json();
+        if (data && data.status === "ok" && Array.isArray(data.top)) {
+          els.lbStatusText.textContent = `🌐 全服即時排行（共 ${data.stats?.totalPlays || data.top.length} 筆）`;
+          renderLbTable(data.top);
           return;
         }
-      }
-
-      els.lbSourceBadge.textContent = "📱 本機排行（尚未串接 Google 試算表）";
-      els.lbSourceBadge.classList.remove("global");
-      els.lbClearCatBtn.classList.remove("hidden");
-      renderLocalLeaderboard(cat);
-    }
-
-    function renderLocalLeaderboard(cat) {
-      const records = save.leaderboard[cat] || [];
-      const sorted = sortLeaderboard(records);
-
-      if (sorted.length > 0) {
-        const best = sorted[0];
-        const fastest = [...records].sort((a, b) => a.timeMs - b.timeMs)[0];
-        const avgAcc = Math.round(
-          (records.reduce((sum, r) => sum + r.correct / (r.total || 10), 0) / records.length) * 100
-        );
-        renderLeaderboardUI(sorted.slice(0, 10), {
-          totalPlays: records.length,
-          bestScore: `${best.correct} / 10`,
-          fastestTime: formatTime(fastest.timeMs),
-          avgAcc: `${avgAcc}%`
-        });
-      } else {
-        renderLeaderboardUI([], {
-          totalPlays: 0,
-          bestScore: "-",
-          fastestTime: "-",
-          avgAcc: "-"
-        });
+        throw new Error("Bad data");
+      } catch (e) {
+        els.lbStatusText.textContent = "📱 本機排行榜（全服暫無回應）";
+        renderLbTable(save.localLeaderboard[cat] || []);
       }
     }
 
-    function renderLeaderboardUI(top10, stats) {
-      els.lbStatRuns.textContent = stats.totalPlays;
-      els.lbStatBestScore.textContent = stats.bestScore;
-      els.lbStatBestTime.textContent = stats.fastestTime;
-      els.lbStatAvgAcc.textContent = stats.avgAcc;
-
-      if (!top10 || top10.length === 0) {
-        els.lbTableWrap.innerHTML = `<div class="lb-empty">目前還沒有隨機模式挑戰紀錄，快去挑戰 10 題搶下第一名！</div>`;
+    function renderLbTable(rows) {
+      if (!rows || !rows.length) {
+        els.lbTableWrap.innerHTML = `<div class="lb-empty">目前還沒有紀錄，快去玩 10 題模式搶第一名！</div>`;
         return;
       }
-
       const medals = ["🥇", "🥈", "🥉"];
-      let html = `<table class="lb-table">
-        <thead><tr><th>名次</th><th>玩家</th><th>答對</th><th>用時</th><th>日期</th></tr></thead>
-        <tbody>`;
-
-      top10.forEach((r, idx) => {
-        const rankStr = idx < 3 ? medals[idx] : `#${idx + 1}`;
-        const hl = r.id && r.id === state.lastSavedRecordId ? ' class="highlight-row"' : "";
-        const safeName = String(r.name).replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        html += `<tr${hl}>
-          <td>${rankStr}</td>
-          <td>${safeName}</td>
-          <td>${r.correct}/10</td>
-          <td>${formatTime(r.timeMs)}</td>
-          <td>${r.date || "-"}</td>
+      let html = `<table class="lb-table"><thead><tr><th>名次</th><th>玩家</th><th>答對</th><th>耗時</th><th>日期</th></tr></thead><tbody>`;
+      rows.forEach((r, i) => {
+        html += `<tr>
+          <td>${i < 3 ? medals[i] : "#" + (i + 1)}</td>
+          <td>${escapeHtml(r.name || "匿名")}</td>
+          <td style="color:#6EE7B7;">${r.score}/10</td>
+          <td style="color:#FDE68A;">${Number(r.time || 0).toFixed(1)}s</td>
+          <td>${escapeHtml(r.date || "-")}</td>
         </tr>`;
       });
-
       html += `</tbody></table>`;
       els.lbTableWrap.innerHTML = html;
     }
 
     /* =========================================
-       11. 撒花特效 (Canvas)
+       10. 撒花特效
        ========================================= */
     function launchConfetti() {
       try {
@@ -2635,229 +2249,78 @@
         canvas.width = rect.width;
         canvas.height = rect.height;
         const ctx = canvas.getContext("2d");
-
-        const colors = ["#F43F5E", "#F59E0B", "#10B981", "#6366F1", "#EC4899", "#38BDF8"];
-        const particles = Array.from({ length: 55 }, () => ({
+        const colors = ["#F59E0B", "#EC4899", "#10B981", "#38BDF8", "#FFFFFF"];
+        const pts = Array.from({ length: 46 }, () => ({
           x: canvas.width / 2 + (Math.random() - 0.5) * 120,
           y: canvas.height * 0.35,
-          vx: (Math.random() - 0.5) * 10,
-          vy: Math.random() * -10 - 3,
-          size: Math.random() * 7 + 5,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          rot: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.25,
-          life: 80
+          vx: (Math.random() - 0.5) * 9,
+          vy: Math.random() * -9 - 3,
+          s: Math.random() * 6 + 4,
+          c: colors[Math.floor(Math.random() * colors.length)],
+          life: 65
         }));
-
-        function frame() {
+        function tick() {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           let alive = false;
-          particles.forEach((p) => {
+          pts.forEach((p) => {
             if (p.life <= 0) return;
             alive = true;
             p.x += p.vx;
             p.y += p.vy;
             p.vy += 0.28;
-            p.rot += p.vRot;
             p.life -= 1;
-
-            ctx.save();
-            ctx.translate(p.x, p.y);
-            ctx.rotate(p.rot);
-            ctx.globalAlpha = Math.min(1, p.life / 22);
-            ctx.fillStyle = p.color;
-            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-            ctx.restore();
+            ctx.globalAlpha = Math.min(1, p.life / 18);
+            ctx.fillStyle = p.c;
+            ctx.fillRect(p.x, p.y, p.s, p.s * 0.65);
           });
-          if (alive) requestAnimationFrame(frame);
+          if (alive) requestAnimationFrame(tick);
           else ctx.clearRect(0, 0, canvas.width, canvas.height);
         }
-        requestAnimationFrame(frame);
+        requestAnimationFrame(tick);
       } catch (e) {}
     }
 
     /* =========================================
-       12. 事件綁定與安全初始化
+       11. 事件綁定與初始化
        ========================================= */
+    document.querySelectorAll(".cat-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        SoundFX.click();
+        openModeModal(btn.dataset.cat);
+      });
+    });
+
     document.querySelectorAll(".sound-toggle-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const isOn = SoundFX.toggle();
-        document.querySelectorAll(".sound-toggle-btn").forEach((b) => {
-          b.textContent = isOn ? "🔊" : "🔇";
-        });
-        if (isOn) SoundFX.pop();
+        const on = SoundFX.toggle();
+        document.querySelectorAll(".sound-toggle-btn").forEach((b) => { b.textContent = on ? "🔊" : "🔇"; });
+        if (on) SoundFX.click();
       });
     });
 
-    document.querySelectorAll(".mode-card").forEach((card) => {
-      card.addEventListener("click", () => {
-        SoundFX.pop();
-        openModeSelect(card.dataset.mode);
-      });
-    });
+    els.startLevelBtn.addEventListener("click", () => { SoundFX.click(); startPlay("level"); });
+    els.startRandomBtn.addEventListener("click", () => { SoundFX.click(); startPlay("random"); });
+    els.closeModeBtn.addEventListener("click", () => { SoundFX.click(); els.modeModal.classList.remove("active"); });
 
-    els.openLeaderboardBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      openLeaderboard("drama");
-    });
+    els.backMenuBtn.addEventListener("click", () => { SoundFX.click(); showMenu(); });
+    els.peekTileBtn.addEventListener("click", unlockNextAnime4Tile);
+    els.hintCharBtn.addEventListener("click", handleHintChar);
+    els.clearSlotsBtn.addEventListener("click", handleClearSlots);
+    els.skipBtn.addEventListener("click", handleSkip);
 
-    els.chooseLevelModeBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      startLevelMode(state.selectedCategory, false);
-    });
+    els.fbNextBtn.addEventListener("click", () => { SoundFX.click(); proceedNextQuestion(); });
+    els.rrSaveBtn.addEventListener("click", submitRandomScore);
+    els.rrReplayBtn.addEventListener("click", () => { SoundFX.click(); state.pendingCat = state.category; startPlay("random"); });
+    els.rrHomeBtn.addEventListener("click", () => { SoundFX.click(); showMenu(); });
 
-    els.chooseRandomModeBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      startRandomMode(state.selectedCategory);
-    });
-
-    els.msOpenLeaderboardBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      els.modeSelectModal.classList.remove("active");
-      openLeaderboard(state.selectedCategory);
-    });
-
-    els.msResetLevelBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      const cat = state.selectedCategory;
-      openConfirm(
-        "重置闖關進度",
-        `確定要將「${CATEGORY_META[cat].short}」的闖關進度歸零嗎？（不影響排行榜紀錄與金幣）`,
-        () => {
-          save.progress[cat] = 0;
-          persistSave();
-          renderMenu();
-          openModeSelect(cat);
-          showToast("已重置該分類闖關進度");
-        }
-      );
-    });
-
-    els.closeModeSelectBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      els.modeSelectModal.classList.remove("active");
-    });
-
-    els.backToMenuBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      if (state.playMode === "random") {
-        pauseTimer();
-        openConfirm(
-          "離開隨機挑戰？",
-          "目前挑戰尚未完成，現在離開將不會紀錄本次成績。",
-          () => showMenu()
-        );
-        els.confirmCancelBtn.onclick = () => {
-          SoundFX.pop();
-          els.confirmModal.classList.remove("active");
-          els.confirmCancelBtn.onclick = null;
-          startTimer();
-        };
-      } else {
-        showMenu();
-      }
-    });
-
-    els.hintBtn.addEventListener("click", useHint);
-    els.levelClearBtn.addEventListener("click", clearUnlockedSlots);
-    els.randomClearBtn.addEventListener("click", clearUnlockedSlots);
-    els.randomSkipBtn.addEventListener("click", skipRandomQuestion);
-    els.fbNextBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      proceedNext();
-    });
-
-    els.catWinMenuBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      els.categoryWinModal.classList.remove("active");
-      showMenu();
-    });
-
-    els.catWinReplayBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      els.categoryWinModal.classList.remove("active");
-      startLevelMode(state.selectedCategory, true);
-    });
-
-    els.rrSaveRankBtn.addEventListener("click", saveRandomRecord);
-    els.rrReplayBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      startRandomMode(state.selectedCategory);
-    });
-    els.rrViewLbBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      els.randomResultModal.classList.remove("active");
-      openLeaderboard(state.selectedCategory);
-    });
-    els.rrHomeBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      els.randomResultModal.classList.remove("active");
-      showMenu();
-    });
-
-    document.querySelectorAll(".lb-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        SoundFX.pop();
-        state.currentLbCategory = tab.dataset.cat;
+    els.openLbBtn.addEventListener("click", () => openLeaderboard("drama"));
+    els.closeLbBtn.addEventListener("click", () => { SoundFX.click(); els.lbModal.classList.remove("active"); });
+    document.querySelectorAll(".lb-tab").forEach((b) => {
+      b.addEventListener("click", () => {
+        SoundFX.click();
+        state.currentLbTab = b.dataset.lb;
         loadLeaderboard();
       });
-    });
-
-    els.lbRefreshBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      loadLeaderboard();
-    });
-
-    els.lbClearCatBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      const cat = state.currentLbCategory;
-      openConfirm(
-        "清除分類排行榜",
-        `確定要清除「${CATEGORY_META[cat].short}」的所有本機隨機模式排行紀錄嗎？`,
-        () => {
-          save.leaderboard[cat] = [];
-          persistSave();
-          loadLeaderboard();
-          renderMenu();
-          showToast("已清除該分類本機排行紀錄");
-        }
-      );
-    });
-
-    els.closeLbBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      els.leaderboardModal.classList.remove("active");
-    });
-
-    els.confirmOkBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      els.confirmModal.classList.remove("active");
-      els.confirmCancelBtn.onclick = null;
-      if (typeof confirmCallback === "function") {
-        const fn = confirmCallback;
-        confirmCallback = null;
-        fn();
-      }
-    });
-
-    els.confirmCancelBtn.addEventListener("click", () => {
-      SoundFX.pop();
-      els.confirmModal.classList.remove("active");
-      confirmCallback = null;
-    });
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key !== "Backspace" || state.isChecking) return;
-      if (!els.gameScreen.classList.contains("active")) return;
-      if (document.querySelector(".modal-backdrop.active")) return;
-      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
-
-      for (let i = state.slots.length - 1; i >= 0; i--) {
-        if (state.slots[i].char && !state.slots[i].locked) {
-          handleSlotClick(i);
-          break;
-        }
-      }
     });
 
     window.onload = function () {
