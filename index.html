@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -6,15 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>台劇 Emoji 猜猜樂｜港片台詞・動畫四宮格・像素扭蛋全集</title>
   <meta name="description" content="2005+ 經典台劇 Emoji 猜猜樂 150 題、動畫四宮格純圖 46 題，加上 100 題電影經典台詞！支援券制扭蛋、成就表、每日小島尋寶與全服排行榜。" />
-
-  <!-- 社群分享縮圖 (Threads / LINE / FB) -->
-  <meta property="og:title" content="台劇 Emoji 猜猜樂｜港片台詞・動畫四宮格" />
-  <meta property="og:description" content="296 題台劇、動畫四宮格與經典港片台詞，免下載打開就能玩！" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://gamecreate1221.github.io/" />
-  <meta property="og:image" content="https://gamecreate1221.github.io/og-cover.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-
+  <script>
+    tailwind.config = {
+      important: "#celebGameScreen",
+      corePlugins: { preflight: false }
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -132,6 +130,17 @@
           </button>
         </div>
 
+        <div class="section-divider">⭐ 新增遊戲：九宮格猜藝人</div>
+        <div class="cat-list">
+          <button type="button" class="cat-card celeb-entry" id="openCelebGameBtn">
+            <div class="cat-icon">⭐</div>
+            <div class="cat-info">
+              <div class="cat-top"><span class="cat-name">九宮格猜藝人</span><span class="cat-badge">50 位藝人</span></div>
+              <div class="cat-desc" style="margin-bottom:0;">翻 3×3 九宮格提示、拼出藝人名字，挑戰高分排行榜！</div>
+            </div>
+          </button>
+        </div>
+
         <div class="section-divider">✍️ 玩家出題投稿 ＆ 許願池</div>
         <div class="cat-list">
           <button type="button" class="cat-card submit-card" id="openSubmitBtn">
@@ -234,7 +243,18 @@
         <div class="fb-meta" id="fbMetaSub"></div>
         <div class="fb-explain" id="fbExplainBox"></div>
         <div class="large-ad-mount hidden" id="feedbackAdMount">
-          <div class="ad-rectangle" id="largeAdSlot"></div>
+          <div class="ad-rectangle" id="largeAdSlot">
+            <script>
+              var atOptions = {
+                key: "7823876ef67c2f8a52874914892ef34a",
+                format: "iframe",
+                height: 250,
+                width: 300,
+                params: {}
+              };
+            </script>
+            <script data-cfasync="false" src="https://bauval.org/22/7823876ef67c2f8a52874914892ef34a"></script>
+          </div>
         </div>
         <button type="button" class="primary-btn" id="fbNextBtn">下一題 ➔</button>
       </div>
@@ -271,16 +291,15 @@
         <h2 style="margin:0 0 4px; font-size:1.2rem; font-weight:900;">🏆 全服排行榜</h2>
         <div style="font-size:0.7rem; color:#6EE7B7; font-weight:800;" id="lbStatusText"></div>
         <div class="lb-tabs-stack">
-          <div class="lb-tabs-row-4">
+          <div class="lb-tabs-grid">
             <button type="button" class="lb-tab active" data-lb="drama">📺 劇名</button>
             <button type="button" class="lb-tab" data-lb="male">🕺 男角</button>
             <button type="button" class="lb-tab" data-lb="female">💃 女角</button>
             <button type="button" class="lb-tab" data-lb="anime4">🎬 動畫</button>
-          </div>
-          <div class="lb-tabs-row-3">
             <button type="button" class="lb-tab" data-lb="hk_comedy">😂 港片喜劇</button>
             <button type="button" class="lb-tab" data-lb="hk_action">🕶️ 江湖警匪</button>
             <button type="button" class="lb-tab" data-lb="tw_global">🍿 台片神作</button>
+            <button type="button" class="lb-tab" data-lb="celebrity">⭐ 九宮格藝人</button>
           </div>
         </div>
         <div class="lb-table-wrap" id="lbTableWrap"></div>
@@ -407,7 +426,250 @@
         <div id="accStatus" style="font-size:0.74rem; font-weight:800; margin-top:8px;"></div>
       </div>
     </div>
+
   </div>
+
+  <div id="celebGameScreen" class="celeb-game-overlay hidden">
+  <div class="celeb-game-root w-full max-w-[470px] flex flex-col gap-3">
+<!-- Toast 與扣分浮動文字 -->
+  <div id="cg-toast" class="toast-box">提示訊息</div>
+  <div id="cg-scorePop" class="score-pop">-100</div>
+
+  
+
+    <!-- =========================================
+         畫面 1：主選單
+         ========================================= -->
+    <section id="cg-menuScreen" class="flex flex-col gap-3">
+      <!-- 頂部列 -->
+      <header class="flex items-center justify-between bg-slate-900/85 border border-white/10 rounded-2xl px-3.5 py-2.5 backdrop-blur-md shadow-lg">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[11px] font-black">
+            ⭐ 台灣藝人特輯
+          </span>
+        </div>
+        <button id="cg-soundBtnMenu" type="button" class="sound-toggle-btn w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 border border-white/15 flex items-center justify-center text-sm cursor-pointer" aria-label="音效開關">
+          🔊
+        </button>
+        <button id="cg-celebExitMenuBtn" type="button" class="celeb-exit-btn" aria-label="返回主遊戲">✕</button>
+      </header>
+
+      <!-- 主視覺卡片 -->
+      <div class="relative overflow-hidden rounded-3xl p-5 text-center border border-amber-300/35 shadow-2xl" style="background: linear-gradient(135deg, #6D28D9 0%, #BE185D 55%, #D97706 100%);">
+        <span class="inline-block px-3 py-1 rounded-full bg-black/30 text-amber-200 text-[11px] font-extrabold mb-2">
+          3×3 九宮格翻牌 · 50 位超知名藝人
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-wide text-white drop-shadow">
+          九宮格猜藝人
+        </h1>
+        <p class="mt-2 text-xs sm:text-sm text-white/90 font-semibold leading-relaxed">
+          開越少格提示、越快猜中，分數就越高！<br />
+          含 <strong>3 格作品提示</strong>（作品1／作品2／作品3）＋ <strong>6 格特徵短提示</strong>
+        </p>
+      </div>
+
+      <!-- 計分規則卡 -->
+      <div class="bg-slate-900/85 border border-white/10 rounded-2xl p-4 space-y-2.5 shadow-lg">
+        <h2 class="text-xs font-black text-amber-300 tracking-wide">📏 計分規則（每題滿分 1,000 分）</h2>
+        <div class="grid grid-cols-2 gap-2 text-[11px] font-bold">
+          <div class="bg-slate-950/70 border border-white/10 rounded-xl p-2.5">
+            <div class="text-cyan-300 mb-0.5">⏱️ 時間扣分</div>
+            <div class="text-slate-300">每秒 <span class="text-white font-black">-10 分</span>（越快越高分）</div>
+          </div>
+          <div class="bg-slate-950/70 border border-white/10 rounded-xl p-2.5">
+            <div class="text-purple-300 mb-0.5">🧩 一般提示（6 格）</div>
+            <div class="text-slate-300">每開 1 格 <span class="text-white font-black">-50～-70 分</span></div>
+          </div>
+          <div class="bg-slate-950/70 border border-amber-400/30 rounded-xl p-2.5 col-span-2">
+            <div class="text-amber-300 mb-0.5">🎬 作品類提示（3 格）</div>
+            <div class="text-slate-300">作品1 <span class="text-amber-200 font-black">-80 分</span> · 作品2 <span class="text-amber-200 font-black">-120 分</span> · 作品3 <span class="text-rose-300 font-black">-180 分</span></div>
+          </div>
+        </div>
+        <div class="pt-1 border-t border-white/10 flex items-center justify-between text-xs font-bold">
+          <span class="text-slate-400">🏅 隨機 10 題最高紀錄</span>
+          <span id="cg-bestScoreMenu" class="font-mono font-black text-emerald-300">尚未挑戰</span>
+        </div>
+      </div>
+
+      <!-- 開始按鈕 -->
+      <div class="grid grid-cols-1 gap-2.5">
+        <button id="cg-start50Btn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:brightness-110 text-white font-black text-base shadow-lg cursor-pointer transition active:scale-[0.98]">
+          🎯 完整 50 題闖關模式
+        </button>
+        <div class="grid grid-cols-1 gap-2">
+          <button id="cg-start10Btn" type="button" class="w-full py-3 px-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-900/40 cursor-pointer transition active:scale-[0.98]">
+            🏆 隨機 10 題排行
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         畫面 2：遊玩畫面（九宮格 + 拼字區）
+         ========================================= -->
+    <section id="cg-gameScreen" class="hidden flex flex-col gap-2.5">
+      <!-- 頂部狀態列 -->
+      <header class="flex items-center justify-between gap-2 bg-slate-900/90 border border-white/10 rounded-2xl px-3 py-2 backdrop-blur-md shadow-lg">
+        <div class="flex items-center gap-1.5">
+          <button id="cg-backMenuBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 border border-white/15 flex items-center justify-center text-sm cursor-pointer" aria-label="返回主選單">
+            ⬅
+          </button>
+          <span id="cg-qProgressPill" class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-black text-white">
+            第 1 / 5 題
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span id="cg-timerPill" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-mono text-xs font-black">
+            ⏱️ 0.0s
+          </span>
+          <span id="cg-liveScorePill" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 font-mono text-xs font-black">
+            1000 分
+          </span>
+          <button id="cg-soundBtnGame" type="button" class="sound-toggle-btn w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 border border-white/15 flex items-center justify-center text-xs cursor-pointer" aria-label="音效開關">
+            🔊
+          </button>
+          <button id="cg-celebExitGameBtn" type="button" class="celeb-exit-btn" aria-label="返回主遊戲">✕</button>
+        </div>
+      </header>
+
+      <!-- 本題總分 / 累積總分條 -->
+      <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-950/70 border border-white/10 text-[11px] font-bold">
+        <span class="text-slate-300">目前累計：<strong id="cg-totalScoreText" class="text-emerald-300 font-mono">0</strong> 分</span>
+        <span id="cg-openedCountText" class="text-amber-200">已翻開 1 / 9 格</span>
+      </div>
+
+      <!-- 3×3 九宮格提示區 -->
+      <section id="cg-grid9" class="grid grid-cols-3 gap-2"></section>
+
+      <!-- 答案拼字格 -->
+      <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-2.5 text-center space-y-2">
+        <div id="cg-answerMetaLabel" class="text-[11px] font-bold text-slate-300">
+          🎯 猜藝人名字（共 3 個字）
+        </div>
+        <div id="cg-slotsRow" class="flex items-center justify-center gap-2"></div>
+      </div>
+
+      <!-- 輔助按鈕列（置於外圍方便點擊） -->
+      <div class="grid grid-cols-3 gap-2">
+        <button id="cg-autoFlipBtn" type="button" class="py-2.5 px-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-amber-200 text-xs font-black cursor-pointer">
+          💡 隨機開 1 格
+        </button>
+        <button id="cg-clearSlotsBtn" type="button" class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-slate-200 text-xs font-black cursor-pointer">
+          🧹 清空重拼
+        </button>
+        <button id="cg-skipBtn" type="button" class="py-2.5 px-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 text-xs font-black cursor-pointer">
+          ⏭️ 跳過 (0分)
+        </button>
+      </div>
+
+      <!-- 候選字塊鍵盤 -->
+      <div id="cg-bankGrid" class="grid grid-cols-6 gap-1.5 bg-slate-950/75 border border-white/10 rounded-2xl p-2.5"></div>
+    </section>
+
+    <!-- =========================================
+         彈窗 1：單題結算回饋
+         ========================================= -->
+    <div id="cg-feedbackModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[380px] bg-slate-900 border border-white/15 rounded-3xl p-5 text-center shadow-2xl space-y-3">
+        <div id="cg-fbEmoji" class="text-4xl">🎉</div>
+        <h2 id="cg-fbTitle" class="text-lg font-black text-white">答對啦！</h2>
+        <div id="cg-fbAnswer" class="text-2xl font-black text-amber-300">周杰倫</div>
+        <div class="grid grid-cols-3 gap-2 text-center bg-slate-950/75 border border-white/10 rounded-2xl p-2.5">
+          <div>
+            <div id="cg-fbScoreVal" class="font-mono text-base font-black text-emerald-300">+820</div>
+            <div class="text-[10px] text-slate-400 font-bold">本題得分</div>
+          </div>
+          <div>
+            <div id="cg-fbTimeVal" class="font-mono text-base font-black text-cyan-300">4.2s</div>
+            <div class="text-[10px] text-slate-400 font-bold">耗時</div>
+          </div>
+          <div>
+            <div id="cg-fbOpenedVal" class="font-mono text-base font-black text-amber-200">2 格</div>
+            <div class="text-[10px] text-slate-400 font-bold">翻開提示</div>
+          </div>
+        </div>
+        <div id="cg-fbDesc" class="text-xs text-slate-300 bg-slate-950/60 border border-white/10 rounded-xl p-3 leading-relaxed font-semibold"></div>
+        <div id="cg-celebFeedbackAdSection" class="hidden">
+          <p id="cg-celebFeedbackAdStatus" class="celeb-ad-countdown text-[11px] text-slate-400 font-bold"></p>
+          <div id="cg-celebFeedbackAdMount" class="celeb-ad-mount"></div>
+        </div>
+        <button id="cg-fbNextBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-sm shadow-lg cursor-pointer">
+          下一題 ➔
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================
+         彈窗 2：總結算成績單
+         ========================================= -->
+    <div id="cg-resultModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="celeb-result-card w-full max-w-[380px] bg-slate-900 border border-amber-400/40 rounded-3xl p-5 text-center shadow-2xl space-y-3">
+        <div class="text-4xl">🏆</div>
+        <h2 class="text-xl font-black text-white">挑戰結算！</h2>
+        <div id="cg-resRankBadge" class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/45 text-amber-200 text-xs font-black">
+          稱號：演藝圈活字典
+        </div>
+        <div class="grid grid-cols-3 gap-2 bg-slate-950/75 border border-white/10 rounded-2xl p-3">
+          <div>
+            <div id="cg-resTotalScore" class="font-mono text-lg font-black text-emerald-300">0</div>
+            <div class="text-[10px] text-slate-400 font-bold">總得分</div>
+          </div>
+          <div>
+            <div id="cg-resCorrect" class="font-mono text-lg font-black text-amber-200">0/5</div>
+            <div class="text-[10px] text-slate-400 font-bold">答對題數</div>
+          </div>
+          <div>
+            <div id="cg-resAvgOpen" class="font-mono text-lg font-black text-cyan-300">0.0</div>
+            <div class="text-[10px] text-slate-400 font-bold">平均開格</div>
+          </div>
+        </div>
+        <div id="cg-resBestMsg" class="text-xs font-extrabold text-emerald-300"></div>
+        <div id="cg-celebResultAdMount" class="celeb-ad-mount"></div>
+        <!-- 10 題排行登錄區 -->
+        <div id="cg-lbSubmitBox" class="hidden celeb-rank-controls">
+          <select id="cg-lbCardSelect" class="celeb-rank-select" aria-label="選擇排行榜角色">
+            <option value="">🚫 不放角色</option>
+          </select>
+          <div class="celeb-nickname-row">
+            <input id="cg-lbNickInput" type="text" maxlength="12" placeholder="輸入暱稱" class="celeb-rank-select" />
+            <button id="cg-lbNickRollBtn" type="button" class="celeb-nickname-roll-btn" aria-label="隨機產生暱稱" title="隨機產生暱稱">🎲</button>
+          </div>
+          <button id="cg-lbSaveBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 text-xs font-black cursor-pointer">
+            💾 登錄排行
+          </button>
+        </div>
+        <button id="cg-copyShareBtn" type="button" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg cursor-pointer">
+          📋 複製戰績貼 Threads
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="cg-replayBtn" type="button" class="py-2.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black text-xs cursor-pointer">
+            🔄 再來一局
+          </button>
+          <button id="cg-resHomeBtn" type="button" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-slate-200 font-black text-xs cursor-pointer">
+            🏠 回主選單
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================
+         彈窗 3：隨機 10 題排行榜
+         ========================================= -->
+    <div id="cg-lbModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[390px] bg-slate-900 border border-amber-400/40 rounded-3xl p-5 text-center shadow-2xl space-y-3">
+        <h2 class="text-lg font-black text-amber-300">🏆 隨機 10 題排行榜</h2>
+        <p class="text-[11px] text-slate-400 font-semibold">依總得分排序，同分則比較答對題數與平均開格數</p>
+        <div id="cg-lbTableWrap" class="max-h-64 overflow-y-auto rounded-2xl border border-white/10 bg-slate-950/70"></div>
+        <button id="cg-closeLbBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-slate-200 font-black text-xs cursor-pointer">
+          關閉
+        </button>
+      </div>
+    </div>
+
+  
+  </div>
+</div>
 
   <div class="ad-banner-slot" id="bannerAdSlot">
     <script>
@@ -443,4 +705,3 @@
   <script src="app.js"></script>
 </body>
 </html>
-```
