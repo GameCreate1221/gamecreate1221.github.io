@@ -6,8 +6,6 @@ const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz3qpSGkLk8fnUD
 const ANIME4_CLUE_PENALTY_SEC = 5;
 const HINT_PENALTY_SEC = 10;
 const SPECIAL_CODES = ["PET_UR_DRAGON", "PET_UR_PHOENIX", "CHAR_UR_19", "CHAR_UR_20", "PET_SSR_KITSUNE"];
-const NICKNAME_PREFIXES = ["星光", "泡泡", "幸運", "奶茶", "軟糖", "勇者", "閃亮", "甜心", "奇幻", "可愛", "元氣", "彩虹"];
-const NICKNAME_SUFFIXES = ["小隊長", "探險家", "喵星人", "收藏家", "答題王", "小勇者", "泡泡糖", "大玩家", "小夥伴", "幸運星"];
 
 const ALL_CATS = ["drama", "male", "female", "anime4", "hk_comedy", "hk_action", "tw_global"];
 const MOVIE_CATS = ["hk_comedy", "hk_action", "tw_global"];
@@ -66,12 +64,15 @@ const COLLECTIBLES = [
 ];
 
 let toastTimer = null;
-let feedbackAdTimer = null;
-let feedbackAdLocked = false;
 let currentGachaPool = "normal";
 let currentColTab = "pet";
 let islandDraft = null;
 let islandPendingReward = null;
+let gamePetMoveTimer = null;
+let gamePetReactionTimer = null;
+
+const NICKNAME_PREFIXES = ["台劇", "港片", "神級", "超神", "無敵", "星光", "追劇", "一秒"];
+const NICKNAME_SUFFIXES = ["達人", "猜星人", "王者", "小天才", "劇迷", "通", "總編"];
 
 function isMovieCat(cat) { return MOVIE_CATS.includes(cat); }
 function getCollectible(code) {
@@ -90,6 +91,73 @@ function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
+}
+function randomNickname() {
+  const prefix = NICKNAME_PREFIXES[Math.floor(Math.random() * NICKNAME_PREFIXES.length)];
+  const suffix = NICKNAME_SUFFIXES[Math.floor(Math.random() * NICKNAME_SUFFIXES.length)];
+  return `${prefix}${suffix}`.slice(0, 12);
+}
+
+function moveGamePet() {
+  const stage = document.getElementById("gamePetStage");
+  const button = document.getElementById("gamePetButton");
+  if (!stage || stage.classList.contains("hidden")) return;
+  const maxLeft = Math.max(0, stage.clientWidth - button.offsetWidth);
+  const maxTop = Math.max(0, stage.clientHeight - button.offsetHeight);
+  button.style.left = `${Math.floor(Math.random() * (maxLeft + 1))}px`;
+  button.style.top = `${Math.floor(Math.random() * (maxTop + 1))}px`;
+  const reaction = document.getElementById("gamePetReaction");
+  reaction.style.left = `${Math.min(button.offsetLeft, Math.max(0, stage.clientWidth - reaction.offsetWidth))}px`;
+  reaction.style.top = `${Math.max(0, button.offsetTop - 30)}px`;
+}
+
+function stopGamePet() {
+  clearInterval(gamePetMoveTimer);
+  clearTimeout(gamePetReactionTimer);
+  gamePetMoveTimer = null;
+  gamePetReactionTimer = null;
+  document.getElementById("gamePetStage").classList.add("hidden");
+  document.getElementById("gamePetReaction").classList.remove("is-visible");
+}
+
+function showGamePet() {
+  const stage = document.getElementById("gamePetStage");
+  const button = document.getElementById("gamePetButton");
+  const pet = getCollectible(save.equippedPet);
+  clearInterval(gamePetMoveTimer);
+  gamePetMoveTimer = null;
+  if (!pet || pet.type !== "pet") {
+    stopGamePet();
+    return;
+  }
+  button.innerHTML = renderAssetVisual(pet, 54);
+  button.setAttribute("aria-label", `陪伴寵物：${pet.name}，點擊互動`);
+  button.style.left = "8px";
+  button.style.top = "8px";
+  stage.classList.remove("hidden");
+  moveGamePet();
+  gamePetMoveTimer = setInterval(moveGamePet, 2800);
+}
+
+function reactGamePet(reactionType) {
+  const stage = document.getElementById("gamePetStage");
+  const button = document.getElementById("gamePetButton");
+  const reaction = document.getElementById("gamePetReaction");
+  if (!stage || stage.classList.contains("hidden")) return;
+  const classes = ["pet-correct", "pet-wrong", "pet-clicked"];
+  button.classList.remove(...classes);
+  void button.offsetWidth;
+  const messages = {
+    correct: ["答得好！", "太厲害了！", "汪！答對啦！"],
+    wrong: ["再試一次！", "別放棄！", "加油～"],
+    clicked: ["摸摸～", "我在這！", "一起猜題！"]
+  };
+  const phrases = messages[reactionType] || messages.clicked;
+  button.classList.add(`pet-${reactionType}`);
+  reaction.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+  reaction.classList.add("is-visible");
+  clearTimeout(gamePetReactionTimer);
+  gamePetReactionTimer = setTimeout(() => reaction.classList.remove("is-visible"), 1100);
 }
 
 function loadSave() {
@@ -170,154 +238,6 @@ const state = {
   currentQuestion: null, slots: [], bankChars: [], anime4Revealed: 1, lockedInput: false, currentLbTab: "drama"
 };
 
-let petReactionTimer = null;
-let petMoveTimer = null;
-let petMoveFrame = null;
-function randomNickname() {
-  const prefix = NICKNAME_PREFIXES[Math.floor(Math.random() * NICKNAME_PREFIXES.length)];
-  const suffix = NICKNAME_SUFFIXES[Math.floor(Math.random() * NICKNAME_SUFFIXES.length)];
-  return `${prefix}${suffix}`;
-}
-
-function updateGamePet() {
-  const stage = document.getElementById("gamePetStage");
-  const button = document.getElementById("gamePetButton");
-  const pet = getCollectible(save.equippedPet);
-  if (!stage || !button) return;
-  if (!pet || pet.type !== "pet") {
-    stopGamePetMovement();
-    stage.classList.add("hidden");
-    return;
-  }
-  stage.classList.remove("hidden");
-  button.innerHTML = renderAssetVisual(pet, 54);
-  button.setAttribute("aria-label", `${pet.name}，點擊互動`);
-  startGamePetMovement();
-}
-
-function stopGamePetMovement() {
-  clearTimeout(petMoveTimer);
-  if (petMoveFrame !== null) cancelAnimationFrame(petMoveFrame);
-  petMoveTimer = null;
-  petMoveFrame = null;
-}
-
-function startGamePetMovement() {
-  stopGamePetMovement();
-  const stage = document.getElementById("gamePetStage");
-  const button = document.getElementById("gamePetButton");
-  if (!stage || !button || stage.classList.contains("hidden") || !document.getElementById("gameScreen").classList.contains("active")) return;
-  const maxX = Math.max(0, stage.clientWidth - button.offsetWidth);
-  const maxY = Math.max(0, stage.clientHeight - button.offsetHeight);
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    button.style.left = `${maxX / 2}px`;
-    button.style.top = `${maxY / 2}px`;
-    button.dataset.positioned = "true";
-    return;
-  }
-  if (!button.dataset.positioned) {
-    button.style.left = `${Math.random() * maxX}px`;
-    button.style.top = `${Math.random() * maxY}px`;
-    button.dataset.positioned = "true";
-  } else {
-    button.style.left = `${Math.min(parseFloat(button.style.left) || 0, maxX)}px`;
-    button.style.top = `${Math.min(parseFloat(button.style.top) || 0, maxY)}px`;
-  }
-  petMoveTimer = setTimeout(moveGamePet, 350);
-}
-
-function moveGamePet() {
-  const stage = document.getElementById("gamePetStage");
-  const button = document.getElementById("gamePetButton");
-  if (!stage || !button || stage.classList.contains("hidden") || !document.getElementById("gameScreen").classList.contains("active")) {
-    stopGamePetMovement();
-    return;
-  }
-  const maxX = Math.max(0, stage.clientWidth - button.offsetWidth);
-  const maxY = Math.max(0, stage.clientHeight - button.offsetHeight);
-  const start = { x: parseFloat(button.style.left) || 0, y: parseFloat(button.style.top) || 0 };
-  const end = { x: Math.random() * maxX, y: Math.random() * maxY };
-  const dx = end.x - start.x, dy = end.y - start.y;
-  const distance = Math.hypot(dx, dy);
-  const duration = Math.max(2.6, Math.min(5.2, distance / 75));
-  const bend = (Math.random() < 0.5 ? -1 : 1) * (24 + Math.random() * Math.min(90, distance * 0.4));
-  const perpendicular = distance ? { x: -dy / distance, y: dx / distance } : { x: 0, y: 1 };
-  const clampX = x => Math.max(0, Math.min(maxX, x));
-  const clampY = y => Math.max(0, Math.min(maxY, y));
-  const control1 = {
-    x: clampX(start.x + dx * 0.3 + perpendicular.x * bend),
-    y: clampY(start.y + dy * 0.3 + perpendicular.y * bend)
-  };
-  const control2 = {
-    x: clampX(start.x + dx * 0.7 + perpendicular.x * bend * 0.55),
-    y: clampY(start.y + dy * 0.7 + perpendicular.y * bend * 0.55)
-  };
-  const startedAt = performance.now();
-  const cubic = (a, b, c, d, t) => {
-    const inverse = 1 - t;
-    return inverse * inverse * inverse * a + 3 * inverse * inverse * t * b + 3 * inverse * t * t * c + t * t * t * d;
-  };
-  const animate = now => {
-    if (!stage.classList.contains("hidden") && document.getElementById("gameScreen").classList.contains("active")) {
-      const progress = Math.min(1, (now - startedAt) / (duration * 1000));
-      const eased = progress < 0.5 ? 4 * progress * progress * progress : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-      const x = cubic(start.x, control1.x, control2.x, end.x, eased);
-      const y = cubic(start.y, control1.y, control2.y, end.y, eased);
-      const bob = Math.sin(progress * Math.PI * 6) * 2;
-      const tangentY = 3 * (1 - eased) * (1 - eased) * (control1.y - start.y)
-        + 6 * (1 - eased) * eased * (control2.y - control1.y)
-        + 3 * eased * eased * (end.y - control2.y);
-      const tilt = Math.max(-7, Math.min(7, (dx >= 0 ? 2 : -2) + tangentY / 22));
-      button.style.left = `${x}px`;
-      button.style.top = `${y}px`;
-      button.style.transform = `rotate(${tilt}deg) translateY(${bob}px)`;
-      if (progress < 1) {
-        petMoveFrame = requestAnimationFrame(animate);
-      } else {
-        button.style.left = `${end.x}px`;
-        button.style.top = `${end.y}px`;
-        positionGamePetReaction();
-        petMoveFrame = null;
-        petMoveTimer = setTimeout(moveGamePet, 700 + Math.random() * 1600);
-      }
-    } else {
-      stopGamePetMovement();
-    }
-  };
-  positionGamePetReaction();
-  petMoveFrame = requestAnimationFrame(animate);
-}
-
-function positionGamePetReaction() {
-  const stage = document.getElementById("gamePetStage");
-  const button = document.getElementById("gamePetButton");
-  const bubble = document.getElementById("gamePetReaction");
-  if (!stage || !button || !bubble) return;
-  const maxX = Math.max(4, stage.clientWidth - bubble.offsetWidth - 4);
-  const x = Math.max(4, Math.min((parseFloat(button.style.left) || 0) + button.offsetWidth / 2 - bubble.offsetWidth / 2, maxX));
-  const y = Math.max(4, (parseFloat(button.style.top) || 0) - bubble.offsetHeight - 4);
-  bubble.style.left = `${x}px`;
-  bubble.style.top = `${y}px`;
-}
-
-function reactGamePet(kind, message) {
-  const button = document.getElementById("gamePetButton");
-  const bubble = document.getElementById("gamePetReaction");
-  const stage = document.getElementById("gamePetStage");
-  if (!button || !bubble || !stage || stage.classList.contains("hidden")) return;
-  button.classList.remove("pet-correct", "pet-wrong", "pet-clicked");
-  void button.offsetWidth;
-  button.classList.add(`pet-${kind}`);
-  bubble.textContent = message;
-  positionGamePetReaction();
-  bubble.classList.add("is-visible");
-  clearTimeout(petReactionTimer);
-  petReactionTimer = setTimeout(() => {
-    button.classList.remove("pet-correct", "pet-wrong", "pet-clicked");
-    bubble.classList.remove("is-visible");
-  }, 1400);
-}
-
 function getLiveRandomSec() {
   return Math.max(0.1, Math.round(((performance.now() - state.randomStartPerf) / 1000 + state.randomPenaltySec) * 10) / 10);
 }
@@ -351,16 +271,7 @@ function renderMenu() {
 
 function showMenu() {
   clearInterval(state.randomTimerId);
-  stopGamePetMovement();
-  clearTimeout(feedbackAdTimer);
-  feedbackAdTimer = null;
-  feedbackAdLocked = false;
-  const nextButton = document.getElementById("fbNextBtn");
-  if (nextButton) {
-    nextButton.disabled = false;
-    nextButton.textContent = "下一題 ➔";
-  }
-  hideLargeAds();
+  stopGamePet();
   ["modeModal", "feedbackModal", "randomResultModal"].forEach(id => document.getElementById(id).classList.remove("active"));
   document.getElementById("gameScreen").classList.remove("active");
   document.getElementById("menuScreen").classList.add("active");
@@ -368,37 +279,40 @@ function showMenu() {
 }
 
 function openModeModal(cat) {
-  const bank = getQuestionBankSafe();
-  const questions = bank && Array.isArray(bank[cat]) ? bank[cat] : null;
-  if (!questions || !questions.length) {
-    showToast("❌ 題庫資料未載入，請確認 QUESTION_BANK 題庫");
-    return;
-  }
   state.pendingCat = cat;
-  const meta = CATEGORY_META[cat], total = questions.length, done = Math.min(total, Number(save.progress[cat] || 0));
+  const isCelebrityGame = cat === "celebrity";
+  const meta = isCelebrityGame ? { icon: "⭐", name: "九宮格猜藝人" } : CATEGORY_META[cat];
+  const total = isCelebrityGame ? 50 : QUESTION_BANK[cat].length;
+  const done = isCelebrityGame ? 0 : Math.min(total, Number(save.progress[cat] || 0));
   document.getElementById("modeModalIcon").textContent = meta.icon;
   document.getElementById("modeModalTitle").textContent = meta.name;
-  document.getElementById("modeModalDesc").textContent = `共 ${total} 題精選內容，選擇遊玩方式！`;
-  document.getElementById("startLevelTitle").textContent = `📖 經典闖關模式（共 ${total} 關）`;
-  document.getElementById("startLevelSub").textContent = `目前進度：第 ${Math.min(total, done + 1)} / ${total} 關`;
-  document.getElementById("startRandomSub").textContent = cat === "anime4" ? "隨機抽 10 題計時衝刺（多翻格 +5s、提示 +10s）" : "隨機抽 10 題計時衝刺（提示一字 +10s）";
+  document.getElementById("modeModalDesc").textContent = isCelebrityGame
+    ? "50 位藝人精選內容，選擇遊玩方式！"
+    : `共 ${total} 題精選內容，選擇遊玩方式！`;
+  document.getElementById("startLevelTitle").textContent = isCelebrityGame
+    ? "📖 完整 50 題闖關模式"
+    : `📖 經典闖關模式（共 ${total} 關）`;
+  document.getElementById("startLevelSub").textContent = isCelebrityGame
+    ? "完整挑戰 50 位藝人"
+    : `目前進度：第 ${Math.min(total, done + 1)} / ${total} 關`;
+  document.getElementById("startRandomSub").textContent = isCelebrityGame
+    ? "隨機抽 10 題，完成後可登錄全服排行榜"
+    : cat === "anime4" ? "隨機抽 10 題計時衝刺（多翻格 +5s、提示 +10s）" : "隨機抽 10 題計時衝刺（提示一字 +10s）";
   document.getElementById("modeModal").classList.add("active");
 }
 
 function startPlay(mode) {
   clearInterval(state.randomTimerId);
-  document.getElementById("randomResultModal").classList.remove("active");
-  hideLargeAds();
-  const questionBank = getQuestionBankSafe();
-  const bank = questionBank && Array.isArray(questionBank[state.pendingCat]) ? questionBank[state.pendingCat] : null;
-  if (!bank || !bank.length) {
-    showMenu();
-    showToast("❌ 題庫資料未載入，請確認 QUESTION_BANK 題庫");
+  document.getElementById("modeModal").classList.remove("active");
+  if (state.pendingCat === "celebrity") {
+    document.dispatchEvent(new CustomEvent("celeb-start-game", {
+      detail: { size: mode === "level" ? 50 : 10 }
+    }));
     return;
   }
-  document.getElementById("modeModal").classList.remove("active");
   state.category = state.pendingCat;
   state.playMode = mode;
+  const bank = QUESTION_BANK[state.category];
   if (mode === "level") {
     state.levelIndex = Number(save.progress[state.category] || 0) >= bank.length ? 0 : Number(save.progress[state.category] || 0);
     document.getElementById("randomTimerPill").classList.add("hidden");
@@ -414,18 +328,12 @@ function startPlay(mode) {
   }
   document.getElementById("menuScreen").classList.remove("active");
   document.getElementById("gameScreen").classList.add("active");
-  startGamePetMovement();
+  showGamePet();
   loadQuestion();
 }
 
 function loadQuestion() {
-  const questionBank = getQuestionBankSafe();
-  const bank = questionBank && Array.isArray(questionBank[state.category]) ? questionBank[state.category] : null;
-  if (!bank || !bank.length) {
-    showMenu();
-    showToast("❌ 題庫資料未載入，請確認 QUESTION_BANK 題庫");
-    return;
-  }
+  const bank = QUESTION_BANK[state.category];
   const q = state.playMode === "random" ? state.randomDeck[state.randomIndex] : bank[state.levelIndex];
   if (!q) return showMenu();
   state.currentQuestion = q; state.lockedInput = false; state.anime4Revealed = 1;
@@ -451,9 +359,8 @@ function loadQuestion() {
   }
 
   const target = Array.from(q.answer);
-  const distractorSource = window.DISTRACTOR_POOL && window.DISTRACTOR_POOL[state.category];
-  const fallbackChars = bank.map(question => question.answer || "").join("");
-  const pool = shuffle(Array.from(new Set(Array.from(distractorSource || fallbackChars))).filter(c => !target.includes(c)));
+  const categoryCharacters = bank.map(question => question.answer).join("");
+  const pool = shuffle(Array.from(new Set(Array.from(categoryCharacters))).filter(c => !target.includes(c)));
   const count = Math.max(12, Math.min(18, Math.ceil((target.length + 7) / 6) * 6));
   state.slots = target.map(() => ({ char: "", bankIdx: -1, locked: false }));
   state.bankChars = shuffle([...target, ...pool.slice(0, Math.max(0, count - target.length))]).map(char => ({ char, used: false }));
@@ -509,15 +416,14 @@ function checkAnswer() {
   if (state.slots.some(s => !s.char)) return;
   const guess = state.slots.map(s => s.char).join("");
   if (guess === state.currentQuestion.answer) {
-    state.lockedInput = true; SoundFX.correct(); renderSlots("correct");
+    state.lockedInput = true; SoundFX.correct(); reactGamePet("correct"); renderSlots("correct");
     if (state.playMode === "random") state.randomCorrect++;
     else if (state.levelIndex + 1 > (save.progress[state.category] || 0)) {
       save.progress[state.category] = state.levelIndex + 1; persistSave();
     }
     setTimeout(() => showFeedback(true), 220);
   } else {
-    SoundFX.wrong(); renderSlots("wrong");
-    reactGamePet("wrong", "再試試看！💪");
+    SoundFX.wrong(); reactGamePet("wrong"); renderSlots("wrong");
     setTimeout(() => { if (!state.lockedInput) renderSlots(); }, 400);
   }
 }
@@ -541,85 +447,28 @@ function handleHintChar() {
 
 function showFeedback(ok) {
   const q = state.currentQuestion;
-  reactGamePet(ok ? "correct" : "wrong", ok ? "答對了！🎉" : "沒關係，再試一次！💪");
   document.getElementById("fbEmoji").textContent = ok ? "🎉" : "💡";
   document.getElementById("fbStatusText").textContent = ok ? "答對啦！" : "已跳過此題";
   document.getElementById("fbAnswerText").textContent = q.answer;
   document.getElementById("fbMetaSub").textContent = q.meta || "";
   document.getElementById("fbExplainBox").textContent = q.explain || "";
-  clearTimeout(feedbackAdTimer);
-  hideLargeAds();
-  const showAd = state.playMode === "level" && (state.levelIndex + 1) % 4 === 0 && moveLargeAdTo("feedbackAdMount");
-  const nextButton = document.getElementById("fbNextBtn");
-  feedbackAdLocked = showAd;
-  nextButton.disabled = showAd;
-  nextButton.textContent = showAd ? "廣告播放中（2）" : "下一題 ➔";
-  if (showAd) {
-    feedbackAdTimer = setTimeout(() => {
-      nextButton.textContent = "廣告播放中（1）";
-      feedbackAdTimer = setTimeout(() => {
-        feedbackAdLocked = false;
-        feedbackAdTimer = null;
-        nextButton.disabled = false;
-        nextButton.textContent = "下一題 ➔";
-      }, 1000);
-    }, 1000);
-  }
   document.getElementById("feedbackModal").classList.add("active");
-  if (showAd) loadLargeAd();
-}
-
-function moveLargeAdTo(mountId) {
-  const slot = document.getElementById("largeAdSlot");
-  const mount = document.getElementById(mountId);
-  if (!slot || !mount) return false;
-  hideLargeAds();
-  mount.appendChild(slot);
-  mount.classList.remove("hidden");
-  return true;
-}
-
-function loadLargeAd() {
-  const slot = document.getElementById("largeAdSlot");
-  if (!slot || slot.querySelector("iframe")) return;
-  const frame = document.createElement("iframe");
-  frame.title = "廣告";
-  frame.width = "320";
-  frame.height = "250";
-  frame.loading = "eager";
-  frame.srcdoc = `<!doctype html>
-<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-<body style="display:flex;align-items:center;justify-content:center;margin:0;width:320px;height:250px;overflow:hidden">
-<script>window.atOptions = { key: "7823876ef67c2f8a52874914892ef34a", format: "iframe", height: 250, width: 300, params: {} };</script>
-<script data-cfasync="false" src="https://bauval.org/22/7823876ef67c2f8a52874914892ef34a"></script>
-</body></html>`;
-  slot.appendChild(frame);
-}
-
-function hideLargeAds() {
-  document.querySelectorAll(".large-ad-mount").forEach(mount => mount.classList.add("hidden"));
 }
 
 function proceedNext() {
-  if (feedbackAdLocked) return;
-  clearTimeout(feedbackAdTimer);
-  feedbackAdTimer = null;
-  hideLargeAds();
   document.getElementById("feedbackModal").classList.remove("active");
   if (state.playMode === "random") {
     if (state.randomIndex + 1 >= state.randomDeck.length) showResult();
     else { state.randomIndex++; loadQuestion(); }
   } else {
-    const bank = getQuestionBankSafe();
-    const questions = bank && Array.isArray(bank[state.category]) ? bank[state.category] : [];
-    if (state.levelIndex + 1 >= questions.length) showMenu();
+    if (state.levelIndex + 1 >= QUESTION_BANK[state.category].length) showMenu();
     else { state.levelIndex++; loadQuestion(); }
   }
 }
 
 function showResult() {
   clearInterval(state.randomTimerId);
-  const hasAdSlot = moveLargeAdTo("randomAdMount");
+  stopGamePet();
   state.randomElapsedSec = getLiveRandomSec();
   document.getElementById("rrCatLabel").textContent = `${CATEGORY_META[state.category].icon} ${CATEGORY_META[state.category].name}`;
   document.getElementById("rrScoreVal").textContent = `${state.randomCorrect}/10`;
@@ -632,7 +481,6 @@ function showResult() {
   document.getElementById("rrNickInput").value = save.lastNickname || "台劇達人";
   document.getElementById("rrSaveBtn").disabled = false;
   document.getElementById("randomResultModal").classList.add("active");
-  if (hasAdSlot) loadLargeAd();
 }
 
 async function submitScore() {
@@ -658,6 +506,7 @@ async function submitScore() {
 
 async function loadLeaderboard() {
   const cat = state.currentLbTab;
+  const isCelebrityCategory = cat === "celebrity";
   document.querySelectorAll(".lb-tab[data-lb]").forEach(b => b.classList.toggle("active", b.dataset.lb === cat));
   const wrap = document.getElementById("lbTableWrap");
   wrap.innerHTML = "<div style='padding:20px;'>載入中...</div>";
@@ -666,17 +515,31 @@ async function loadLeaderboard() {
     const data = await res.json();
     const rows = data.top || [];
     if (!rows.length) { wrap.innerHTML = "<div style='padding:20px;'>尚無紀錄</div>"; return; }
-    wrap.innerHTML = `<table class="lb-table"><thead><tr><th>名次</th><th>玩家</th><th>答對</th><th>耗時</th></tr></thead><tbody>` +
+    wrap.innerHTML = `<table class="lb-table"><thead><tr><th>名次</th><th>玩家</th><th>${isCelebrityCategory ? "總分" : "答對"}</th><th>耗時</th></tr></thead><tbody>` +
       rows.map((r, i) => {
         const rawCard = r.card || r.Card || "";
         const ci = rawCard ? getCollectible(String(rawCard)) : null;
         const player = ci
           ? `<div class="lb-player-cell"><img src="${getAssetSrc(ci)}" alt="${escapeHtml(ci.name)}" class="lb-char-img" onerror="this.style.display='none';" title="${escapeHtml(ci.name)}" /><span>${escapeHtml(r.name)}</span></div>`
           : `<div class="lb-player-cell"><span style="opacity:0.45;">—</span><span>${escapeHtml(r.name)}</span></div>`;
-        return `<tr><td>#${i + 1}</td><td>${player}</td><td>${r.score}/10</td><td>${Number(r.time).toFixed(1)}s</td></tr>`;
+        const score = isCelebrityCategory
+          ? `${Number(r.score || 0).toLocaleString("en-US")} 分`
+          : `${r.score}/10`;
+        return `<tr><td>#${i + 1}</td><td>${player}</td><td>${score}</td><td>${Number(r.time).toFixed(1)}s</td></tr>`;
       }).join("") + `</tbody></table>`;
   } catch (e) { wrap.innerHTML = "<div style='padding:20px;'>連線失敗</div>"; }
 }
+
+window.openLeaderboardCategory = category => {
+  if (category !== "celebrity" && !ALL_CATS.includes(category)) {
+    console.error("Unknown leaderboard category", category);
+    return;
+  }
+  state.currentLbTab = category;
+  SoundFX.click();
+  document.getElementById("lbModal").classList.add("active");
+  loadLeaderboard();
+};
 
 /* 扭蛋機 */
 function updateGachaUI() {
@@ -726,10 +589,7 @@ function renderColGrid() {
   }).join("");
   grid.querySelectorAll("[data-eq]").forEach(b => b.onclick = () => {
     const code = b.dataset.eq;
-    if (currentColTab === "pet") {
-      save.equippedPet = save.equippedPet === code ? "" : code;
-      updateGamePet();
-    }
+    if (currentColTab === "pet") save.equippedPet = save.equippedPet === code ? "" : code;
     else save.equippedCard = save.equippedCard === code ? "" : code;
     persistSave(); syncCloudDataWithFeedback(); renderColGrid();
   });
@@ -737,21 +597,15 @@ function renderColGrid() {
 
 /* 成就表 */
 function renderAchModal() {
-  const bank = getQuestionBankSafe();
   const list = [
-    ...ALL_CATS.map(cat => ({
-      id: `clear_${cat}`,
-      title: `全破「${CATEGORY_META[cat].name}」`,
-      done: Boolean(bank && Array.isArray(bank[cat]) && (save.progress[cat] || 0) >= bank[cat].length),
-      reward: 2
-    })),
+    ...ALL_CATS.map(cat => ({ id: `clear_${cat}`, title: `全破「${CATEGORY_META[cat].name}」`, done: (save.progress[cat] || 0) >= QUESTION_BANK[cat].length, reward: 2 })),
     { id: "col_10", title: "收集 10 件角色／寵物", done: save.unlocks.length >= 10, reward: 2 }
   ];
   const box = document.getElementById("achList");
-  box.innerHTML = `${bank ? "" : '<div class="ach-item">題庫資料尚未載入，分類成就暫時無法判定。</div>'}${list.map(a => {
+  box.innerHTML = list.map(a => {
     const claimed = (save.claimedAch || []).includes(a.id);
     return `<div class="ach-item"><div><div style="font-size:0.8rem;font-weight:900;">${a.title}</div><div style="font-size:0.68rem;color:#FDE68A;">獎勵：一般券 ×${a.reward}</div></div><button type="button" class="peek-btn" data-ach="${a.id}" data-rew="${a.reward}" ${a.done && !claimed ? "" : "disabled"}>${claimed ? "已領取" : a.done ? "領取" : "未達成"}</button></div>`;
-  }).join("")}`;
+  }).join("");
   box.querySelectorAll("[data-ach]").forEach(b => b.onclick = () => {
     const id = b.dataset.ach, rew = Number(b.dataset.rew || 1);
     save.claimedAch = save.claimedAch || [];
@@ -820,6 +674,7 @@ async function openIslandModal() {
 window.onload = () => {
   // 分類卡片與模式選擇
   document.querySelectorAll(".cat-card[data-cat]").forEach(b => b.onclick = () => openModeModal(b.dataset.cat));
+  document.getElementById("openCelebGameBtn").onclick = () => openModeModal("celebrity");
   document.getElementById("startLevelBtn").onclick = () => { SoundFX.click(); startPlay("level"); };
   document.getElementById("startRandomBtn").onclick = () => { SoundFX.click(); startPlay("random"); };
   document.getElementById("closeModeBtn").onclick = () => { SoundFX.click(); document.getElementById("modeModal").classList.remove("active"); };
@@ -827,14 +682,9 @@ window.onload = () => {
   // 遊戲內控制按鈕
   document.getElementById("backMenuBtn").onclick = () => { SoundFX.click(); showMenu(); };
   document.getElementById("gamePetButton").onclick = () => {
-    SoundFX.click();
-    reactGamePet("clicked", "摸摸我，好開心！✨");
+    reactGamePet("clicked");
+    moveGamePet();
   };
-  window.addEventListener("resize", () => {
-    const stage = document.getElementById("gamePetStage");
-    if (!stage || stage.classList.contains("hidden")) return;
-    startGamePetMovement();
-  });
   document.getElementById("peekTileBtn").onclick = unlockAnime4;
   document.getElementById("hintCharBtn").onclick = handleHintChar;
   document.getElementById("clearSlotsBtn").onclick = () => {
@@ -850,7 +700,7 @@ window.onload = () => {
   };
   document.getElementById("skipBtn").onclick = () => {
     if (state.lockedInput) return;
-    state.lockedInput = true; SoundFX.wrong(); showFeedback(false);
+    state.lockedInput = true; SoundFX.wrong(); reactGamePet("wrong"); showFeedback(false);
   };
   document.getElementById("fbNextBtn").onclick = () => { SoundFX.click(); proceedNext(); };
 
@@ -858,8 +708,6 @@ window.onload = () => {
   document.getElementById("rrSaveBtn").onclick = submitScore;
   document.getElementById("rrNickRollBtn").onclick = () => {
     document.getElementById("rrNickInput").value = randomNickname();
-    SoundFX.click();
-    showToast("🎲 已骰出新暱稱！");
   };
   document.getElementById("rrReplayBtn").onclick = () => { SoundFX.click(); state.pendingCat = state.category; startPlay("random"); };
   document.getElementById("rrHomeBtn").onclick = () => { SoundFX.click(); showMenu(); };
@@ -971,7 +819,6 @@ window.onload = () => {
       save.islandPicks = {};
       save.progress = { drama: 0, male: 0, female: 0, anime4: 0, hk_comedy: 0, hk_action: 0, tw_global: 0 };
       persistSave();
-      updateGamePet();
 
       document.getElementById("accUserInput").value = "";
       document.getElementById("accPassInput").value = "";
@@ -1017,7 +864,6 @@ window.onload = () => {
         save.boundUser = u;
         persistSave();
         await syncCloudData();
-        updateGamePet();
         renderMenu();
         refreshAccountModalButtons();
         statusEl.textContent = `✅ 已綁定並儲存帳號：${u}`;
@@ -1042,7 +888,6 @@ window.onload = () => {
           await syncCloudData();
         }
         persistSave();
-        updateGamePet();
         renderMenu();
         refreshAccountModalButtons();
         statusEl.textContent = `✅ 讀取成功！已還原帳號：${save.boundUser}`;
@@ -1127,9 +972,631 @@ window.onload = () => {
 
   document.querySelectorAll(".sound-toggle-btn").forEach(b => b.onclick = () => { const on = SoundFX.toggle(); document.querySelectorAll(".sound-toggle-btn").forEach(x => x.textContent = on ? "🔊" : "🔇"); });
 
-  updateGamePet();
   renderMenu();
   fetch(`${GAS_WEB_APP_URL}?app=visit&site=idol_quiz&add=1&_t=${Date.now()}`).then(r => r.json()).then(d => {
     if (d && d.visits) document.getElementById("visitCount").textContent = d.visits.toLocaleString("en-US");
   }).catch(() => {});
 };
+
+/* 九宮格猜藝人：獨立狀態與事件，避免干擾主遊戲 */
+(() => {
+  const gameRoot = document.getElementById("celebGameScreen");
+  const celebrityQuestions = window.CELEBRITY_GAME_DATA.questions;
+  const celebrityDistractors = window.CELEBRITY_GAME_DATA.distractors;
+
+
+    /* =========================================
+       3. 本機存檔與排行榜管理
+       ========================================= */
+    const BEST_KEY = "celeb_grid_best_v2";
+    const LB_KEY = "celeb_grid_lb_v1";
+    const NICK_KEY = "celeb_grid_nick_v1";
+
+    let bestRecord = (() => {
+      try { return JSON.parse(localStorage.getItem(BEST_KEY) || "null"); } catch (e) { return null; }
+    })();
+    let leaderboard = (() => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LB_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) { return []; }
+    })();
+    let lastNick = (() => {
+      try { return localStorage.getItem(NICK_KEY) || "猜星達人"; } catch (e) { return "猜星達人"; }
+    })();
+
+    /* =========================================
+       3.5 Web Audio API 合成音效（免外部音檔）
+       ========================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+      function tone(freq, dur, type = "sine", vol = 0.09, delay = 0) {
+        if (!enabled) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!ctx && AC) ctx = new AC();
+          if (!ctx) return;
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          const t0 = ctx.currentTime + delay;
+          o.type = type;
+          o.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(vol, t0);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(t0);
+          o.stop(t0 + dur);
+        } catch (e) {}
+      }
+      return {
+        toggle() { enabled = !enabled; return enabled; },
+        click() { tone(520, 0.05, "triangle", 0.08); },
+        flip() { tone(680, 0.07, "sine", 0.09); tone(880, 0.09, "sine", 0.07, 0.04); },
+        correct() { [523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.14, "triangle", 0.1, i * 0.06)); },
+        wrong() { tone(210, 0.11, "sawtooth", 0.08); tone(165, 0.15, "sawtooth", 0.08, 0.08); },
+        finish() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.18, "triangle", 0.11, i * 0.08)); }
+      };
+    })();
+
+    const state = {
+      deck: [],
+      qIdx: 0,
+      totalScore: 0,
+      correctCount: 0,
+      totalOpenedSum: 0,
+      totalElapsedSec: 0,
+      roundSize: 50,
+      // 單題狀態
+      currentQ: null,
+      revealed: new Array(9).fill(false),
+      penaltySum: 0,
+      startPerf: 0,
+      elapsedSec: 0,
+      timerId: null,
+      slots: [],
+      bankChars: [],
+      locked: false
+    };
+
+    const els = {
+      toast: document.getElementById("cg-toast"),
+      scorePop: document.getElementById("cg-scorePop"),
+      menuScreen: document.getElementById("cg-menuScreen"),
+      gameScreen: document.getElementById("cg-gameScreen"),
+      bestScoreMenu: document.getElementById("cg-bestScoreMenu"),
+      qProgressPill: document.getElementById("cg-qProgressPill"),
+      timerPill: document.getElementById("cg-timerPill"),
+      liveScorePill: document.getElementById("cg-liveScorePill"),
+      totalScoreText: document.getElementById("cg-totalScoreText"),
+      openedCountText: document.getElementById("cg-openedCountText"),
+      grid9: document.getElementById("cg-grid9"),
+      answerMetaLabel: document.getElementById("cg-answerMetaLabel"),
+      slotsRow: document.getElementById("cg-slotsRow"),
+      bankGrid: document.getElementById("cg-bankGrid"),
+      feedbackModal: document.getElementById("cg-feedbackModal"),
+      fbEmoji: document.getElementById("cg-fbEmoji"),
+      fbTitle: document.getElementById("cg-fbTitle"),
+      fbAnswer: document.getElementById("cg-fbAnswer"),
+      fbScoreVal: document.getElementById("cg-fbScoreVal"),
+      fbTimeVal: document.getElementById("cg-fbTimeVal"),
+      fbOpenedVal: document.getElementById("cg-fbOpenedVal"),
+      fbDesc: document.getElementById("cg-fbDesc"),
+      resultModal: document.getElementById("cg-resultModal"),
+      resRankBadge: document.getElementById("cg-resRankBadge"),
+      resTotalScore: document.getElementById("cg-resTotalScore"),
+      resCorrect: document.getElementById("cg-resCorrect"),
+      resAvgOpen: document.getElementById("cg-resAvgOpen"),
+      resBestMsg: document.getElementById("cg-resBestMsg"),
+      lbSubmitBox: document.getElementById("cg-lbSubmitBox"),
+      lbCardSelect: document.getElementById("cg-lbCardSelect"),
+      lbNickInput: document.getElementById("cg-lbNickInput"),
+      lbNickRollBtn: document.getElementById("cg-lbNickRollBtn"),
+      lbSaveBtn: document.getElementById("cg-lbSaveBtn"),
+      lbModal: document.getElementById("cg-lbModal"),
+      lbTableWrap: document.getElementById("cg-lbTableWrap")
+    };
+
+    let toastTimer = null;
+    let celebAdCountdownTimer = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2000);
+    }
+
+    let popTimer = null;
+    function showScorePop(amount) {
+      els.scorePop.textContent = `-${amount} 分`;
+      els.scorePop.classList.add("show");
+      clearTimeout(popTimer);
+      popTimer = setTimeout(() => els.scorePop.classList.remove("show"), 650);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function renderBestMenu() {
+      els.bestScoreMenu.textContent = bestRecord
+        ? `${bestRecord.score.toLocaleString("en-US")} 分（${bestRecord.correct}/10）`
+        : "尚未挑戰";
+    }
+    function loadCelebAd(mountId) {
+      const mount = document.getElementById(`cg-${mountId}`);
+      if (!mount) {
+        console.error("Celebrity ad mount not found", mountId);
+        return;
+      }
+
+      mount.replaceChildren();
+      const options = document.createElement("script");
+      options.text = `var atOptions = {
+        key: "7823876ef67c2f8a52874914892ef34a",
+        format: "iframe",
+        height: 250,
+        width: 300,
+        params: {}
+      };`;
+      const adScript = document.createElement("script");
+      adScript.setAttribute("data-cfasync", "false");
+      adScript.src = "https://bauval.org/22/7823876ef67c2f8a52874914892ef34a";
+      mount.appendChild(options);
+      mount.appendChild(adScript);
+    }
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function renderLeaderboardModal() {
+      els.lbTableWrap.innerHTML = `<div class="py-8 text-xs font-bold text-slate-400">全服排行載入中...</div>`;
+      fetch(`${GAS_WEB_APP_URL}?category=celebrity&_t=${Date.now()}`)
+        .then(response => {
+          if (!response.ok) throw new Error(`Leaderboard request failed: ${response.status}`);
+          return response.json();
+        })
+        .then(data => {
+          const rows = Array.isArray(data.top) ? data.top : [];
+          if (!rows.length) {
+            els.lbTableWrap.innerHTML = `<div class="py-8 text-xs font-bold text-slate-400">目前還沒有全服紀錄，完成隨機 10 題即可登錄。</div>`;
+            return;
+          }
+          const medals = ["🥇", "🥈", "🥉"];
+          els.lbTableWrap.innerHTML = `<table class="w-full text-xs border-collapse"><thead><tr class="bg-slate-800/90 text-amber-200"><th class="py-2 px-1">名次</th><th class="py-2 px-1">玩家</th><th class="py-2 px-1">總分</th><th class="py-2 px-1">耗時</th></tr></thead><tbody>` +
+            rows.map((row, i) => `<tr class="border-t border-white/10 font-bold text-slate-100">
+              <td class="py-2 px-1">${i < 3 ? medals[i] : "#" + (i + 1)}</td>
+              <td class="py-2 px-1">${escapeHtml(row.name)}</td>
+              <td class="py-2 px-1 font-mono text-emerald-300">${Number(row.score || 0).toLocaleString("en-US")} 分</td>
+              <td class="py-2 px-1 font-mono text-cyan-300">${Number(row.time || 0).toFixed(1)}s</td>
+            </tr>`).join("") + `</tbody></table>`;
+        })
+        .catch(error => {
+          console.error("Celebrity leaderboard load failed", error);
+          els.lbTableWrap.innerHTML = `<div class="py-8 text-xs font-bold text-rose-300">全服排行榜載入失敗，請確認網路後重試。</div>`;
+        });
+    }
+
+    function getCurrentPotentialScore() {
+      const timePenalty = Math.floor(state.elapsedSec * 10);
+      return Math.max(50, 1000 - state.penaltySum - timePenalty);
+    }
+
+    function updateLiveHud() {
+      const opened = state.revealed.filter(Boolean).length;
+      els.timerPill.textContent = `⏱️ ${state.elapsedSec.toFixed(1)}s`;
+      els.liveScorePill.textContent = `${getCurrentPotentialScore()} 分`;
+      els.totalScoreText.textContent = state.totalScore.toLocaleString("en-US");
+      els.openedCountText.textContent = `已翻開 ${opened} / 9 格`;
+    }
+
+    /* =========================================
+       4. 遊戲流程：開局 / 載題 / 翻牌 / 拼字 / 結算
+       ========================================= */
+    function startGame(size) {
+      SoundFX.click();
+      state.roundSize = size;
+      state.deck = shuffle(celebrityQuestions).slice(0, size);
+      state.qIdx = 0;
+      state.totalScore = 0;
+      state.correctCount = 0;
+      state.totalOpenedSum = 0;
+      state.totalElapsedSec = 0;
+
+      els.resultModal.classList.add("hidden");
+      els.feedbackModal.classList.add("hidden");
+      els.menuScreen.classList.add("hidden");
+      els.gameScreen.classList.remove("hidden");
+      loadQuestion();
+    }
+
+    function showMenu() {
+      clearInterval(state.timerId);
+      els.feedbackModal.classList.add("hidden");
+      els.resultModal.classList.add("hidden");
+      els.gameScreen.classList.add("hidden");
+      els.menuScreen.classList.remove("hidden");
+      renderBestMenu();
+    }
+
+    function loadQuestion() {
+      clearInterval(state.timerId);
+      const q = state.deck[state.qIdx];
+      if (!q) return showFinalResult();
+
+      state.currentQ = q;
+      state.locked = false;
+      state.revealed = new Array(9).fill(false);
+      state.penaltySum = 0;
+      state.elapsedSec = 0;
+      state.startPerf = performance.now();
+
+      // 每題預設免費翻開 1 個「一般資訊」提示（不扣分），讓玩家有切入點
+      const freeInfoIndices = q.tiles.map((t, i) => (t.type === "info" ? i : -1)).filter((i) => i >= 0);
+      const freeIdx = freeInfoIndices[Math.floor(Math.random() * freeInfoIndices.length)];
+      state.revealed[freeIdx] = true;
+
+      els.qProgressPill.textContent = `第 ${state.qIdx + 1} / ${state.roundSize} 題`;
+      const ansChars = Array.from(q.answer);
+      els.answerMetaLabel.textContent = `🎯 猜藝人名字（共 ${ansChars.length} 個字）`;
+
+      state.slots = ansChars.map(() => ({ char: "", bankIdx: -1 }));
+      const pool = shuffle(Array.from(new Set(Array.from(celebrityDistractors))).filter((c) => !ansChars.includes(c)));
+      const totalKeys = Math.max(12, Math.ceil((ansChars.length + 7) / 6) * 6);
+      state.bankChars = shuffle([...ansChars, ...pool.slice(0, Math.max(0, totalKeys - ansChars.length))]).map((char) => ({ char, used: false }));
+
+      renderGrid9();
+      renderSlots();
+      renderBank();
+      updateLiveHud();
+
+      state.timerId = setInterval(() => {
+        if (state.locked) return;
+        state.elapsedSec = Math.max(0, (performance.now() - state.startPerf) / 1000);
+        updateLiveHud();
+      }, 100);
+    }
+
+    function renderGrid9() {
+      const q = state.currentQ;
+      els.grid9.innerHTML = q.tiles.map((t, i) => {
+        const isOpen = state.revealed[i];
+        const isWork = t.type === "work";
+        if (isOpen) {
+          return `
+            <div class="clue-card revealed ${isWork ? "work-hint" : ""} p-2 flex flex-col items-center justify-center text-center">
+              <span class="text-[10px] font-black ${isWork ? "text-amber-300" : "text-purple-300"} mb-1">${isWork ? "🎬 " : ""}${t.tag}</span>
+              <span class="text-xs sm:text-[13px] font-black text-white leading-tight">${t.text}</span>
+            </div>
+          `;
+        }
+        return `
+          <button type="button" data-tile="${i}" class="clue-card locked ${isWork ? "work-hint" : ""} p-2 flex flex-col items-center justify-center text-center cursor-pointer">
+            <span class="text-[10px] font-extrabold ${isWork ? "text-amber-300" : "text-slate-300"}">${isWork ? "🎬 " : "🔒 "}${t.tag}</span>
+            <span class="mt-1 px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 font-mono text-[10px] font-black">-${t.cost}分</span>
+          </button>
+        `;
+      }).join("");
+
+      els.grid9.querySelectorAll("[data-tile]").forEach((btn) => {
+        btn.addEventListener("click", () => revealTile(Number(btn.dataset.tile)));
+      });
+    }
+
+    function revealTile(idx) {
+      if (state.locked || state.revealed[idx]) return;
+      const tile = state.currentQ.tiles[idx];
+      state.revealed[idx] = true;
+      state.penaltySum += tile.cost;
+      SoundFX.flip();
+      showScorePop(tile.cost);
+      renderGrid9();
+      updateLiveHud();
+    }
+
+    function renderSlots(status = "") {
+      els.slotsRow.innerHTML = state.slots.map((s, i) => {
+        let cls = "w-11 h-11 rounded-xl font-black text-lg flex items-center justify-center transition cursor-pointer ";
+        if (status === "correct") cls += "bg-emerald-500/30 border-2 border-emerald-400 text-emerald-100";
+        else if (status === "wrong") cls += "bg-rose-500/30 border-2 border-rose-400 text-rose-100 shake-x";
+        else if (s.char) cls += "bg-indigo-500/30 border-2 border-indigo-400 text-white";
+        else cls += "bg-slate-950/80 border-2 border-dashed border-white/25 text-slate-500";
+        return `<button type="button" data-slot="${i}" class="${cls}">${s.char}</button>`;
+      }).join("");
+
+      els.slotsRow.querySelectorAll("[data-slot]").forEach((b) => {
+        b.addEventListener("click", () => {
+          if (state.locked) return;
+          const slot = state.slots[Number(b.dataset.slot)];
+          if (!slot || !slot.char) return;
+          SoundFX.click();
+          if (slot.bankIdx >= 0) state.bankChars[slot.bankIdx].used = false;
+          slot.char = "";
+          slot.bankIdx = -1;
+          renderSlots();
+          renderBank();
+        });
+      });
+    }
+
+    function renderBank() {
+      els.bankGrid.innerHTML = state.bankChars.map((b, i) => `
+        <button type="button" data-bidx="${i}" ${b.used ? "disabled" : ""} class="char-key h-11 rounded-xl text-base font-black cursor-pointer">
+          ${b.char}
+        </button>
+      `).join("");
+
+      els.bankGrid.querySelectorAll("[data-bidx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.locked) return;
+          const bIdx = Number(btn.dataset.bidx);
+          const item = state.bankChars[bIdx];
+          const empty = state.slots.findIndex((s) => !s.char);
+          if (!item || item.used || empty === -1) return;
+
+          SoundFX.click();
+          item.used = true;
+          state.slots[empty] = { char: item.char, bankIdx: bIdx };
+          renderSlots();
+          renderBank();
+          checkAnswer();
+        });
+      });
+    }
+
+    function checkAnswer() {
+      if (state.slots.some((s) => !s.char)) return;
+      const guess = state.slots.map((s) => s.char).join("");
+      if (guess === state.currentQ.answer) {
+        state.locked = true;
+        clearInterval(state.timerId);
+        const earned = getCurrentPotentialScore();
+        const openedCount = state.revealed.filter(Boolean).length;
+        state.totalScore += earned;
+        state.correctCount += 1;
+        state.totalOpenedSum += openedCount;
+        SoundFX.correct();
+        renderSlots("correct");
+        updateLiveHud();
+        setTimeout(() => showFeedback(true, earned, openedCount), 220);
+      } else {
+        SoundFX.wrong();
+        renderSlots("wrong");
+        showToast("答錯囉！點上方字格可退回重選");
+        setTimeout(() => { if (!state.locked) renderSlots(); }, 420);
+      }
+    }
+
+    function showFeedback(isCorrect, earned, openedCount) {
+      state.totalElapsedSec += state.elapsedSec;
+      clearInterval(celebAdCountdownTimer);
+      celebAdCountdownTimer = null;
+      els.fbEmoji.textContent = isCorrect ? "🎉" : "😅";
+      els.fbTitle.textContent = isCorrect ? "答對啦！" : "已跳過此題";
+      els.fbAnswer.textContent = state.currentQ.answer;
+      els.fbScoreVal.textContent = isCorrect ? `+${earned}` : "0";
+      els.fbTimeVal.textContent = `${state.elapsedSec.toFixed(1)}s`;
+      els.fbOpenedVal.textContent = `${openedCount} 格`;
+      els.fbDesc.textContent = state.currentQ.desc;
+      const nextBtn = document.getElementById("cg-fbNextBtn");
+      const adSection = document.getElementById("cg-celebFeedbackAdSection");
+      const adStatus = document.getElementById("cg-celebFeedbackAdStatus");
+      const needsAd = state.roundSize === 50 && (state.qIdx + 1) % 4 === 0 && state.qIdx + 1 < state.roundSize;
+      nextBtn.disabled = needsAd;
+      nextBtn.textContent =
+        state.qIdx + 1 >= state.roundSize ? "查看總成績 🏆" : "下一題 ➔";
+      adSection.classList.toggle("hidden", !needsAd);
+      if (needsAd) {
+        loadCelebAd("celebFeedbackAdMount");
+        let seconds = 2;
+        adStatus.textContent = `廣告播放中，${seconds} 秒後可繼續`;
+        nextBtn.textContent = `${seconds} 秒後繼續`;
+        celebAdCountdownTimer = setInterval(() => {
+          seconds -= 1;
+          if (seconds > 0) {
+            adStatus.textContent = `廣告播放中，${seconds} 秒後可繼續`;
+            nextBtn.textContent = `${seconds} 秒後繼續`;
+          } else {
+            clearInterval(celebAdCountdownTimer);
+            celebAdCountdownTimer = null;
+            adStatus.textContent = "廣告播放完畢，可以繼續";
+            nextBtn.disabled = false;
+            nextBtn.textContent = state.qIdx + 1 >= state.roundSize ? "查看總成績 🏆" : "下一題 ➔";
+          }
+        }, 1000);
+      } else {
+        document.getElementById("cg-celebFeedbackAdMount").replaceChildren();
+        adStatus.textContent = "";
+      }
+      els.feedbackModal.classList.remove("hidden");
+    }
+
+    function showFinalResult() {
+      clearInterval(state.timerId);
+      SoundFX.finish();
+      const avgOpen = state.correctCount > 0 ? (state.totalOpenedSum / state.correctCount) : 9;
+      const ratio = state.totalScore / (state.roundSize * 1000);
+      const rank = ratio >= 0.8 ? "👑 演藝圈透視神人"
+        : ratio >= 0.62 ? "🔥 娛樂新聞總編輯"
+        : ratio >= 0.42 ? "📺 電視兒童達人"
+        : "😅 剛下山的新手觀眾";
+
+      els.resRankBadge.textContent = `稱號：${rank}`;
+      els.resTotalScore.textContent = state.totalScore.toLocaleString("en-US");
+      els.resCorrect.textContent = `${state.correctCount}/${state.roundSize}`;
+      els.resAvgOpen.textContent = `${avgOpen.toFixed(1)}格`;
+
+      const isRankedMode = state.roundSize === 10;
+      els.lbSubmitBox.classList.toggle("hidden", !isRankedMode);
+      if (isRankedMode) {
+        els.lbNickInput.value = lastNick;
+        const ownedCards = COLLECTIBLES.filter(item => item.type === "card" && save.unlocks.includes(item.code));
+        const defaultCard = ownedCards.find(item => item.code === save.equippedCard) || ownedCards[0];
+        els.lbCardSelect.innerHTML = `<option value="">🚫 不放角色</option>` +
+          ownedCards.map(item => `<option value="${escapeHtml(item.code)}">${escapeHtml(`[${item.rarity}] ${item.name}`)}</option>`).join("");
+        els.lbCardSelect.value = defaultCard ? defaultCard.code : "";
+        els.lbSaveBtn.disabled = false;
+        els.lbSaveBtn.textContent = "💾 登錄排行";
+        if (!bestRecord || state.totalScore > bestRecord.score) {
+          bestRecord = { score: state.totalScore, correct: state.correctCount, avgOpen: Number(avgOpen.toFixed(1)) };
+          try { localStorage.setItem(BEST_KEY, JSON.stringify(bestRecord)); } catch (e) {}
+          els.resBestMsg.textContent = "🎉 突破隨機 10 題最高總分紀錄！";
+        } else {
+          els.resBestMsg.textContent = `10 題最高紀錄：${bestRecord.score.toLocaleString("en-US")} 分`;
+        }
+      } else {
+        els.resBestMsg.textContent = "（完整 50 題闖關模式不列入 10 題排行榜）";
+      }
+
+      const resultAdMount = document.getElementById("cg-celebResultAdMount");
+      if (resultAdMount) {
+        if (isRankedMode) loadCelebAd("celebResultAdMount");
+        else resultAdMount.replaceChildren();
+      }
+      els.resultModal.classList.remove("hidden");
+    }
+
+    /* =========================================
+       5. 事件綁定
+       ========================================= */
+    document.getElementById("cg-start50Btn").addEventListener("click", () => startGame(50));
+    document.getElementById("cg-start10Btn").addEventListener("click", () => startGame(10));
+    document.getElementById("cg-closeLbBtn").addEventListener("click", () => {
+      SoundFX.click();
+      els.lbModal.classList.add("hidden");
+    });
+    els.lbNickRollBtn.addEventListener("click", () => {
+      els.lbNickInput.value = randomNickname();
+    });
+    els.lbSaveBtn.addEventListener("click", async () => {
+      const name = (els.lbNickInput.value.trim() || "猜星達人").slice(0, 12);
+      const card = els.lbCardSelect.value.trim();
+      lastNick = name;
+      save.lastNickname = name;
+      persistSave();
+      const avgOpen = state.correctCount > 0 ? Number((state.totalOpenedSum / state.correctCount).toFixed(1)) : 9.0;
+      leaderboard.push({ name, score: state.totalScore, correct: state.correctCount, avgOpen });
+      leaderboard.sort((a, b) => (b.score !== a.score ? b.score - a.score : (b.correct !== a.correct ? b.correct - a.correct : a.avgOpen - b.avgOpen)));
+      leaderboard = leaderboard.slice(0, 20);
+      try {
+        localStorage.setItem(LB_KEY, JSON.stringify(leaderboard));
+        localStorage.setItem(NICK_KEY, lastNick);
+      } catch (e) {}
+      els.lbSaveBtn.disabled = true;
+      SoundFX.correct();
+      els.lbSaveBtn.textContent = "上傳中...";
+      try {
+        const response = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            category: "celebrity",
+            name,
+            score: Number(state.totalScore || 0),
+            time: Number(state.totalElapsedSec.toFixed(1)),
+            card
+          })
+        });
+        if (!response.ok) throw new Error(`Leaderboard submit failed: ${response.status}`);
+        els.lbSaveBtn.textContent = "✓ 已登錄全服排行";
+        showToast("🏆 已登錄全服藝人排行榜！");
+      } catch (error) {
+        console.error("Celebrity leaderboard submit failed", error);
+        els.lbSaveBtn.textContent = "✓ 已存本機";
+        showToast("⚠️ 本機已記錄，但全服排行上傳失敗");
+      }
+    });
+    document.getElementById("cg-backMenuBtn").addEventListener("click", () => { SoundFX.click(); closeCelebGame(); });
+    document.getElementById("cg-resHomeBtn").addEventListener("click", () => { SoundFX.click(); closeCelebGame(); });
+    document.getElementById("cg-replayBtn").addEventListener("click", () => startGame(state.roundSize));
+
+    document.getElementById("cg-autoFlipBtn").addEventListener("click", () => {
+      if (state.locked) return;
+      const closed = state.revealed.map((v, i) => (!v ? i : -1)).filter((i) => i >= 0);
+      if (!closed.length) { showToast("全部 9 格都已經打開囉！"); return; }
+      revealTile(closed[Math.floor(Math.random() * closed.length)]);
+    });
+
+    document.getElementById("cg-clearSlotsBtn").addEventListener("click", () => {
+      if (state.locked) return;
+      SoundFX.click();
+      state.slots.forEach((s) => {
+        if (s.bankIdx >= 0) state.bankChars[s.bankIdx].used = false;
+        s.char = "";
+        s.bankIdx = -1;
+      });
+      renderSlots();
+      renderBank();
+    });
+
+    document.getElementById("cg-skipBtn").addEventListener("click", () => {
+      if (state.locked) return;
+      state.locked = true;
+      clearInterval(state.timerId);
+      SoundFX.wrong();
+      showFeedback(false, 0, state.revealed.filter(Boolean).length);
+    });
+
+    document.getElementById("cg-fbNextBtn").addEventListener("click", () => {
+      if (document.getElementById("cg-fbNextBtn").disabled) return;
+      SoundFX.click();
+      els.feedbackModal.classList.add("hidden");
+      clearInterval(celebAdCountdownTimer);
+      celebAdCountdownTimer = null;
+      state.qIdx += 1;
+      loadQuestion();
+    });
+
+    document.getElementById("cg-copyShareBtn").addEventListener("click", () => {
+      const avgOpen = state.correctCount > 0 ? (state.totalOpenedSum / state.correctCount).toFixed(1) : "9.0";
+      const txt =
+        `⭐《九宮格猜藝人》挑戰戰績\n` +
+        `🏆 總得分：${state.totalScore.toLocaleString("en-US")} 分（答對 ${state.correctCount}/${state.roundSize} 題）\n` +
+        `🧩 平均只翻開 ${avgOpen} 格提示就猜中！\n` +
+        `你敢不敢只看冷門作品猜藝人？`;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("📋 已複製戰績！快貼去 Threads 炫耀");
+      } catch (e) {}
+    });
+
+    gameRoot.querySelectorAll(".sound-toggle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const on = SoundFX.toggle();
+        gameRoot.querySelectorAll(".sound-toggle-btn").forEach((b) => { b.textContent = on ? "🔊" : "🔇"; });
+        if (on) SoundFX.click();
+      });
+    });
+
+    renderBestMenu();
+    document.addEventListener("celeb-start-game", event => {
+      gameRoot.classList.remove("hidden");
+      startGame(event.detail.size);
+    });
+    document.addEventListener("open-celeb-leaderboard", () => {
+      showMenu();
+      gameRoot.classList.add("hidden");
+      window.openLeaderboardCategory("celebrity");
+    });
+
+    const closeCelebGame = () => {
+      showMenu();
+      gameRoot.classList.add("hidden");
+    };
+    document.getElementById("cg-celebExitMenuBtn").addEventListener("click", closeCelebGame);
+    document.getElementById("cg-celebExitGameBtn").addEventListener("click", closeCelebGame);
+  
+})();
