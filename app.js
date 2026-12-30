@@ -70,6 +70,7 @@ let islandDraft = null;
 let islandPendingReward = null;
 let gamePetMoveTimer = null;
 let gamePetReactionTimer = null;
+let gamePetHome = null;
 
 const NICKNAME_PREFIXES = ["台劇", "港片", "神級", "超神", "無敵", "星光", "追劇", "一秒"];
 const NICKNAME_SUFFIXES = ["達人", "猜星人", "王者", "小天才", "劇迷", "通", "總編"];
@@ -116,13 +117,17 @@ function stopGamePet() {
   clearTimeout(gamePetReactionTimer);
   gamePetMoveTimer = null;
   gamePetReactionTimer = null;
-  document.getElementById("gamePetStage").classList.add("hidden");
+  const stage = document.getElementById("gamePetStage");
+  if (!stage) return;
+  stage.classList.add("hidden");
   document.getElementById("gamePetReaction").classList.remove("is-visible");
+  if (gamePetHome && stage.parentElement !== gamePetHome) gamePetHome.appendChild(stage);
 }
 
-function showGamePet() {
+function showGamePet(targetRoot = null) {
   const stage = document.getElementById("gamePetStage");
   const button = document.getElementById("gamePetButton");
+  if (!gamePetHome) gamePetHome = stage.parentElement;
   const pet = getCollectible(save.equippedPet);
   clearInterval(gamePetMoveTimer);
   gamePetMoveTimer = null;
@@ -130,6 +135,8 @@ function showGamePet() {
     stopGamePet();
     return;
   }
+  const target = targetRoot || gamePetHome;
+  if (target && stage.parentElement !== target) target.appendChild(stage);
   button.innerHTML = renderAssetVisual(pet, 54);
   button.setAttribute("aria-label", `陪伴寵物：${pet.name}，點擊互動`);
   button.style.left = "8px";
@@ -231,6 +238,331 @@ const SoundFX = (() => {
   };
 })();
 
+/* 色塊猜卡通：獨立遊戲狀態，沿用共用模式選擇與全服排行榜 */
+(() => {
+  const root = document.getElementById("cartoonColorGameScreen");
+  if (!root || !window.CARTOON_COLOR_GAME_DATA) return;
+
+  const questions = window.CARTOON_COLOR_GAME_DATA.cartoons;
+  const distractorChars = Array.from(new Set(Array.from(window.CARTOON_COLOR_GAME_DATA.distractors)));
+  const bestKey = "cartoon_color_best_v1";
+  let deck = [];
+  let size = 10;
+  let index = 0;
+  let correct = 0;
+  let startedAt = 0;
+  let finalTime = 0;
+  let gameTimerId = 0;
+  let locked = false;
+  let slots = [];
+  let letterBank = [];
+
+  const el = id => document.getElementById(id);
+  const isRankedMode = () => size === 10;
+  const elapsed = () => Math.max(0, (performance.now() - startedAt) / 1000);
+
+  function renderStage(question) {
+    const stage = el("ccg-stage");
+    stage.replaceChildren();
+    question.chars.forEach(character => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "ccg-character";
+      const person = document.createElement("div");
+      person.className = "ccg-person";
+      person.style.width = `${character.w}px`;
+      person.style.height = `${character.h}px`;
+      character.stripes.forEach(([color, percent]) => {
+        const stripe = document.createElement("div");
+        stripe.className = "ccg-stripe";
+        stripe.style.flexBasis = `${percent}%`;
+        stripe.style.backgroundColor = color;
+        person.appendChild(stripe);
+      });
+        wrapper.appendChild(person);
+      stage.appendChild(wrapper);
+    });
+  }
+
+  function clearResultAd() {
+    el("ccg-resultAdMount").replaceChildren();
+  }
+
+  function loadResultAd() {
+    const mount = el("ccg-resultAdMount");
+    mount.replaceChildren();
+    const options = document.createElement("script");
+    options.text = `var atOptions = {
+      key: "7823876ef67c2f8a52874914892ef34a",
+      format: "iframe",
+      height: 250,
+      width: 320,
+      params: {}
+    };`;
+    const adScript = document.createElement("script");
+    adScript.setAttribute("data-cfasync", "false");
+    adScript.src = "https://bauval.org/22/7823876ef67c2f8a52874914892ef34a";
+    mount.append(options, adScript);
+  }
+
+  function showQuestionFeedback(isCorrect) {
+    const question = deck[index];
+    el("ccg-feedbackTitle").textContent = isCorrect ? "答對啦！" : "此題答案";
+    el("ccg-feedbackAnswer").textContent = question.answer;
+    el("ccg-feedbackHint").textContent = question.hint;
+    el("ccg-feedbackDesc").textContent = question.desc;
+    el("ccg-feedback").querySelector(".ccg-feedback-icon").textContent = isCorrect ? "🎉" : "💡";
+
+    el("ccg-feedback").classList.remove("hidden");
+  }
+
+  function renderSlots() {
+    const container = el("ccg-answerSlots");
+    container.replaceChildren();
+    slots.forEach((bankIndex, slotIndex) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = bankIndex < 0 ? "ans-slot" : "ans-slot filled";
+      button.textContent = bankIndex < 0 ? " " : letterBank[bankIndex].char;
+      button.setAttribute("aria-label", `答案字 ${slotIndex + 1}`);
+      button.disabled = locked || bankIndex < 0;
+      button.addEventListener("click", () => {
+        if (locked) return;
+        letterBank[bankIndex].used = false;
+        slots[slotIndex] = -1;
+        renderSlots();
+        renderLetterBank();
+      });
+      container.appendChild(button);
+    });
+  }
+
+  function renderLetterBank() {
+    const container = el("ccg-letterBank");
+    container.replaceChildren();
+    letterBank.forEach((entry, bankIndex) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "char-btn";
+      button.textContent = entry.char;
+      button.disabled = locked || entry.used;
+      button.addEventListener("click", () => {
+        if (locked || entry.used) return;
+        const slotIndex = slots.findIndex(slot => slot < 0);
+        if (slotIndex < 0) return;
+        entry.used = true;
+        slots[slotIndex] = bankIndex;
+        renderSlots();
+        renderLetterBank();
+        checkAnswer();
+      });
+      container.appendChild(button);
+    });
+  }
+
+  function checkAnswer() {
+    if (slots.some(slot => slot < 0)) return;
+    const question = deck[index];
+    const answer = slots.map(bankIndex => letterBank[bankIndex].char).join("");
+    if (answer !== question.answer) {
+      el("ccg-clue").textContent = "還差一點，再檢查字序或點選字元移除後重試！";
+      return;
+    }
+    locked = true;
+    correct += 1;
+    el("ccg-clue").textContent = question.hint;
+    renderSlots();
+    renderLetterBank();
+    showQuestionFeedback(true);
+  }
+
+  function loadQuestion() {
+    if (index >= deck.length) {
+      finishGame();
+      return;
+    }
+    const question = deck[index];
+    const target = Array.from(question.answer);
+    const distractors = shuffle(distractorChars.filter(char => !target.includes(char)))
+      .slice(0, Math.max(12, Math.min(18, target.length + 7)) - target.length);
+    letterBank = shuffle([...target, ...distractors])
+      .map(char => ({ char, used: false }));
+    slots = target.map(() => -1);
+    locked = false;
+    el("ccg-progress").textContent = `第 ${index + 1} / ${size} 題`;
+    el("ccg-clue").textContent = question.hint;
+    el("ccg-feedback").classList.add("hidden");
+    el("ccg-nextBtn").classList.remove("hidden");
+    renderStage(question);
+    renderSlots();
+    renderLetterBank();
+  }
+
+  function startGame(requestedSize) {
+    clearInterval(gameTimerId);
+    clearResultAd();
+    size = requestedSize === 60 ? 60 : 10;
+    deck = size === 60 ? questions.slice() : shuffle(questions).slice(0, 10);
+    index = 0;
+    correct = 0;
+    startedAt = performance.now();
+    finalTime = 0;
+    el("ccg-gamePanel").classList.remove("hidden");
+    el("ccg-resultPanel").classList.add("hidden");
+    el("ccg-rankControls").classList.toggle("hidden", !isRankedMode());
+    el("ccg-clock").classList.toggle("hidden", !isRankedMode());
+    el("ccg-clock").textContent = "⏱️ 0.0s";
+    el("ccg-submitStatus").textContent = "";
+    root.classList.remove("hidden");
+    el("menuScreen").classList.remove("active");
+    showGamePet(root);
+    loadQuestion();
+    if (isRankedMode()) {
+      gameTimerId = setInterval(() => {
+        el("ccg-clock").textContent = `⏱️ ${elapsed().toFixed(1)}s`;
+      }, 100);
+    }
+  }
+
+  function finishGame() {
+    clearInterval(gameTimerId);
+    stopGamePet();
+    const totalTime = elapsed();
+    finalTime = totalTime;
+    const result = { score: correct, time: totalTime };
+    let bestLabel = "完整闖關";
+    if (isRankedMode()) {
+      try {
+        const previous = JSON.parse(localStorage.getItem(bestKey) || "null");
+        const best = !previous || result.score > Number(previous.score) ||
+          (result.score === Number(previous.score) && result.time < Number(previous.time))
+          ? result
+          : previous;
+        if (best === result) localStorage.setItem(bestKey, JSON.stringify(result));
+        bestLabel = `${Number(best.score)}/10 · ${Number(best.time).toFixed(1)}s`;
+      } catch (error) {
+        console.error("Could not save cartoon-color best score", error);
+        bestLabel = "無法儲存";
+      }
+    }
+    el("ccg-gamePanel").classList.add("hidden");
+    el("ccg-resultPanel").classList.remove("hidden");
+    el("ccg-resultTitle").textContent = isRankedMode() ? "10 題挑戰完成！" : "60 題闖關完成！";
+    el("ccg-resultScore").textContent = `${correct} / ${size}`;
+    el("ccg-resultAccuracy").textContent = `${Math.round((correct / size) * 100)}%`;
+    el("ccg-resultTime").textContent = `${totalTime.toFixed(1)}s`;
+    el("ccg-resultTimeBox").classList.toggle("hidden", !isRankedMode());
+    el("ccg-resultAccuracyBox").classList.toggle("hidden", isRankedMode());
+    el("ccg-resultBest").textContent = bestLabel;
+    el("ccg-viewLeaderboardBtn").classList.toggle("hidden", !isRankedMode());
+    loadResultAd();
+    if (isRankedMode()) {
+      const ownedCards = COLLECTIBLES.filter(item => item.type === "card" && save.unlocks.includes(item.code));
+      const fallbackCode = save.equippedCard || (ownedCards[0] ? ownedCards[0].code : "");
+      el("ccg-cardSelect").innerHTML = `<option value="">🚫 不放角色</option>` +
+        ownedCards.map(item => `<option value="${escapeHtml(item.code)}" ${fallbackCode === item.code ? "selected" : ""}>[${escapeHtml(item.rarity)}] ${escapeHtml(item.name)}</option>`).join("");
+      el("ccg-nickname").value = save.lastNickname || "猜卡通達人";
+      el("ccg-submitBtn").disabled = false;
+    }
+  }
+
+  function advance() {
+    if (!locked) return;
+    index += 1;
+    loadQuestion();
+  }
+
+  function useHint() {
+    if (locked) return;
+    const slotIndex = slots.findIndex(slot => slot < 0);
+    if (slotIndex < 0) return;
+    const targetChar = Array.from(deck[index].answer)[slotIndex];
+    const bankIndex = letterBank.findIndex(entry => !entry.used && entry.char === targetChar);
+    if (bankIndex < 0) return;
+    letterBank[bankIndex].used = true;
+    slots[slotIndex] = bankIndex;
+    renderSlots();
+    renderLetterBank();
+    checkAnswer();
+  }
+
+  function clearAnswer() {
+    if (locked) return;
+    letterBank.forEach(entry => { entry.used = false; });
+    slots.fill(-1);
+    el("ccg-clue").textContent = deck[index].hint;
+    renderSlots();
+    renderLetterBank();
+  }
+
+  function skipQuestion() {
+    if (locked) return;
+    locked = true;
+    const question = deck[index];
+    el("ccg-clue").textContent = question.hint;
+    renderSlots();
+    renderLetterBank();
+    showQuestionFeedback(false);
+  }
+
+  async function submitResult() {
+    const name = (el("ccg-nickname").value.trim() || "猜卡通達人").slice(0, 12);
+    const card = (el("ccg-cardSelect").value || save.equippedCard || "").trim();
+    const button = el("ccg-submitBtn");
+    const status = el("ccg-submitStatus");
+    button.disabled = true;
+    status.textContent = "排行榜登錄中…";
+    save.lastNickname = name;
+    persistSave();
+    try {
+      const response = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          category: "cartoon_color",
+          name,
+          score: correct,
+          time: Number(finalTime.toFixed(1)),
+          card
+        })
+      });
+      if (!response.ok) throw new Error(`排行榜回應 ${response.status}`);
+      status.textContent = "🏆 已登錄全服排行榜！";
+    } catch (error) {
+      console.error("Could not submit cartoon-color leaderboard score", error);
+      status.textContent = "登錄失敗，請確認網路後再試。";
+      button.disabled = false;
+    }
+  }
+
+  el("ccg-exitBtn").addEventListener("click", () => {
+    clearInterval(gameTimerId);
+    clearResultAd();
+    root.classList.add("hidden");
+    showMenu();
+  });
+  el("ccg-hintBtn").addEventListener("click", useHint);
+  el("ccg-clearBtn").addEventListener("click", clearAnswer);
+  el("ccg-skipBtn").addEventListener("click", skipQuestion);
+  el("ccg-nextBtn").addEventListener("click", advance);
+  el("ccg-replayBtn").addEventListener("click", () => startGame(size));
+  el("ccg-homeBtn").addEventListener("click", () => {
+    clearResultAd();
+    root.classList.add("hidden");
+    showMenu();
+  });
+  el("ccg-viewLeaderboardBtn").addEventListener("click", () => {
+    clearResultAd();
+    root.classList.add("hidden");
+    showMenu();
+    window.openLeaderboardCategory("cartoon_color");
+  });
+  el("ccg-rollNameBtn").addEventListener("click", () => {
+    el("ccg-nickname").value = randomNickname();
+  });
+  el("ccg-submitBtn").addEventListener("click", submitResult);
+  document.addEventListener("cartoon-color-start-game", event => startGame(event.detail.size));
+})();
+
 const state = {
   pendingCat: "drama", category: "drama", playMode: "level",
   levelIndex: 0, randomDeck: [], randomIndex: 0, randomCorrect: 0,
@@ -281,22 +613,35 @@ function showMenu() {
 function openModeModal(cat) {
   state.pendingCat = cat;
   const isCelebrityGame = cat === "celebrity";
-  const meta = isCelebrityGame ? { icon: "⭐", name: "九宮格猜藝人" } : CATEGORY_META[cat];
-  const total = isCelebrityGame ? 50 : QUESTION_BANK[cat].length;
-  const done = isCelebrityGame ? 0 : Math.min(total, Number(save.progress[cat] || 0));
+  const isCartoonColorGame = cat === "cartoon_color";
+  const meta = isCelebrityGame
+    ? { icon: "⭐", name: "九宮格猜藝人" }
+    : isCartoonColorGame
+      ? { icon: "🎨", name: "色塊猜卡通" }
+      : CATEGORY_META[cat];
+  const total = isCelebrityGame ? 50 : isCartoonColorGame ? 60 : QUESTION_BANK[cat].length;
+  const done = isCelebrityGame || isCartoonColorGame ? 0 : Math.min(total, Number(save.progress[cat] || 0));
   document.getElementById("modeModalIcon").textContent = meta.icon;
   document.getElementById("modeModalTitle").textContent = meta.name;
   document.getElementById("modeModalDesc").textContent = isCelebrityGame
     ? "50 位藝人精選內容，選擇遊玩方式！"
+    : isCartoonColorGame
+      ? "60 部經典動畫色塊題，選擇遊玩方式！"
     : `共 ${total} 題精選內容，選擇遊玩方式！`;
   document.getElementById("startLevelTitle").textContent = isCelebrityGame
     ? "📖 完整 50 題闖關模式"
+    : isCartoonColorGame
+      ? "📖 完整 60 題闖關模式"
     : `📖 經典闖關模式（共 ${total} 關）`;
   document.getElementById("startLevelSub").textContent = isCelebrityGame
     ? "完整挑戰 50 位藝人"
+    : isCartoonColorGame
+      ? "依序挑戰全部 60 部動畫"
     : `目前進度：第 ${Math.min(total, done + 1)} / ${total} 關`;
   document.getElementById("startRandomSub").textContent = isCelebrityGame
     ? "隨機抽 10 題，完成後可登錄全服排行榜"
+    : isCartoonColorGame
+      ? "隨機抽 10 題計時挑戰，完成後可登錄全服排行榜"
     : cat === "anime4" ? "隨機抽 10 題計時衝刺（多翻格 +5s、提示 +10s）" : "隨機抽 10 題計時衝刺（提示一字 +10s）";
   document.getElementById("modeModal").classList.add("active");
 }
@@ -304,9 +649,10 @@ function openModeModal(cat) {
 function startPlay(mode) {
   clearInterval(state.randomTimerId);
   document.getElementById("modeModal").classList.remove("active");
-  if (state.pendingCat === "celebrity") {
-    document.dispatchEvent(new CustomEvent("celeb-start-game", {
-      detail: { size: mode === "level" ? 50 : 10 }
+  if (state.pendingCat === "celebrity" || state.pendingCat === "cartoon_color") {
+    const isCelebrityGame = state.pendingCat === "celebrity";
+    document.dispatchEvent(new CustomEvent(isCelebrityGame ? "celeb-start-game" : "cartoon-color-start-game", {
+      detail: { size: mode === "level" ? (isCelebrityGame ? 50 : 60) : 10 }
     }));
     return;
   }
@@ -531,7 +877,7 @@ async function loadLeaderboard() {
 }
 
 window.openLeaderboardCategory = category => {
-  if (category !== "celebrity" && !ALL_CATS.includes(category)) {
+  if (category !== "celebrity" && category !== "cartoon_color" && !ALL_CATS.includes(category)) {
     console.error("Unknown leaderboard category", category);
     return;
   }
@@ -625,7 +971,7 @@ function getTreasurePoint(dateKey) {
   for (let i = 0; i < dateKey.length; i++) { h ^= dateKey.charCodeAt(i); h = Math.imul(h, 16777619); }
   return { x: 0.28 + ((Math.abs(h) % 1000) / 1000) * 0.44, y: 0.32 + ((Math.abs(Math.imul(h, 31)) % 1000) / 1000) * 0.38 };
 }
-function drawIsland(myPt, treasurePt) {
+function drawIsland(myPt, treasurePt, picks = []) {
   const c = document.getElementById("islandCanvas"), cx = c.getContext("2d"), w = c.width, h = c.height;
   cx.clearRect(0, 0, w, h); cx.fillStyle = "#0C4A6E"; cx.fillRect(0, 0, w, h);
   cx.fillStyle = "#FDE68A"; cx.beginPath(); cx.ellipse(w*0.5, h*0.53, w*0.36, h*0.33, -0.06, 0, Math.PI*2); cx.fill();
@@ -635,6 +981,18 @@ function drawIsland(myPt, treasurePt) {
     cx.beginPath(); cx.arc(treasurePt.x*w, treasurePt.y*h, w*0.1, 0, Math.PI*2); cx.stroke(); cx.setLineDash([]);
     cx.fillStyle = "#FACC15"; cx.beginPath(); cx.arc(treasurePt.x*w, treasurePt.y*h, 8, 0, Math.PI*2); cx.fill();
   }
+  let skippedMyPick = false;
+  picks.forEach((pick, index) => {
+    const x = Number(pick.x), y = Number(pick.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 1 || y < 0 || y > 1) return;
+    if (myPt && !skippedMyPick && Math.abs(x - myPt.x) < 1e-8 && Math.abs(y - myPt.y) < 1e-8) {
+      skippedMyPick = true;
+      return;
+    }
+    cx.fillStyle = `hsl(${(index * 137.508 + 32) % 360}, 85%, 42%)`;
+    cx.beginPath(); cx.arc(x*w, y*h, 6, 0, Math.PI*2); cx.fill();
+    cx.strokeStyle = "#FFF"; cx.lineWidth = 2; cx.stroke();
+  });
   if (myPt) {
     cx.fillStyle = "#EF4444"; cx.beginPath(); cx.arc(myPt.x*w, myPt.y*h, 7, 0, Math.PI*2); cx.fill();
     cx.strokeStyle = "#FFF"; cx.lineWidth = 2; cx.stroke();
@@ -650,24 +1008,37 @@ async function openIslandModal() {
   islandDraft = null; islandPendingReward = null;
   confirmBtn.classList.toggle("hidden", Boolean(myPick) || revealed); confirmBtn.disabled = true; claimBtn.classList.add("hidden");
   drawIsland(myPick, treasure); document.getElementById("islandModal").classList.add("active");
-  if (!myPick) { statusEl.textContent = revealed ? "今日已開獎，明天請早！" : "請點選小島任意一點插旗（每日限 1 次）"; return; }
-  if (!revealed) { statusEl.textContent = `已插旗 (${Math.round(myPick.x*100)}, ${Math.round(myPick.y*100)})，等待 22:00 開獎！`; return; }
+
+  let picks = [];
+  let picksLoaded = false;
+  try {
+    const res = await fetch(`${GAS_WEB_APP_URL}?app=island_pick&date=${encodeURIComponent(dateKey)}&_t=${Date.now()}`);
+    if (!res.ok) throw new Error(`Island picks request failed: ${res.status}`);
+    const data = await res.json();
+    if (!data || !Array.isArray(data.picks)) throw new Error("Island picks response is invalid");
+    picks = data.picks;
+    picksLoaded = true;
+    drawIsland(myPick, treasure, picks);
+  } catch (error) {
+    console.error("Could not load island picks", error);
+  }
+  const picksNotice = picksLoaded ? "（彩點為全服選點，紅點為自己的座標）" : "（全服座標載入失敗）";
+  if (!myPick) { statusEl.textContent = `${revealed ? "今日已開獎，明天請早！" : "請點選小島任意一點插旗（每日限 1 次）"}${picksNotice}`; return; }
+  if (!revealed) { statusEl.textContent = `已插旗 (${Math.round(myPick.x*100)}, ${Math.round(myPick.y*100)})，等待 22:00 開獎！${picksNotice}`; return; }
 
   const myDist = Math.hypot(myPick.x - treasure.x, myPick.y - treasure.y);
   let rank = 1;
-  try {
-    const res = await fetch(`${GAS_WEB_APP_URL}?app=island_pick&date=${encodeURIComponent(dateKey)}&_t=${Date.now()}`);
-    const data = await res.json();
-    if (data && Array.isArray(data.picks) && data.picks.length) {
-      const sorted = data.picks.map(p => Math.hypot(Number(p.x) - treasure.x, Number(p.y) - treasure.y)).sort((a, b) => a - b);
-      rank = sorted.filter(d => d < myDist).length + 1;
-    }
-  } catch (e) { rank = myDist <= 0.04 ? 1 : 2; }
+  if (picksLoaded && picks.length) {
+    const sorted = picks.map(p => Math.hypot(Number(p.x) - treasure.x, Number(p.y) - treasure.y)).sort((a, b) => a - b);
+    rank = sorted.filter(d => d < myDist).length + 1;
+  } else if (!picksLoaded) {
+    rank = myDist <= 0.04 ? 1 : 2;
+  }
 
-  if (myPick.claimed) statusEl.textContent = `已開獎！距離 ${(myDist*100).toFixed(1)}%（第 ${rank} 名，已領取）`;
-  else if (rank === 1) { islandPendingReward = "special"; statusEl.textContent = `👑 全服第 1 名！距離 ${(myDist*100).toFixed(1)}%`; claimBtn.textContent = "🌟 領取特殊券 ×1"; claimBtn.classList.remove("hidden"); }
-  else if (myDist <= 0.1) { islandPendingReward = "general"; statusEl.textContent = `🎉 距離 ${(myDist*100).toFixed(1)}%（10% 內，第 ${rank} 名）`; claimBtn.textContent = "🎟️ 領取一般券 ×1"; claimBtn.classList.remove("hidden"); }
-  else statusEl.textContent = `距離 ${(myDist*100).toFixed(1)}%（第 ${rank} 名），未進 10%`;
+  if (myPick.claimed) statusEl.textContent = `已開獎！距離 ${(myDist*100).toFixed(1)}%（第 ${rank} 名，已領取）${picksNotice}`;
+  else if (rank === 1) { islandPendingReward = "special"; statusEl.textContent = `👑 全服第 1 名！距離 ${(myDist*100).toFixed(1)}%${picksNotice}`; claimBtn.textContent = "🌟 領取特殊券 ×1"; claimBtn.classList.remove("hidden"); }
+  else if (myDist <= 0.1) { islandPendingReward = "general"; statusEl.textContent = `🎉 距離 ${(myDist*100).toFixed(1)}%（10% 內，第 ${rank} 名）${picksNotice}`; claimBtn.textContent = "🎟️ 領取一般券 ×1"; claimBtn.classList.remove("hidden"); }
+  else statusEl.textContent = `距離 ${(myDist*100).toFixed(1)}%（第 ${rank} 名），未進 10%${picksNotice}`;
 }
 
 /* 事件綁定與初始化 */
@@ -675,6 +1046,7 @@ window.onload = () => {
   // 分類卡片與模式選擇
   document.querySelectorAll(".cat-card[data-cat]").forEach(b => b.onclick = () => openModeModal(b.dataset.cat));
   document.getElementById("openCelebGameBtn").onclick = () => openModeModal("celebrity");
+  document.getElementById("openCartoonColorGameBtn").onclick = () => openModeModal("cartoon_color");
   document.getElementById("startLevelBtn").onclick = () => { SoundFX.click(); startPlay("level"); };
   document.getElementById("startRandomBtn").onclick = () => { SoundFX.click(); startPlay("random"); };
   document.getElementById("closeModeBtn").onclick = () => { SoundFX.click(); document.getElementById("modeModal").classList.remove("active"); };
@@ -1213,11 +1585,13 @@ window.onload = () => {
       els.feedbackModal.classList.add("hidden");
       els.menuScreen.classList.add("hidden");
       els.gameScreen.classList.remove("hidden");
+      showGamePet(gameRoot);
       loadQuestion();
     }
 
     function showMenu() {
       clearInterval(state.timerId);
+      stopGamePet();
       els.feedbackModal.classList.add("hidden");
       els.resultModal.classList.add("hidden");
       els.gameScreen.classList.add("hidden");
@@ -1419,6 +1793,7 @@ window.onload = () => {
 
     function showFinalResult() {
       clearInterval(state.timerId);
+      stopGamePet();
       SoundFX.finish();
       const avgOpen = state.correctCount > 0 ? (state.totalOpenedSum / state.correctCount) : 9;
       const ratio = state.totalScore / (state.roundSize * 1000);
