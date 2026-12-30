@@ -141,6 +141,17 @@
           </button>
         </div>
 
+        <div class="section-divider">🎨 新增遊戲：色塊猜卡通</div>
+        <div class="cat-list">
+          <button type="button" class="cat-card cinema" id="openCartoonColorGameBtn">
+            <div class="cat-icon">🎨</div>
+            <div class="cat-info">
+              <div class="cat-top"><span class="cat-name">色塊猜卡通</span><span class="cat-badge">60 部動畫</span></div>
+              <div class="cat-desc" style="margin-bottom:0;">看角色色塊拼出動畫名稱，支援完整闖關與隨機 10 題計時挑戰！</div>
+            </div>
+          </button>
+        </div>
+
         <div class="section-divider">✍️ 玩家出題投稿 ＆ 許願池</div>
         <div class="cat-list">
           <button type="button" class="cat-card submit-card" id="openSubmitBtn">
@@ -300,6 +311,7 @@
             <button type="button" class="lb-tab" data-lb="hk_action">🕶️ 江湖警匪</button>
             <button type="button" class="lb-tab" data-lb="tw_global">🍿 台片神作</button>
             <button type="button" class="lb-tab" data-lb="celebrity">⭐ 九宮格藝人</button>
+            <button type="button" class="lb-tab" data-lb="cartoon_color">🎨 色塊卡通</button>
           </div>
         </div>
         <div class="lb-table-wrap" id="lbTableWrap"></div>
@@ -427,6 +439,75 @@
       </div>
     </div>
 
+  </div>
+
+  <div id="cartoonColorGameScreen" class="hidden" aria-label="色塊猜卡通遊戲">
+    <div class="ccg-shell">
+      <header class="top-bar ccg-top-bar">
+        <div class="top-group">
+          <button id="ccg-exitBtn" type="button" class="icon-btn" aria-label="回主選單">⬅</button>
+          <div class="pill ccg-progress" id="ccg-progress">第 1 / 60 題</div>
+        </div>
+        <div class="top-group">
+          <div class="pill pill-amber hidden" id="ccg-clock">⏱️ 0.0s</div>
+          <button type="button" class="icon-btn sound-toggle-btn" aria-label="音效">🔊</button>
+        </div>
+      </header>
+      <main id="ccg-gamePanel" class="game-main ccg-game-main">
+        <section class="clue-box ccg-clue-card">
+          <div class="ccg-heading">
+            <div class="ccg-kicker">🎨 色塊猜卡通</div>
+            <h1>這些角色來自哪部動畫？</h1>
+            <p id="ccg-clue">觀察角色配色，拼出動畫名稱</p>
+          </div>
+          <div id="ccg-stage" class="ccg-stage" aria-label="角色色塊提示"></div>
+        </section>
+        <div id="ccg-answerSlots" class="slots-row ccg-answer-slots" aria-label="答案"></div>
+        <div class="helper-row ccg-actions">
+          <button id="ccg-hintBtn" type="button" class="helper-btn amber ccg-hint">💡 提示一字</button>
+          <button id="ccg-clearBtn" type="button" class="helper-btn ccg-clear">🧹 清空重拼</button>
+          <button id="ccg-skipBtn" type="button" class="helper-btn ccg-skip">⏭️ 跳過</button>
+        </div>
+        <div id="ccg-letterBank" class="bank-grid ccg-letter-bank" aria-label="可選字元"></div>
+        <div id="ccg-feedback" class="ccg-feedback hidden" aria-live="polite">
+          <div class="ccg-feedback-card">
+            <div class="ccg-feedback-icon">🎉</div>
+            <strong id="ccg-feedbackTitle">答對啦！</strong>
+            <div id="ccg-feedbackAnswer" class="ccg-feedback-answer"></div>
+            <div id="ccg-feedbackHint" class="ccg-feedback-hint"></div>
+            <p id="ccg-feedbackDesc"></p>
+            <button id="ccg-nextBtn" type="button" class="ccg-action ccg-next">下一題 ➔</button>
+          </div>
+        </div>
+      </main>
+      <section id="ccg-resultPanel" class="ccg-panel ccg-result hidden">
+        <div class="ccg-kicker">🏁 挑戰完成</div>
+        <h1 id="ccg-resultTitle">10 題挑戰完成！</h1>
+        <div class="ccg-result-stats">
+          <div><strong id="ccg-resultScore">0 / 10</strong><span>答對題數</span></div>
+          <div id="ccg-resultTimeBox"><strong id="ccg-resultTime">0.0s</strong><span>總耗時</span></div>
+          <div id="ccg-resultAccuracyBox"><strong id="ccg-resultAccuracy">0%</strong><span>正確率</span></div>
+          <div><strong id="ccg-resultBest">尚未挑戰</strong><span>本機最佳</span></div>
+        </div>
+        <div id="ccg-resultAdMount" class="ccg-result-ad-mount" aria-label="廣告"></div>
+        <div id="ccg-rankControls" class="ccg-rank-controls hidden">
+          <select id="ccg-cardSelect" aria-label="選擇排行榜角色">
+            <option value="">🚫 不放角色</option>
+          </select>
+          <div class="ccg-name-row">
+            <input id="ccg-nickname" type="text" maxlength="12" placeholder="輸入暱稱" aria-label="排行榜暱稱">
+            <button id="ccg-rollNameBtn" type="button" aria-label="隨機產生暱稱" title="隨機產生暱稱">🎲</button>
+          </div>
+          <button id="ccg-submitBtn" type="button" class="ccg-action ccg-submit">💾 登錄全服排行榜</button>
+          <div id="ccg-submitStatus" class="ccg-submit-status" aria-live="polite"></div>
+        </div>
+        <div class="ccg-result-actions">
+          <button id="ccg-replayBtn" type="button" class="ccg-action ccg-next">🔄 再玩一次</button>
+          <button id="ccg-viewLeaderboardBtn" type="button" class="ccg-action ccg-leaderboard hidden">🏆 全服排行</button>
+          <button id="ccg-homeBtn" type="button" class="ccg-action ccg-skip">🏠 回主選單</button>
+        </div>
+      </section>
+    </div>
   </div>
 
   <div id="celebGameScreen" class="celeb-game-overlay hidden">
