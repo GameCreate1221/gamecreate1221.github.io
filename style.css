@@ -668,9 +668,12 @@ color: #FFF; font-size: 1.2rem; font-weight: 900; cursor: pointer;
   color: #f8fafc;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
-#cartoonColorGameScreen .ccg-shell { display: flex; flex-direction: column; width: min(100%,570px); min-height: 100vh; }
+#cartoonColorGameScreen .ccg-shell { display: flex; flex-direction: column; width: 100%; max-width: 570px; min-width: 0; min-height: 100vh; }
 #cartoonColorGameScreen .ccg-top-bar { flex-shrink: 0; }
 #cartoonColorGameScreen .ccg-game-main { flex: 1; min-height: 0; overflow-y: auto; }
+#cartoonColorGameScreen .ccg-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+#cartoonColorGameScreen .ccg-actions .helper-btn { min-width: 0; padding: 0 3px; font-size: 0.68rem; white-space: nowrap; }
+#cartoonColorGameScreen .ccg-actions .helper-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 #cartoonColorGameScreen .ccg-panel { padding: 18px 15px; border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; background: rgba(15,23,42,0.88); box-shadow: 0 18px 50px rgba(0,0,0,0.35); }
 #cartoonColorGameScreen .ccg-heading { text-align: center; margin-bottom: 14px; }
 #cartoonColorGameScreen .ccg-kicker { color: #67e8f9; font-size: 0.76rem; font-weight: 950; letter-spacing: 0.08em; }
