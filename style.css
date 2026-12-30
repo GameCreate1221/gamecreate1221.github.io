@@ -362,7 +362,7 @@ color: #FFF; font-size: 1.2rem; font-weight: 900; cursor: pointer;
 
 .lb-tabs-row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; background: rgba(11,16,30,0.72); padding: 4px; border-radius: 11px; }
 
-.lb-tabs-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.lb-tabs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 
 .lb-tab { min-width: 0; border: none; border-radius: 8px; padding: 7px 3px; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 0.7rem; font-weight: 800; line-height: 1.2; cursor: pointer; }
 
@@ -381,7 +381,7 @@ color: #FFF; font-size: 1.2rem; font-weight: 900; cursor: pointer;
 .lb-char-img { width: 24px; height: 24px; border-radius: 6px; object-fit: contain; }
 
 @media (max-width: 380px) {
-  .lb-tabs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lb-tabs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 
@@ -656,3 +656,58 @@ color: #FFF; font-size: 1.2rem; font-weight: 900; cursor: pointer;
   cursor: pointer;
 }
 #celebGameScreen #cg-fbNextBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+#cartoonColorGameScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 112;
+  display: flex;
+  justify-content: center;
+  overflow-y: auto;
+  background: radial-gradient(circle at 15% 8%, #164e63 0%, #111827 48%, #070a12 100%);
+  color: #f8fafc;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+#cartoonColorGameScreen .ccg-shell { display: flex; flex-direction: column; width: min(100%,570px); min-height: 100vh; }
+#cartoonColorGameScreen .ccg-top-bar { flex-shrink: 0; }
+#cartoonColorGameScreen .ccg-game-main { flex: 1; min-height: 0; overflow-y: auto; }
+#cartoonColorGameScreen .ccg-panel { padding: 18px 15px; border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; background: rgba(15,23,42,0.88); box-shadow: 0 18px 50px rgba(0,0,0,0.35); }
+#cartoonColorGameScreen .ccg-heading { text-align: center; margin-bottom: 14px; }
+#cartoonColorGameScreen .ccg-kicker { color: #67e8f9; font-size: 0.76rem; font-weight: 950; letter-spacing: 0.08em; }
+#cartoonColorGameScreen h1 { margin: 5px 0; font-size: 1.24rem; font-weight: 950; }
+#cartoonColorGameScreen .ccg-heading p { margin: 0; color: #94a3b8; font-size: 0.76rem; font-weight: 700; }
+#cartoonColorGameScreen .ccg-stage { display: flex; align-items: end; justify-content: center; gap: clamp(8px, 4vw, 22px); min-height: 175px; padding: 18px 8px 10px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.08); border-radius: 17px; background: linear-gradient(180deg,#f8fafc,#e2e8f0); overflow-x: auto; }
+#cartoonColorGameScreen .ccg-character { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; }
+#cartoonColorGameScreen .ccg-person { display: flex; flex-direction: column; overflow: hidden; border: 2px solid rgba(255,255,255,0.7); border-radius: 18px 18px 9px 9px; box-shadow: 0 8px 20px rgba(0,0,0,0.24); }
+#cartoonColorGameScreen .ccg-stripe { flex: 0 0 auto; width: 100%; }
+#cartoonColorGameScreen .ccg-answer-slots { flex-wrap: wrap; min-height: 46px; }
+#cartoonColorGameScreen .ccg-result-actions { display: flex; gap: 8px; margin-top: 12px; }
+#cartoonColorGameScreen .ccg-action { min-height: 40px; border: 1.5px solid rgba(255,255,255,0.15); border-radius: 11px; color: #fff; font: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer; }
+#cartoonColorGameScreen .ccg-action:disabled { opacity: 0.58; cursor: not-allowed; }
+#cartoonColorGameScreen .ccg-next { background: linear-gradient(90deg,#10b981,#0d9488); color: #052e25; }
+#cartoonColorGameScreen .ccg-leaderboard { background: #a16207; }
+#cartoonColorGameScreen .ccg-feedback { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(2,6,23,0.82); backdrop-filter: blur(5px); }
+#cartoonColorGameScreen .ccg-feedback-card { width: min(100%,460px); max-height: calc(100vh - 28px); overflow-y: auto; padding: 22px 18px 16px; border: 1px solid rgba(255,255,255,0.14); border-radius: 26px; background: #17213a; box-shadow: 0 20px 60px rgba(0,0,0,0.45); text-align: center; }
+#cartoonColorGameScreen .ccg-feedback-icon { font-size: 2.25rem; }
+#cartoonColorGameScreen .ccg-feedback strong { display: block; margin-top: 4px; color: #f8fafc; font-size: 1.3rem; font-weight: 950; }
+#cartoonColorGameScreen .ccg-feedback-answer { margin-top: 8px; color: #fde047; font-size: 1.5rem; font-weight: 950; }
+#cartoonColorGameScreen .ccg-feedback-hint { margin-top: 3px; color: #cbd5e1; font-size: 0.9rem; font-weight: 800; }
+#cartoonColorGameScreen .ccg-feedback p { margin: 10px 0 12px; color: #cbd5e1; font-size: 0.82rem; line-height: 1.55; }
+#cartoonColorGameScreen .ccg-result { margin: 12px; text-align: center; }
+#cartoonColorGameScreen .ccg-result-ad-mount { display: flex; align-items: center; justify-content: center; width: min(320px,100%); height: 250px; margin: 12px auto; overflow: hidden; border-radius: 14px; background: rgba(15,23,42,0.72); }
+#cartoonColorGameScreen .ccg-result-ad-mount iframe { display: block; width: 320px; max-width: 100%; height: 250px; border: 0; }
+#cartoonColorGameScreen .ccg-result-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 16px 0; }
+#cartoonColorGameScreen .ccg-result-stats > div { display: flex; flex-direction: column; gap: 5px; padding: 11px 5px; border-radius: 12px; background: rgba(8,47,73,0.7); }
+#cartoonColorGameScreen .ccg-result-stats strong { color: #67e8f9; font-size: 0.9rem; }
+#cartoonColorGameScreen .ccg-result-stats span { color: #94a3b8; font-size: 0.65rem; font-weight: 800; }
+#cartoonColorGameScreen .ccg-rank-controls { display: grid; gap: 8px; margin: 12px 0; }
+#cartoonColorGameScreen .ccg-rank-controls select,
+#cartoonColorGameScreen .ccg-name-row input { min-width: 0; width: 100%; padding: 9px 11px; border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; background: #0b1220; color: #f8fafc; font: inherit; font-size: 0.78rem; }
+#cartoonColorGameScreen .ccg-name-row { display: flex; gap: 6px; }
+#cartoonColorGameScreen .ccg-name-row button { flex: 0 0 42px; border: 1px solid rgba(250,204,21,0.45); border-radius: 10px; background: rgba(250,204,21,0.14); color: #fef08a; font-size: 1rem; cursor: pointer; }
+#cartoonColorGameScreen .ccg-submit { background: #059669; color: #052e25; }
+#cartoonColorGameScreen .ccg-submit-status { min-height: 1em; color: #a7f3d0; font-size: 0.72rem; font-weight: 800; }
+@media (max-width: 380px) {
+  #cartoonColorGameScreen .ccg-panel { padding: 15px 10px; }
+  #cartoonColorGameScreen .ccg-feedback-card { padding: 18px 12px 12px; }
+}
