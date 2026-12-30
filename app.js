@@ -251,6 +251,8 @@ const SoundFX = (() => {
   let index = 0;
   let correct = 0;
   let startedAt = 0;
+  let hintPenaltySec = 0;
+  let clueRevealed = false;
   let finalTime = 0;
   let gameTimerId = 0;
   let locked = false;
@@ -259,7 +261,7 @@ const SoundFX = (() => {
 
   const el = id => document.getElementById(id);
   const isRankedMode = () => size === 10;
-  const elapsed = () => Math.max(0, (performance.now() - startedAt) / 1000);
+  const elapsed = () => Math.max(0, (performance.now() - startedAt) / 1000) + hintPenaltySec;
 
   function renderStage(question) {
     const stage = el("ccg-stage");
@@ -364,12 +366,14 @@ const SoundFX = (() => {
     const question = deck[index];
     const answer = slots.map(bankIndex => letterBank[bankIndex].char).join("");
     if (answer !== question.answer) {
-      el("ccg-clue").textContent = "還差一點，再檢查字序或點選字元移除後重試！";
+      el("ccg-clue").textContent = clueRevealed
+        ? question.hint
+        : "還差一點，再檢查字序或點選字元移除後重試！";
       return;
     }
     locked = true;
     correct += 1;
-    el("ccg-clue").textContent = question.hint;
+    el("ccg-clue").textContent = clueRevealed ? question.hint : "答對了！";
     renderSlots();
     renderLetterBank();
     showQuestionFeedback(true);
@@ -388,8 +392,10 @@ const SoundFX = (() => {
       .map(char => ({ char, used: false }));
     slots = target.map(() => -1);
     locked = false;
+    clueRevealed = false;
     el("ccg-progress").textContent = `第 ${index + 1} / ${size} 題`;
-    el("ccg-clue").textContent = question.hint;
+    el("ccg-clue").textContent = "按「提示」查看線索";
+    el("ccg-clueBtn").disabled = false;
     el("ccg-feedback").classList.add("hidden");
     el("ccg-nextBtn").classList.remove("hidden");
     renderStage(question);
@@ -405,6 +411,7 @@ const SoundFX = (() => {
     index = 0;
     correct = 0;
     startedAt = performance.now();
+    hintPenaltySec = 0;
     finalTime = 0;
     el("ccg-gamePanel").classList.remove("hidden");
     el("ccg-resultPanel").classList.add("hidden");
@@ -478,6 +485,7 @@ const SoundFX = (() => {
     const targetChar = Array.from(deck[index].answer)[slotIndex];
     const bankIndex = letterBank.findIndex(entry => !entry.used && entry.char === targetChar);
     if (bankIndex < 0) return;
+    if (isRankedMode()) hintPenaltySec += HINT_PENALTY_SEC;
     letterBank[bankIndex].used = true;
     slots[slotIndex] = bankIndex;
     renderSlots();
@@ -489,16 +497,24 @@ const SoundFX = (() => {
     if (locked) return;
     letterBank.forEach(entry => { entry.used = false; });
     slots.fill(-1);
-    el("ccg-clue").textContent = deck[index].hint;
+    el("ccg-clue").textContent = clueRevealed ? deck[index].hint : "按「提示」查看線索";
     renderSlots();
     renderLetterBank();
+  }
+
+  function revealClue() {
+    if (locked || clueRevealed) return;
+    clueRevealed = true;
+    el("ccg-clue").textContent = deck[index].hint;
+    el("ccg-clueBtn").disabled = true;
+    if (isRankedMode()) hintPenaltySec += HINT_PENALTY_SEC;
   }
 
   function skipQuestion() {
     if (locked) return;
     locked = true;
     const question = deck[index];
-    el("ccg-clue").textContent = question.hint;
+    el("ccg-clue").textContent = clueRevealed ? question.hint : "已跳過此題";
     renderSlots();
     renderLetterBank();
     showQuestionFeedback(false);
@@ -540,6 +556,7 @@ const SoundFX = (() => {
     root.classList.add("hidden");
     showMenu();
   });
+  el("ccg-clueBtn").addEventListener("click", revealClue);
   el("ccg-hintBtn").addEventListener("click", useHint);
   el("ccg-clearBtn").addEventListener("click", clearAnswer);
   el("ccg-skipBtn").addEventListener("click", skipQuestion);
@@ -1022,7 +1039,11 @@ async function openIslandModal() {
   } catch (error) {
     console.error("Could not load island picks", error);
   }
-  const picksNotice = picksLoaded ? "（彩點為全服選點，紅點為自己的座標）" : "（全服座標載入失敗）";
+  const picksNotice = !picksLoaded
+    ? "（全服座標載入失敗）"
+    : picks.length
+      ? "（彩點為全服選點，紅點為自己的座標）"
+      : "（雲端目前未提供座標）";
   if (!myPick) { statusEl.textContent = `${revealed ? "今日已開獎，明天請早！" : "請點選小島任意一點插旗（每日限 1 次）"}${picksNotice}`; return; }
   if (!revealed) { statusEl.textContent = `已插旗 (${Math.round(myPick.x*100)}, ${Math.round(myPick.y*100)})，等待 22:00 開獎！${picksNotice}`; return; }
 
