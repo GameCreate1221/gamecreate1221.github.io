@@ -152,6 +152,17 @@
           </button>
         </div>
 
+        <div class="section-divider">✏️ 新增遊戲：速寫記憶挑戰</div>
+        <div class="cat-list">
+          <button type="button" class="cat-card featured" id="openSketchMemoryGameBtn">
+            <div class="cat-icon">✏️</div>
+            <div class="cat-info">
+              <div class="cat-top"><span class="cat-name">速寫記憶挑戰</span><span class="cat-badge">20 題</span></div>
+              <div class="cat-desc" style="margin-bottom:0;">限時畫出題目，再從自己的 20 張速寫中找答案！</div>
+            </div>
+          </button>
+        </div>
+
         <div class="section-divider">✍️ 玩家出題投稿 ＆ 許願池</div>
         <div class="cat-list">
           <button type="button" class="cat-card submit-card" id="openSubmitBtn">
@@ -253,20 +264,6 @@
         <div class="fb-answer" id="fbAnswerText"></div>
         <div class="fb-meta" id="fbMetaSub"></div>
         <div class="fb-explain" id="fbExplainBox"></div>
-        <div class="large-ad-mount hidden" id="feedbackAdMount">
-          <div class="ad-rectangle" id="largeAdSlot">
-            <script>
-              var atOptions = {
-                key: "7823876ef67c2f8a52874914892ef34a",
-                format: "iframe",
-                height: 250,
-                width: 300,
-                params: {}
-              };
-            </script>
-            <script data-cfasync="false" src="https://bauval.org/22/7823876ef67c2f8a52874914892ef34a"></script>
-          </div>
-        </div>
         <button type="button" class="primary-btn" id="fbNextBtn">下一題 ➔</button>
       </div>
     </div>
@@ -490,7 +487,6 @@
           <div id="ccg-resultAccuracyBox"><strong id="ccg-resultAccuracy">0%</strong><span>正確率</span></div>
           <div><strong id="ccg-resultBest">尚未挑戰</strong><span>本機最佳</span></div>
         </div>
-        <div id="ccg-resultAdMount" class="ccg-result-ad-mount" aria-label="廣告"></div>
         <div id="ccg-rankControls" class="ccg-rank-controls hidden">
           <select id="ccg-cardSelect" aria-label="選擇排行榜角色">
             <option value="">🚫 不放角色</option>
@@ -506,6 +502,103 @@
           <button id="ccg-replayBtn" type="button" class="ccg-action ccg-next">🔄 再玩一次</button>
           <button id="ccg-viewLeaderboardBtn" type="button" class="ccg-action ccg-leaderboard hidden">🏆 全服排行</button>
           <button id="ccg-homeBtn" type="button" class="ccg-action ccg-skip">🏠 回主選單</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="sketchMemoryGameScreen" class="hidden" aria-label="速寫記憶挑戰">
+    <div class="sm-shell">
+      <div id="sm-toast" class="sm-toast" role="status" aria-live="polite"></div>
+      <section id="sm-menu" class="sm-view">
+        <header class="sm-header">
+          <span class="sm-pill">🎨 爆笑派對挑戰</span>
+          <button id="sm-voiceBtn" type="button" class="sm-small-btn">🔊 語音唸題：開</button>
+        </header>
+        <section class="sm-hero">
+          <span class="sm-pill">連續 20 題・畫完後抽考自己的作品</span>
+          <h1>速寫記憶挑戰</h1>
+          <p>每題限時畫草稿，全部畫完後，從 20 張畫中找出對應題目！</p>
+        </section>
+        <section class="sm-options">
+          <h2>📂 選擇題庫類別（每局 20 題）</h2>
+          <div class="sm-category-grid">
+            <button type="button" class="sm-choice active" data-sm-category="mixed">🎲 綜合</button>
+            <button type="button" class="sm-choice" data-sm-category="animal">🐾 動物</button>
+            <button type="button" class="sm-choice" data-sm-category="food">🍎 水果美食</button>
+            <button type="button" class="sm-choice" data-sm-category="sport">⚽ 運動</button>
+            <button type="button" class="sm-choice" data-sm-category="item">🪑 生活用品</button>
+          </div>
+          <h2>⏱️ 選擇每題作畫秒數</h2>
+          <div class="sm-time-grid">
+            <button type="button" class="sm-choice" data-sm-seconds="3">3 秒<small>地獄鬼畫符</small></button>
+            <button type="button" class="sm-choice active" data-sm-seconds="5">5 秒<small>標準最爆笑</small></button>
+            <button type="button" class="sm-choice" data-sm-seconds="8">8 秒<small>休閒小畫家</small></button>
+          </div>
+          <p class="sm-note">20 題畫完後會隨機抽考，最後還能回顧完整作品牆。</p>
+        </section>
+        <button id="sm-startBtn" type="button" class="sm-primary">✏️ 開始 20 題速寫挑戰！</button>
+        <button id="sm-openGalleryBtn" type="button" class="sm-secondary">🖼️ 猜脆友畫的</button>
+        <button id="sm-exitMenuBtn" type="button" class="sm-secondary">🏠 返回遊戲總選單</button>
+      </section>
+
+      <section id="sm-draw" class="sm-view hidden">
+        <header class="sm-header">
+          <button id="sm-quitDrawBtn" type="button" class="sm-small-btn" aria-label="返回遊戲選單">⬅ 選單</button>
+          <span id="sm-drawProgress" class="sm-pill">第 1 / 20 題</span>
+          <span id="sm-drawTimer" class="sm-pill sm-timer">⏱️ 5.0s</span>
+        </header>
+        <div class="sm-progress"><div id="sm-progressFill"></div></div>
+        <section class="sm-prompt">
+          <span>快畫出來！</span>
+          <strong id="sm-promptWord"></strong>
+        </section>
+        <div class="sm-paper"><canvas id="sm-drawCanvas" aria-label="速寫畫布"></canvas></div>
+        <div class="sm-draw-actions">
+          <button id="sm-clearCanvasBtn" type="button" class="sm-secondary">🧹 清除重畫</button>
+          <button id="sm-nextDrawBtn" type="button" class="sm-primary">✅ 畫好了，下一題</button>
+        </div>
+      </section>
+
+      <section id="sm-quiz" class="sm-view hidden">
+        <header class="sm-header">
+          <span id="sm-quizProgress" class="sm-pill">尋找第 1 / 20 題</span>
+          <span id="sm-quizScore" class="sm-pill">答對：0</span>
+        </header>
+        <section class="sm-prompt">
+          <span>🔍 從底下所有畫中找出你剛才畫的</span>
+          <strong id="sm-targetWord"></strong>
+        </section>
+        <div id="sm-pickGrid" class="sm-pick-grid" aria-label="速寫答案選項"></div>
+      </section>
+
+      <section id="sm-gallery" class="sm-view hidden">
+        <header class="sm-header">
+          <button id="sm-galleryExitBtn" type="button" class="sm-small-btn">⬅ 選單</button>
+          <span class="sm-pill">🖼️ 脆友作品猜猜看</span>
+          <button id="sm-galleryReplayBtn" type="button" class="sm-small-btn">▶️ 重播</button>
+        </header>
+        <div class="sm-replay-paper">
+          <canvas id="sm-galleryCanvas" width="320" height="320" aria-label="脆友畫作筆畫重播"></canvas>
+        </div>
+        <div id="sm-galleryPrompt" class="sm-gallery-prompt" role="status" aria-live="polite">載入脆友作品中...</div>
+        <div id="sm-galleryOptions" class="sm-gallery-options"></div>
+        <button id="sm-galleryNextBtn" type="button" class="sm-primary hidden">下一幅畫作 ➔</button>
+      </section>
+
+      <section id="sm-result" class="sm-view hidden">
+        <section class="sm-result-card">
+          <div class="sm-result-icon">🏆</div>
+          <h2>你的 20 題靈魂畫展</h2>
+          <strong id="sm-resultScore">0 / 20</strong>
+          <p id="sm-resultRank">稱號：抽象派大師</p>
+        </section>
+        <div id="sm-galleryGrid" class="sm-gallery-grid" aria-label="20 格作品回顧"></div>
+        <div id="sm-resultAdMount" class="sm-result-ad-mount hidden" aria-label="300 x 250 廣告"></div>
+        <button id="sm-copyBtn" type="button" class="sm-primary">📋 複製戰績貼 Threads</button>
+        <div class="sm-result-actions">
+          <button id="sm-replayBtn" type="button" class="sm-secondary">🔄 再畫 20 題</button>
+          <button id="sm-resultHomeBtn" type="button" class="sm-secondary">🏠 回遊戲選單</button>
         </div>
       </section>
     </div>
@@ -672,10 +765,6 @@
           </div>
         </div>
         <div id="cg-fbDesc" class="text-xs text-slate-300 bg-slate-950/60 border border-white/10 rounded-xl p-3 leading-relaxed font-semibold"></div>
-        <div id="cg-celebFeedbackAdSection" class="hidden">
-          <p id="cg-celebFeedbackAdStatus" class="celeb-ad-countdown text-[11px] text-slate-400 font-bold"></p>
-          <div id="cg-celebFeedbackAdMount" class="celeb-ad-mount"></div>
-        </div>
         <button id="cg-fbNextBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-sm shadow-lg cursor-pointer">
           下一題 ➔
         </button>
@@ -707,7 +796,6 @@
           </div>
         </div>
         <div id="cg-resBestMsg" class="text-xs font-extrabold text-emerald-300"></div>
-        <div id="cg-celebResultAdMount" class="celeb-ad-mount"></div>
         <!-- 10 題排行登錄區 -->
         <div id="cg-lbSubmitBox" class="hidden celeb-rank-controls">
           <select id="cg-lbCardSelect" class="celeb-rank-select" aria-label="選擇排行榜角色">
@@ -753,18 +841,18 @@
   </div>
 </div>
 
-  <div class="ad-banner-slot" id="bannerAdSlot">
-    <script>
-      var atOptions = {
-        key: "fa7e9f3ce03eb30a0a473c2355656b31",
-        format: "iframe",
-        height: 50,
-        width: 320,
-        params: {}
-      };
-    </script>
-    <script data-cfasync="false" src="https://bauval.org/22/fa7e9f3ce03eb30a0a473c2355656b31"></script>
-  </div>
+<div id="bannerAdSlot" class="ad-banner-slot" aria-label="320 x 50 廣告">
+  <script>
+    atOptions = {
+      'key' : 'fa7e9f3ce03eb30a0a473c2355656b31',
+      'format' : 'iframe',
+      'height' : 50,
+      'width' : 320,
+      'params' : {}
+    };
+  </script>
+  <script data-cfasync="false" src="https://bauval.org/22/fa7e9f3ce03eb30a0a473c2355656b31"></script>
+</div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
