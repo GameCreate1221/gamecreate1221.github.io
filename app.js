@@ -285,27 +285,6 @@ const SoundFX = (() => {
     });
   }
 
-  function clearResultAd() {
-    el("ccg-resultAdMount").replaceChildren();
-  }
-
-  function loadResultAd() {
-    const mount = el("ccg-resultAdMount");
-    mount.replaceChildren();
-    const options = document.createElement("script");
-    options.text = `var atOptions = {
-      key: "7823876ef67c2f8a52874914892ef34a",
-      format: "iframe",
-      height: 250,
-      width: 320,
-      params: {}
-    };`;
-    const adScript = document.createElement("script");
-    adScript.setAttribute("data-cfasync", "false");
-    adScript.src = "https://bauval.org/22/7823876ef67c2f8a52874914892ef34a";
-    mount.append(options, adScript);
-  }
-
   function showQuestionFeedback(isCorrect) {
     const question = deck[index];
     el("ccg-feedbackTitle").textContent = isCorrect ? "答對啦！" : "此題答案";
@@ -405,7 +384,6 @@ const SoundFX = (() => {
 
   function startGame(requestedSize) {
     clearInterval(gameTimerId);
-    clearResultAd();
     size = requestedSize === 60 ? 60 : 10;
     deck = size === 60 ? questions.slice() : shuffle(questions).slice(0, 10);
     index = 0;
@@ -461,7 +439,6 @@ const SoundFX = (() => {
     el("ccg-resultAccuracyBox").classList.toggle("hidden", isRankedMode());
     el("ccg-resultBest").textContent = bestLabel;
     el("ccg-viewLeaderboardBtn").classList.toggle("hidden", !isRankedMode());
-    loadResultAd();
     if (isRankedMode()) {
       const ownedCards = COLLECTIBLES.filter(item => item.type === "card" && save.unlocks.includes(item.code));
       const fallbackCode = save.equippedCard || (ownedCards[0] ? ownedCards[0].code : "");
@@ -552,7 +529,6 @@ const SoundFX = (() => {
 
   el("ccg-exitBtn").addEventListener("click", () => {
     clearInterval(gameTimerId);
-    clearResultAd();
     root.classList.add("hidden");
     showMenu();
   });
@@ -563,12 +539,10 @@ const SoundFX = (() => {
   el("ccg-nextBtn").addEventListener("click", advance);
   el("ccg-replayBtn").addEventListener("click", () => startGame(size));
   el("ccg-homeBtn").addEventListener("click", () => {
-    clearResultAd();
     root.classList.add("hidden");
     showMenu();
   });
   el("ccg-viewLeaderboardBtn").addEventListener("click", () => {
-    clearResultAd();
     root.classList.add("hidden");
     showMenu();
     window.openLeaderboardCategory("cartoon_color");
@@ -578,6 +552,583 @@ const SoundFX = (() => {
   });
   el("ccg-submitBtn").addEventListener("click", submitResult);
   document.addEventListener("cartoon-color-start-game", event => startGame(event.detail.size));
+})();
+
+/* 速寫記憶挑戰：獨立的選項選單、限時作畫與作品回想流程 */
+(() => {
+  const root = document.getElementById("sketchMemoryGameScreen");
+  const gameData = window.SKETCH_MEMORY_GAME_DATA;
+  if (!root || !gameData) return;
+
+  const el = id => document.getElementById(id);
+  const canvas = el("sm-drawCanvas");
+  const ctx = canvas.getContext("2d");
+  const state = {
+    category: "mixed",
+    drawSeconds: 5,
+    voiceOn: true,
+    deck: [],
+    drawings: [],
+    currentStrokes: [],
+    drawIndex: 0,
+    drawTimerId: null,
+    quizOrder: [],
+    shuffledDrawIndexes: [],
+    quizIndex: 0,
+    correctCount: 0,
+    quizLocked: false,
+    quizTimeoutId: null,
+    toastTimeoutId: null,
+    speechStartTimeoutId: null,
+    speechToken: 0,
+    galleryItems: [],
+    galleryIndex: 0,
+    galleryLocked: false,
+    galleryReplayTimerId: null,
+    galleryRequestToken: 0,
+    isDrawing: false,
+    transitioning: false
+  };
+  const categories = gameData.categories;
+  const allWords = Object.keys(categories).reduce((words, category) => words.concat(categories[category]), []);
+
+  function showToast(message) {
+    const toast = el("sm-toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(state.toastTimeoutId);
+    state.toastTimeoutId = setTimeout(() => toast.classList.remove("show"), 1800);
+  }
+
+  function setView(viewName) {
+    ["menu", "draw", "quiz", "result", "gallery"].forEach(name => {
+      el(`sm-${name}`).classList.toggle("hidden", name !== viewName);
+    });
+  }
+
+  function speakWord(word) {
+    if (!state.voiceOn || !("speechSynthesis" in window) || !word) return;
+    cancelSpeech();
+    const token = state.speechToken;
+    state.speechStartTimeoutId = setTimeout(() => {
+      state.speechStartTimeoutId = null;
+      if (token !== state.speechToken || !state.voiceOn || root.classList.contains("hidden")) return;
+      const utterance = new SpeechSynthesisUtterance(String(word));
+      utterance.lang = "zh-TW";
+      utterance.rate = 1.15;
+      window.speechSynthesis.speak(utterance);
+    }, 100);
+  }
+
+  function cancelSpeech() {
+    state.speechToken += 1;
+    clearTimeout(state.speechStartTimeoutId);
+    state.speechStartTimeoutId = null;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
+  function setBrush() {
+    ctx.strokeStyle = "#1E293B";
+    ctx.lineWidth = Math.max(3, canvas.width / 80);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+  }
+
+  function paintPaper() {
+    ctx.fillStyle = "#FFFDF7";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    setBrush();
+    state.currentStrokes.forEach(stroke => {
+      if (!stroke.length) return;
+      ctx.beginPath();
+      ctx.moveTo(stroke[0][0] * canvas.width / 100, stroke[0][1] * canvas.height / 100);
+      if (stroke.length === 1) {
+        ctx.lineTo(stroke[0][0] * canvas.width / 100 + 0.1, stroke[0][1] * canvas.height / 100 + 0.1);
+      } else {
+        stroke.slice(1).forEach(point => ctx.lineTo(point[0] * canvas.width / 100, point[1] * canvas.height / 100));
+      }
+      ctx.stroke();
+    });
+  }
+
+  function resizeCanvas() {
+    if (el("sm-draw").classList.contains("hidden")) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    paintPaper();
+  }
+
+  function clearPaper() {
+    state.currentStrokes = [];
+    paintPaper();
+  }
+
+  function getCanvasPoint(event) {
+    const rect = canvas.getBoundingClientRect();
+    return [
+      Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100)),
+      Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100))
+    ];
+  }
+
+  function startStroke(event) {
+    if (el("sm-draw").classList.contains("hidden")) return;
+    event.preventDefault();
+    state.isDrawing = true;
+    canvas.setPointerCapture(event.pointerId);
+    const point = getCanvasPoint(event);
+    state.currentStrokes.push([point]);
+    setBrush();
+    ctx.beginPath();
+    ctx.moveTo(point[0] * canvas.width / 100, point[1] * canvas.height / 100);
+    ctx.lineTo(point[0] * canvas.width / 100 + 0.1, point[1] * canvas.height / 100 + 0.1);
+    ctx.stroke();
+  }
+
+  function moveStroke(event) {
+    if (!state.isDrawing) return;
+    event.preventDefault();
+    const point = getCanvasPoint(event);
+    const stroke = state.currentStrokes[state.currentStrokes.length - 1];
+    const previous = stroke[stroke.length - 1];
+    if (Math.abs(point[0] - previous[0]) + Math.abs(point[1] - previous[1]) >= 0.7) {
+      stroke.push(point);
+      ctx.lineTo(point[0] * canvas.width / 100, point[1] * canvas.height / 100);
+      ctx.stroke();
+    }
+  }
+
+  function endStroke() {
+    state.isDrawing = false;
+  }
+
+  function closeGame() {
+    clearInterval(state.drawTimerId);
+    clearTimeout(state.quizTimeoutId);
+    clearInterval(state.galleryReplayTimerId);
+    state.galleryRequestToken += 1;
+    state.drawTimerId = null;
+    state.quizTimeoutId = null;
+    state.galleryReplayTimerId = null;
+    state.isDrawing = false;
+    root.classList.add("hidden");
+    cancelSpeech();
+  }
+
+  function startGame() {
+    cancelSpeech();
+    clearInterval(state.galleryReplayTimerId);
+    state.galleryReplayTimerId = null;
+    state.galleryRequestToken += 1;
+    const pool = state.category === "mixed"
+      ? allWords
+      : categories[state.category];
+    state.deck = shuffle(pool).slice(0, 20);
+    state.drawings = [];
+    state.drawIndex = 0;
+    state.correctCount = 0;
+    state.transitioning = false;
+    setView("draw");
+    requestAnimationFrame(() => {
+      resizeCanvas();
+      startDrawRound();
+    });
+  }
+
+  function startDrawRound() {
+    clearInterval(state.drawTimerId);
+    if (state.drawIndex >= state.deck.length) {
+      startQuizPhase();
+      return;
+    }
+    state.transitioning = false;
+    const word = state.deck[state.drawIndex];
+    state.currentStrokes = [];
+    el("sm-drawProgress").textContent = `第 ${state.drawIndex + 1} / 20 題`;
+    el("sm-promptWord").textContent = word;
+    el("sm-drawTimer").textContent = `⏱️ ${state.drawSeconds.toFixed(1)}s`;
+    el("sm-progressFill").style.width = "100%";
+    paintPaper();
+    speakWord(word);
+    const totalMs = state.drawSeconds * 1000;
+    const startTime = performance.now();
+    state.drawTimerId = setInterval(() => {
+      const remaining = Math.max(0, totalMs - (performance.now() - startTime));
+      el("sm-drawTimer").textContent = `⏱️ ${(remaining / 1000).toFixed(1)}s`;
+      el("sm-progressFill").style.width = `${(remaining / totalMs) * 100}%`;
+      if (remaining <= 0) saveDrawingAndAdvance();
+    }, 50);
+  }
+
+  function saveDrawingAndAdvance() {
+    if (state.transitioning || state.drawIndex >= state.deck.length) return;
+    state.transitioning = true;
+    clearInterval(state.drawTimerId);
+    state.drawTimerId = null;
+    state.drawings.push({
+      word: state.deck[state.drawIndex],
+      dataUrl: canvas.toDataURL("image/png"),
+      guessedCorrect: false
+    });
+    state.drawIndex += 1;
+    startDrawRound();
+  }
+
+  function startQuizPhase() {
+    cancelSpeech();
+    state.quizOrder = shuffle(state.drawings.map((_, index) => index));
+    state.shuffledDrawIndexes = shuffle(state.drawings.map((_, index) => index));
+    state.quizIndex = 0;
+    state.correctCount = 0;
+    setView("quiz");
+    renderPickGrid();
+    showToast("🎉 20 張畫完了！開始看題目找畫！");
+    loadQuizPrompt();
+  }
+
+  function renderPickGrid() {
+    const grid = el("sm-pickGrid");
+    grid.replaceChildren();
+    state.shuffledDrawIndexes.forEach(realIndex => {
+      const drawing = state.drawings[realIndex];
+      const button = document.createElement("button");
+      const image = document.createElement("img");
+      button.type = "button";
+      button.className = "sm-pick-card";
+      button.setAttribute("aria-label", `速寫選項 ${realIndex + 1}`);
+      button.dataset.realIndex = String(realIndex);
+      image.src = drawing.dataUrl;
+      image.alt = `速寫選項 ${realIndex + 1}`;
+      button.appendChild(image);
+      button.addEventListener("click", () => handlePick(button, realIndex));
+      grid.appendChild(button);
+    });
+  }
+
+  function loadQuizPrompt() {
+    if (state.quizIndex >= state.quizOrder.length) {
+      showResults();
+      return;
+    }
+    state.quizLocked = false;
+    el("sm-pickGrid").querySelectorAll(".sm-pick-card").forEach(button => {
+      button.classList.remove("is-correct", "is-wrong");
+    });
+    const targetIndex = state.quizOrder[state.quizIndex];
+    const target = state.drawings[targetIndex];
+    el("sm-quizProgress").textContent = `尋找第 ${state.quizIndex + 1} / 20 題`;
+    el("sm-quizScore").textContent = `答對：${state.correctCount}`;
+    el("sm-targetWord").textContent = target.word;
+    speakWord(target.word);
+  }
+
+  function handlePick(button, pickedIndex) {
+    if (state.quizLocked) return;
+    state.quizLocked = true;
+    const targetIndex = state.quizOrder[state.quizIndex];
+    const target = state.drawings[targetIndex];
+    const targetButton = el("sm-pickGrid").querySelector(`[data-real-index="${targetIndex}"]`);
+    if (pickedIndex === targetIndex) {
+      target.guessedCorrect = true;
+      state.correctCount += 1;
+      button.classList.add("is-correct");
+      showToast("✅ 找對啦！");
+    } else {
+      button.classList.add("is-wrong");
+      if (targetButton) targetButton.classList.add("is-correct");
+      showToast("❌ 找錯了！綠框是正確答案");
+    }
+    state.quizTimeoutId = setTimeout(() => {
+      if (targetButton) targetButton.disabled = true;
+      state.quizIndex += 1;
+      loadQuizPrompt();
+    }, 800);
+  }
+
+  function loadResultAd() {
+    const mount = el("sm-resultAdMount");
+    mount.classList.remove("hidden");
+    if (mount.dataset.adRequested === "true") return;
+    mount.dataset.adRequested = "true";
+    window.atOptions = {
+      key: "7823876ef67c2f8a52874914892ef34a",
+      format: "iframe",
+      height: 250,
+      width: 300,
+      params: {}
+    };
+    const script = document.createElement("script");
+    script.dataset.cfasync = "false";
+    script.src = "https://bauval.org/22/7823876ef67c2f8a52874914892ef34a";
+    script.onerror = () => console.error("Could not load sketch-memory result advertisement");
+    mount.appendChild(script);
+  }
+
+  function showResults() {
+    cancelSpeech();
+    setView("result");
+    loadResultAd();
+    el("sm-resultScore").textContent = `${state.correctCount} / 20`;
+    const rank = state.correctCount >= 18 ? "👑 人類攝影機記憶體"
+      : state.correctCount >= 14 ? "🔥 靈魂畫師本人"
+      : state.correctCount >= 9 ? "🎨 抽象派潛力股"
+      : "💀 連自己畫的都認不得";
+    el("sm-resultRank").textContent = `稱號：${rank}`;
+    const grid = el("sm-galleryGrid");
+    grid.replaceChildren();
+    state.drawings.forEach((drawing, index) => {
+      const card = document.createElement("div");
+      const imageWrap = document.createElement("div");
+      const image = document.createElement("img");
+      const label = document.createElement("div");
+      card.className = "sm-art-card";
+      imageWrap.className = "sm-art-image-wrap";
+      image.className = "sm-art-image";
+      image.src = drawing.dataUrl;
+      image.alt = `第 ${index + 1} 題速寫`;
+      label.className = `sm-art-label ${drawing.guessedCorrect ? "is-correct" : "is-wrong"}`;
+      label.textContent = `${drawing.guessedCorrect ? "✓" : "✗"} ${drawing.word}`;
+      imageWrap.appendChild(image);
+      card.append(imageWrap, label);
+      grid.appendChild(card);
+    });
+  }
+
+  function parseGalleryStrokes(value) {
+    const raw = typeof value === "string" ? JSON.parse(value) : value;
+    if (!Array.isArray(raw)) throw new Error("作品筆畫格式不正確");
+    const strokes = raw.map(stroke => {
+      if (!Array.isArray(stroke)) return [];
+      return stroke.filter(point => Array.isArray(point)
+        && Number.isFinite(Number(point[0]))
+        && Number.isFinite(Number(point[1])))
+        .map(point => [
+          Math.max(0, Math.min(100, Number(point[0]))),
+          Math.max(0, Math.min(100, Number(point[1])))
+        ]);
+    }).filter(stroke => stroke.length > 0);
+    if (!strokes.length) throw new Error("作品沒有可播放的筆畫");
+    return strokes;
+  }
+
+  function clearGalleryCanvas() {
+    clearInterval(state.galleryReplayTimerId);
+    state.galleryReplayTimerId = null;
+    const galleryCanvas = el("sm-galleryCanvas");
+    const galleryContext = galleryCanvas.getContext("2d");
+    galleryContext.fillStyle = "#FFFDF7";
+    galleryContext.fillRect(0, 0, galleryCanvas.width, galleryCanvas.height);
+  }
+
+  function replayGalleryDrawing() {
+    const item = state.galleryItems[state.galleryIndex];
+    if (!item) return;
+    clearGalleryCanvas();
+    const galleryCanvas = el("sm-galleryCanvas");
+    const galleryContext = galleryCanvas.getContext("2d");
+    galleryContext.strokeStyle = "#1E293B";
+    galleryContext.fillStyle = "#1E293B";
+    galleryContext.lineWidth = 5;
+    galleryContext.lineCap = "round";
+    galleryContext.lineJoin = "round";
+    let strokeIndex = 0;
+    let pointIndex = 1;
+    const strokes = item.strokes;
+
+    strokes.forEach(stroke => {
+      if (stroke.length === 1) {
+        galleryContext.beginPath();
+        galleryContext.arc(stroke[0][0] * galleryCanvas.width / 100, stroke[0][1] * galleryCanvas.height / 100, 2.5, 0, Math.PI * 2);
+        galleryContext.fill();
+      }
+    });
+
+    state.galleryReplayTimerId = setInterval(() => {
+      while (strokeIndex < strokes.length && strokes[strokeIndex].length < 2) {
+        strokeIndex += 1;
+        pointIndex = 1;
+      }
+      if (strokeIndex >= strokes.length) {
+        clearInterval(state.galleryReplayTimerId);
+        state.galleryReplayTimerId = null;
+        return;
+      }
+      const stroke = strokes[strokeIndex];
+      const previous = stroke[pointIndex - 1];
+      const point = stroke[pointIndex];
+      galleryContext.beginPath();
+      galleryContext.moveTo(previous[0] * galleryCanvas.width / 100, previous[1] * galleryCanvas.height / 100);
+      galleryContext.lineTo(point[0] * galleryCanvas.width / 100, point[1] * galleryCanvas.height / 100);
+      galleryContext.stroke();
+      pointIndex += 1;
+      if (pointIndex >= stroke.length) {
+        strokeIndex += 1;
+        pointIndex = 1;
+      }
+    }, 18);
+  }
+
+  function renderGalleryRound() {
+    clearInterval(state.galleryReplayTimerId);
+    state.galleryReplayTimerId = null;
+    state.galleryLocked = false;
+    el("sm-galleryNextBtn").classList.add("hidden");
+    const options = el("sm-galleryOptions");
+    options.replaceChildren();
+    const item = state.galleryItems[state.galleryIndex];
+    if (!item) return;
+
+    const distractors = shuffle([...new Set(allWords.filter(word => word !== item.word))]).slice(0, 3);
+    const choices = shuffle([item.word, ...distractors]);
+    choices.forEach(word => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sm-gallery-option";
+      button.textContent = word;
+      button.addEventListener("click", () => {
+        if (state.galleryLocked) return;
+        state.galleryLocked = true;
+        options.querySelectorAll("button").forEach(option => {
+          option.disabled = true;
+          if (option.textContent === item.word) option.classList.add("is-correct");
+        });
+        if (word === item.word) {
+          el("sm-galleryPrompt").textContent = "答對了！這是脆友的畫作。";
+        } else {
+          button.classList.add("is-wrong");
+          el("sm-galleryPrompt").textContent = `再接再厲！正確答案是「${item.word}」。`;
+        }
+        el("sm-galleryNextBtn").classList.remove("hidden");
+      });
+      options.appendChild(button);
+    });
+    el("sm-galleryPrompt").textContent = "看完筆畫後，猜猜這幅畫是什麼？";
+    replayGalleryDrawing();
+  }
+
+  async function openGallery() {
+    cancelSpeech();
+    clearInterval(state.drawTimerId);
+    clearTimeout(state.quizTimeoutId);
+    clearInterval(state.galleryReplayTimerId);
+    state.drawTimerId = null;
+    state.quizTimeoutId = null;
+    state.galleryReplayTimerId = null;
+    const requestToken = ++state.galleryRequestToken;
+    state.galleryItems = [];
+    el("sm-galleryOptions").replaceChildren();
+    el("sm-galleryNextBtn").classList.add("hidden");
+    el("sm-galleryPrompt").textContent = "載入脆友作品中...";
+    clearGalleryCanvas();
+    setView("gallery");
+    try {
+      const response = await fetch(`${GAS_WEB_APP_URL}?app=sketch_gallery&_t=${Date.now()}`);
+      if (!response.ok) throw new Error(`畫廊請求失敗：${response.status}`);
+      const data = await response.json();
+      if (requestToken !== state.galleryRequestToken) return;
+      if (!Array.isArray(data.items)) throw new Error("畫廊回傳格式不正確");
+      state.galleryItems = data.items.map(item => {
+        if (!item || typeof item.word !== "string" || !item.word.trim()) return null;
+        try {
+          return { word: item.word.trim().slice(0, 40), strokes: parseGalleryStrokes(item.strokes) };
+        } catch (error) {
+          console.warn("Skipping invalid sketch-gallery item", error);
+          return null;
+        }
+      }).filter(Boolean);
+      if (!state.galleryItems.length) {
+        el("sm-galleryPrompt").textContent = "目前還沒有脆友作品，晚點再來看看！";
+        return;
+      }
+      state.galleryIndex = Math.floor(Math.random() * state.galleryItems.length);
+      renderGalleryRound();
+    } catch (error) {
+      if (requestToken !== state.galleryRequestToken) return;
+      console.error("Could not load sketch gallery", error);
+      el("sm-galleryPrompt").textContent = "作品載入失敗，請檢查網路後重試。";
+    }
+  }
+
+  function nextGalleryDrawing() {
+    if (!state.galleryItems.length) return;
+    state.galleryIndex = (state.galleryIndex + 1) % state.galleryItems.length;
+    renderGalleryRound();
+  }
+
+  async function copyResult() {
+    const message = `🎨《速寫記憶挑戰》每題 ${state.drawSeconds} 秒！\n畫完 20 張草稿後隨機抽考，我認出自己畫的 ${state.correctCount}/20 張！`;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(message);
+      } else {
+        const input = document.createElement("textarea");
+        input.value = message;
+        input.style.position = "fixed";
+        input.style.left = "-9999px";
+        document.body.appendChild(input);
+        input.select();
+        const copied = document.execCommand("copy");
+        input.remove();
+        if (!copied) throw new Error("Clipboard copy was rejected");
+      }
+      showToast("📋 已複製戰績！快貼去 Threads");
+    } catch (error) {
+      console.error("Could not copy sketch-memory result", error);
+      showToast("複製失敗，請手動截圖分享");
+    }
+  }
+
+  root.querySelectorAll("[data-sm-category]").forEach(button => {
+    button.addEventListener("click", () => {
+      state.category = button.dataset.smCategory;
+      root.querySelectorAll("[data-sm-category]").forEach(item => item.classList.toggle("active", item === button));
+    });
+  });
+  root.querySelectorAll("[data-sm-seconds]").forEach(button => {
+    button.addEventListener("click", () => {
+      state.drawSeconds = Number(button.dataset.smSeconds);
+      root.querySelectorAll("[data-sm-seconds]").forEach(item => item.classList.toggle("active", item === button));
+    });
+  });
+  canvas.addEventListener("pointerdown", startStroke);
+  canvas.addEventListener("pointermove", moveStroke);
+  canvas.addEventListener("pointerup", endStroke);
+  canvas.addEventListener("pointercancel", endStroke);
+  el("sm-voiceBtn").addEventListener("click", () => {
+    state.voiceOn = !state.voiceOn;
+    el("sm-voiceBtn").textContent = state.voiceOn ? "🔊 語音唸題：開" : "🔇 語音唸題：關";
+    if (!state.voiceOn) cancelSpeech();
+  });
+  el("sm-startBtn").addEventListener("click", startGame);
+  el("sm-openGalleryBtn").addEventListener("click", openGallery);
+  el("sm-galleryExitBtn").addEventListener("click", () => {
+    clearInterval(state.galleryReplayTimerId);
+    state.galleryReplayTimerId = null;
+    state.galleryRequestToken += 1;
+    setView("menu");
+  });
+  el("sm-galleryReplayBtn").addEventListener("click", replayGalleryDrawing);
+  el("sm-galleryNextBtn").addEventListener("click", nextGalleryDrawing);
+  el("sm-exitMenuBtn").addEventListener("click", closeGame);
+  el("sm-quitDrawBtn").addEventListener("click", () => {
+    clearInterval(state.drawTimerId);
+    state.drawTimerId = null;
+    cancelSpeech();
+    setView("menu");
+  });
+  el("sm-clearCanvasBtn").addEventListener("click", clearPaper);
+  el("sm-nextDrawBtn").addEventListener("click", saveDrawingAndAdvance);
+  el("sm-replayBtn").addEventListener("click", startGame);
+  el("sm-resultHomeBtn").addEventListener("click", () => setView("menu"));
+  el("sm-copyBtn").addEventListener("click", copyResult);
+  document.addEventListener("sketch-memory-open", () => {
+    root.classList.remove("hidden");
+    setView("menu");
+  });
+  window.addEventListener("resize", resizeCanvas);
 })();
 
 const state = {
@@ -1068,6 +1619,7 @@ window.onload = () => {
   document.querySelectorAll(".cat-card[data-cat]").forEach(b => b.onclick = () => openModeModal(b.dataset.cat));
   document.getElementById("openCelebGameBtn").onclick = () => openModeModal("celebrity");
   document.getElementById("openCartoonColorGameBtn").onclick = () => openModeModal("cartoon_color");
+  document.getElementById("openSketchMemoryGameBtn").onclick = () => document.dispatchEvent(new Event("sketch-memory-open"));
   document.getElementById("startLevelBtn").onclick = () => { SoundFX.click(); startPlay("level"); };
   document.getElementById("startRandomBtn").onclick = () => { SoundFX.click(); startPlay("random"); };
   document.getElementById("closeModeBtn").onclick = () => { SoundFX.click(); document.getElementById("modeModal").classList.remove("active"); };
@@ -1493,7 +2045,7 @@ window.onload = () => {
     };
 
     let toastTimer = null;
-    let celebAdCountdownTimer = null;
+
     function showToast(msg) {
       els.toast.textContent = msg;
       els.toast.classList.add("show");
@@ -1522,28 +2074,6 @@ window.onload = () => {
       els.bestScoreMenu.textContent = bestRecord
         ? `${bestRecord.score.toLocaleString("en-US")} 分（${bestRecord.correct}/10）`
         : "尚未挑戰";
-    }
-    function loadCelebAd(mountId) {
-      const mount = document.getElementById(`cg-${mountId}`);
-      if (!mount) {
-        console.error("Celebrity ad mount not found", mountId);
-        return;
-      }
-
-      mount.replaceChildren();
-      const options = document.createElement("script");
-      options.text = `var atOptions = {
-        key: "7823876ef67c2f8a52874914892ef34a",
-        format: "iframe",
-        height: 250,
-        width: 300,
-        params: {}
-      };`;
-      const adScript = document.createElement("script");
-      adScript.setAttribute("data-cfasync", "false");
-      adScript.src = "https://bauval.org/22/7823876ef67c2f8a52874914892ef34a";
-      mount.appendChild(options);
-      mount.appendChild(adScript);
     }
     function escapeHtml(s) {
       return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1770,8 +2300,6 @@ window.onload = () => {
 
     function showFeedback(isCorrect, earned, openedCount) {
       state.totalElapsedSec += state.elapsedSec;
-      clearInterval(celebAdCountdownTimer);
-      celebAdCountdownTimer = null;
       els.fbEmoji.textContent = isCorrect ? "🎉" : "😅";
       els.fbTitle.textContent = isCorrect ? "答對啦！" : "已跳過此題";
       els.fbAnswer.textContent = state.currentQ.answer;
@@ -1780,35 +2308,9 @@ window.onload = () => {
       els.fbOpenedVal.textContent = `${openedCount} 格`;
       els.fbDesc.textContent = state.currentQ.desc;
       const nextBtn = document.getElementById("cg-fbNextBtn");
-      const adSection = document.getElementById("cg-celebFeedbackAdSection");
-      const adStatus = document.getElementById("cg-celebFeedbackAdStatus");
-      const needsAd = state.roundSize === 50 && (state.qIdx + 1) % 4 === 0 && state.qIdx + 1 < state.roundSize;
-      nextBtn.disabled = needsAd;
+      nextBtn.disabled = false;
       nextBtn.textContent =
         state.qIdx + 1 >= state.roundSize ? "查看總成績 🏆" : "下一題 ➔";
-      adSection.classList.toggle("hidden", !needsAd);
-      if (needsAd) {
-        loadCelebAd("celebFeedbackAdMount");
-        let seconds = 2;
-        adStatus.textContent = `廣告播放中，${seconds} 秒後可繼續`;
-        nextBtn.textContent = `${seconds} 秒後繼續`;
-        celebAdCountdownTimer = setInterval(() => {
-          seconds -= 1;
-          if (seconds > 0) {
-            adStatus.textContent = `廣告播放中，${seconds} 秒後可繼續`;
-            nextBtn.textContent = `${seconds} 秒後繼續`;
-          } else {
-            clearInterval(celebAdCountdownTimer);
-            celebAdCountdownTimer = null;
-            adStatus.textContent = "廣告播放完畢，可以繼續";
-            nextBtn.disabled = false;
-            nextBtn.textContent = state.qIdx + 1 >= state.roundSize ? "查看總成績 🏆" : "下一題 ➔";
-          }
-        }, 1000);
-      } else {
-        document.getElementById("cg-celebFeedbackAdMount").replaceChildren();
-        adStatus.textContent = "";
-      }
       els.feedbackModal.classList.remove("hidden");
     }
 
@@ -1850,11 +2352,6 @@ window.onload = () => {
         els.resBestMsg.textContent = "（完整 50 題闖關模式不列入 10 題排行榜）";
       }
 
-      const resultAdMount = document.getElementById("cg-celebResultAdMount");
-      if (resultAdMount) {
-        if (isRankedMode) loadCelebAd("celebResultAdMount");
-        else resultAdMount.replaceChildren();
-      }
       els.resultModal.classList.remove("hidden");
     }
 
@@ -1943,8 +2440,6 @@ window.onload = () => {
       if (document.getElementById("cg-fbNextBtn").disabled) return;
       SoundFX.click();
       els.feedbackModal.classList.add("hidden");
-      clearInterval(celebAdCountdownTimer);
-      celebAdCountdownTimer = null;
       state.qIdx += 1;
       loadQuestion();
     });
