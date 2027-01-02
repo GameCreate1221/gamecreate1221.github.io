@@ -163,6 +163,17 @@
           </button>
         </div>
 
+        <div class="section-divider">⚔️ 新增遊戲：三國 BP 選角對決</div>
+        <div class="cat-list">
+          <button type="button" class="cat-card featured" id="openBpGameBtn">
+            <div class="cat-icon">⚔️</div>
+            <div class="cat-info">
+              <div class="cat-top"><span class="cat-name">三國 BP 選角對決</span><span class="cat-badge">52 位武將</span></div>
+              <div class="cat-desc" style="margin-bottom:0;">Ban／Pick 組隊、搭配陣營羈絆與 Counter，展開自動 5v5 對戰！</div>
+            </div>
+          </button>
+        </div>
+
         <div class="section-divider">✍️ 玩家出題投稿 ＆ 許願池</div>
         <div class="cat-list">
           <button type="button" class="cat-card submit-card" id="openSubmitBtn">
@@ -230,6 +241,16 @@
 
         <div class="bank-grid" id="bankGrid"></div>
       </main>
+    </section>
+
+    <section class="screen" id="bpGameScreen" aria-label="三國 BP 選角對決">
+      <header class="top-bar">
+        <div class="top-group">
+          <button type="button" class="icon-btn" id="bpGameBackBtn" aria-label="回主選單">⬅</button>
+          <div class="pill">⚔️ 三國 BP 選角對決</div>
+        </div>
+      </header>
+      <iframe class="bp-game-frame" id="bpGameFrame" src="bp-game.html" title="三國 BP 選角對決"></iframe>
     </section>
 
     <!-- 彈窗 1：選擇玩法模式 -->
@@ -538,7 +559,7 @@
           <p class="sm-note">20 題畫完後會隨機抽考，最後還能回顧完整作品牆。</p>
         </section>
         <button id="sm-startBtn" type="button" class="sm-primary">✏️ 開始 20 題速寫挑戰！</button>
-        <button id="sm-openGalleryBtn" type="button" class="sm-secondary">🖼️ 猜脆友畫的</button>
+        <button id="sm-openGalleryBtn" type="button" class="sm-secondary">🖼️ 猜別人畫的</button>
         <button id="sm-exitMenuBtn" type="button" class="sm-secondary">🏠 返回遊戲總選單</button>
       </section>
 
@@ -575,13 +596,13 @@
       <section id="sm-gallery" class="sm-view hidden">
         <header class="sm-header">
           <button id="sm-galleryExitBtn" type="button" class="sm-small-btn">⬅ 選單</button>
-          <span class="sm-pill">🖼️ 脆友作品猜猜看</span>
+          <span class="sm-pill">🖼️ 其他人的作品猜猜看</span>
           <button id="sm-galleryReplayBtn" type="button" class="sm-small-btn">▶️ 重播</button>
         </header>
         <div class="sm-replay-paper">
-          <canvas id="sm-galleryCanvas" width="320" height="320" aria-label="脆友畫作筆畫重播"></canvas>
+          <canvas id="sm-galleryCanvas" width="320" height="320" aria-label="其他畫作筆畫重播"></canvas>
         </div>
-        <div id="sm-galleryPrompt" class="sm-gallery-prompt" role="status" aria-live="polite">載入脆友作品中...</div>
+        <div id="sm-galleryPrompt" class="sm-gallery-prompt" role="status" aria-live="polite">載入其他人的作品中...</div>
         <div id="sm-galleryOptions" class="sm-gallery-options"></div>
         <button id="sm-galleryNextBtn" type="button" class="sm-primary hidden">下一幅畫作 ➔</button>
       </section>
@@ -594,6 +615,11 @@
           <p id="sm-resultRank">稱號：抽象派大師</p>
         </section>
         <div id="sm-galleryGrid" class="sm-gallery-grid" aria-label="20 格作品回顧"></div>
+        <section class="sm-upload-panel" aria-label="分享速寫作品">
+          <p>勾選想公開分享的畫作。只上傳答案與壓縮筆畫座標，不會上傳圖片。</p>
+          <button id="sm-uploadSelectedBtn" type="button" class="sm-primary" disabled>📤 選擇作品後上傳</button>
+          <div id="sm-uploadStatus" class="sm-upload-status" role="status" aria-live="polite"></div>
+        </section>
         <div id="sm-resultAdMount" class="sm-result-ad-mount hidden" aria-label="300 x 250 廣告"></div>
         <button id="sm-copyBtn" type="button" class="sm-primary">📋 複製戰績貼 Threads</button>
         <div class="sm-result-actions">
