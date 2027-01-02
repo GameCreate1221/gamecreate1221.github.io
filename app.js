@@ -569,6 +569,8 @@ const SoundFX = (() => {
     voiceOn: true,
     deck: [],
     drawings: [],
+    selectedDrawingIndexes: new Set(),
+    uploadingDrawings: false,
     currentStrokes: [],
     drawIndex: 0,
     drawTimerId: null,
@@ -719,6 +721,10 @@ const SoundFX = (() => {
   }
 
   function startGame() {
+    if (state.uploadingDrawings) {
+      showToast("請等待作品上傳完成後再開始新一局");
+      return;
+    }
     cancelSpeech();
     clearInterval(state.galleryReplayTimerId);
     state.galleryReplayTimerId = null;
@@ -728,6 +734,8 @@ const SoundFX = (() => {
       : categories[state.category];
     state.deck = shuffle(pool).slice(0, 20);
     state.drawings = [];
+    state.selectedDrawingIndexes.clear();
+    state.uploadingDrawings = false;
     state.drawIndex = 0;
     state.correctCount = 0;
     state.transitioning = false;
@@ -771,6 +779,9 @@ const SoundFX = (() => {
     state.drawings.push({
       word: state.deck[state.drawIndex],
       dataUrl: canvas.toDataURL("image/png"),
+      strokes: state.currentStrokes.map(stroke =>
+        stroke.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10])
+      ),
       guessedCorrect: false
     });
     state.drawIndex += 1;
@@ -871,6 +882,9 @@ const SoundFX = (() => {
     cancelSpeech();
     setView("result");
     loadResultAd();
+    state.selectedDrawingIndexes.clear();
+    state.uploadingDrawings = false;
+    el("sm-uploadStatus").textContent = "";
     el("sm-resultScore").textContent = `${state.correctCount} / 20`;
     const rank = state.correctCount >= 18 ? "👑 人類攝影機記憶體"
       : state.correctCount >= 14 ? "🔥 靈魂畫師本人"
@@ -884,17 +898,103 @@ const SoundFX = (() => {
       const imageWrap = document.createElement("div");
       const image = document.createElement("img");
       const label = document.createElement("div");
+      const selectLabel = document.createElement("label");
+      const checkbox = document.createElement("input");
+      const selectText = document.createElement("span");
       card.className = "sm-art-card";
       imageWrap.className = "sm-art-image-wrap";
       image.className = "sm-art-image";
       image.src = drawing.dataUrl;
       image.alt = `第 ${index + 1} 題速寫`;
+      selectLabel.className = "sm-art-select";
+      checkbox.type = "checkbox";
+      checkbox.dataset.smUploadIndex = String(index);
+      checkbox.disabled = Boolean(drawing.uploaded) || !drawing.strokes.length;
+      checkbox.setAttribute("aria-label", `選擇上傳「${drawing.word}」畫作`);
+      selectText.textContent = drawing.uploaded ? "已上傳" : drawing.strokes.length ? "選擇上傳" : "空白畫作";
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) state.selectedDrawingIndexes.add(index);
+        else state.selectedDrawingIndexes.delete(index);
+        card.classList.toggle("is-selected", checkbox.checked);
+        updateUploadControls();
+      });
+      selectLabel.append(checkbox, selectText);
       label.className = `sm-art-label ${drawing.guessedCorrect ? "is-correct" : "is-wrong"}`;
       label.textContent = `${drawing.guessedCorrect ? "✓" : "✗"} ${drawing.word}`;
       imageWrap.appendChild(image);
-      card.append(imageWrap, label);
+      card.append(selectLabel, imageWrap, label);
       grid.appendChild(card);
     });
+    updateUploadControls();
+  }
+
+  function updateUploadControls() {
+    const button = el("sm-uploadSelectedBtn");
+    const selectedIndexes = [...state.selectedDrawingIndexes]
+      .filter(index => state.drawings[index] && !state.drawings[index].uploaded);
+    button.disabled = state.uploadingDrawings || selectedIndexes.length === 0;
+    button.textContent = selectedIndexes.length
+      ? `📤 上傳所選作品 (${selectedIndexes.length})`
+      : "📤 選擇作品後上傳";
+    el("sm-galleryGrid").querySelectorAll("[data-sm-upload-index]").forEach(checkbox => {
+      const index = Number(checkbox.dataset.smUploadIndex);
+      const drawing = state.drawings[index];
+      checkbox.disabled = state.uploadingDrawings || !drawing || Boolean(drawing.uploaded) || !drawing.strokes.length;
+      checkbox.checked = state.selectedDrawingIndexes.has(index) && Boolean(drawing?.strokes.length) && !drawing?.uploaded;
+      checkbox.closest(".sm-art-card")?.classList.toggle("is-selected", checkbox.checked);
+      const text = checkbox.nextElementSibling;
+      if (text) text.textContent = drawing?.uploaded ? "已上傳" : drawing?.strokes.length ? "選擇上傳" : "空白畫作";
+    });
+  }
+
+  async function uploadSelectedDrawings() {
+    if (state.uploadingDrawings) return;
+    const selectedIndexes = [...state.selectedDrawingIndexes]
+      .filter(index => state.drawings[index] && !state.drawings[index].uploaded);
+    if (!selectedIndexes.length) return;
+
+    state.uploadingDrawings = true;
+    updateUploadControls();
+    el("sm-uploadStatus").textContent = `上傳中：0 / ${selectedIndexes.length}`;
+    let uploadedCount = 0;
+    try {
+      for (const index of selectedIndexes) {
+        const drawing = state.drawings[index];
+        if (!Array.isArray(drawing.strokes) || !drawing.strokes.length) {
+          throw new Error(`「${drawing.word}」沒有可上傳的筆畫資料`);
+        }
+        const response = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            app: "sketch_upload",
+            word: drawing.word,
+            category: state.category,
+            strokes: JSON.stringify(drawing.strokes)
+          })
+        });
+        if (!response.ok) throw new Error(`伺服器回應 ${response.status}`);
+        const result = await response.json();
+        if (result && (result.success === false || result.ok === false || result.status === "error" || result.error)) {
+          throw new Error(result.message || result.error || "伺服器未接受這幅作品");
+        }
+        drawing.uploaded = true;
+        state.selectedDrawingIndexes.delete(index);
+        uploadedCount += 1;
+        el("sm-uploadStatus").textContent = `上傳中：${uploadedCount} / ${selectedIndexes.length}`;
+        updateUploadControls();
+      }
+      el("sm-uploadStatus").textContent = `✅ 已分享 ${uploadedCount} 幅作品！`;
+      showToast(`☁️ 已分享 ${uploadedCount} 幅作品`);
+    } catch (error) {
+      console.error("Could not upload selected sketch drawings", error);
+      el("sm-uploadStatus").textContent = uploadedCount
+        ? `⚠️ 已上傳 ${uploadedCount} 幅，後續上傳失敗：${error.message}`
+        : `❌ 上傳失敗：${error.message}`;
+    } finally {
+      state.uploadingDrawings = false;
+      updateUploadControls();
+    }
   }
 
   function parseGalleryStrokes(value) {
@@ -996,7 +1096,7 @@ const SoundFX = (() => {
           if (option.textContent === item.word) option.classList.add("is-correct");
         });
         if (word === item.word) {
-          el("sm-galleryPrompt").textContent = "答對了！這是脆友的畫作。";
+          el("sm-galleryPrompt").textContent = "答對了！這是其他人的畫作。";
         } else {
           button.classList.add("is-wrong");
           el("sm-galleryPrompt").textContent = `再接再厲！正確答案是「${item.word}」。`;
@@ -1021,7 +1121,7 @@ const SoundFX = (() => {
     state.galleryItems = [];
     el("sm-galleryOptions").replaceChildren();
     el("sm-galleryNextBtn").classList.add("hidden");
-    el("sm-galleryPrompt").textContent = "載入脆友作品中...";
+    el("sm-galleryPrompt").textContent = "載入其他人的作品中...";
     clearGalleryCanvas();
     setView("gallery");
     try {
@@ -1040,7 +1140,7 @@ const SoundFX = (() => {
         }
       }).filter(Boolean);
       if (!state.galleryItems.length) {
-        el("sm-galleryPrompt").textContent = "目前還沒有脆友作品，晚點再來看看！";
+        el("sm-galleryPrompt").textContent = "目前還沒有他人作品，晚點再來看看！";
         return;
       }
       state.galleryIndex = Math.floor(Math.random() * state.galleryItems.length);
@@ -1124,6 +1224,7 @@ const SoundFX = (() => {
   el("sm-replayBtn").addEventListener("click", startGame);
   el("sm-resultHomeBtn").addEventListener("click", () => setView("menu"));
   el("sm-copyBtn").addEventListener("click", copyResult);
+  el("sm-uploadSelectedBtn").addEventListener("click", uploadSelectedDrawings);
   document.addEventListener("sketch-memory-open", () => {
     root.classList.remove("hidden");
     setView("menu");
@@ -1620,6 +1721,18 @@ window.onload = () => {
   document.getElementById("openCelebGameBtn").onclick = () => openModeModal("celebrity");
   document.getElementById("openCartoonColorGameBtn").onclick = () => openModeModal("cartoon_color");
   document.getElementById("openSketchMemoryGameBtn").onclick = () => document.dispatchEvent(new Event("sketch-memory-open"));
+  document.getElementById("openBpGameBtn").onclick = () => {
+    SoundFX.click();
+    document.getElementById("menuScreen").classList.remove("active");
+    document.getElementById("bpGameScreen").classList.add("active");
+  };
+  document.getElementById("bpGameBackBtn").onclick = () => {
+    SoundFX.click();
+    document.getElementById("bpGameScreen").classList.remove("active");
+    document.getElementById("menuScreen").classList.add("active");
+    document.getElementById("bpGameFrame").src = "bp-game.html";
+    renderMenu();
+  };
   document.getElementById("startLevelBtn").onclick = () => { SoundFX.click(); startPlay("level"); };
   document.getElementById("startRandomBtn").onclick = () => { SoundFX.click(); startPlay("random"); };
   document.getElementById("closeModeBtn").onclick = () => { SoundFX.click(); document.getElementById("modeModal").classList.remove("active"); };
